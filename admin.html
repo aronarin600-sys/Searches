@@ -4,9 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPACFX — Administrator Dashboard</title>
+    <!-- Security: only load code from this site and the two trusted libraries below; send nothing elsewhere. Update when adding new services. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yhysgcialvapzajfmpkl.supabase.co wss://yhysgcialvapzajfmpkl.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Eshow Trades — Administrator Dashboard</title>
     <!-- Supabase JS Client via CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
     <script src="supabase-config.js"></script>
     <style>
         :root {
@@ -432,6 +436,38 @@
         }
 
         /* Modal */
+        /* ================================================================ */
+        /* MOBILE (768px and below) — desktop layout above this is unchanged */
+        /* ================================================================ */
+        @media (max-width: 768px) {
+            html { overflow-x: clip; }
+            .admin-header { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+            .nav-actions { width: 100%; flex-wrap: wrap; gap: 8px; }
+            .nav-actions .nav-link { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; }
+            .container { padding: 18px 14px; }
+            .card { padding: 18px 16px; margin-bottom: 18px; }
+            .card-header { flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; }
+            .card-title { font-size: 1.08rem; }
+            .tab-btn { padding: 12px 14px; font-size: 0.9rem; min-height: 44px; }
+            .btn { min-height: 44px; justify-content: center; }
+            .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 0.82rem; }
+            .form-grid { grid-template-columns: 1fr; gap: 14px; }
+            input, select, textarea { font-size: 16px !important; }
+            .acct-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .acct-stat strong { font-size: 1rem; white-space: normal; overflow-wrap: anywhere; }
+            .acct-form { flex-direction: column; align-items: stretch; }
+            .acct-form .form-group { flex: none; }
+            #savePerfBtn, #saveReviewBtn, #saveFlowBtn, #saveCapitalBtn, #publicUsdToggleBtn { width: 100%; }
+            table { font-size: 0.84rem; }
+            .auth-card { padding: 24px 18px; }
+            .modal-overlay .modal-card { width: calc(100% - 24px); max-height: calc(100vh - 24px); overflow-y: auto; }
+        }
+        @media (max-width: 480px) {
+            .brand-logo { font-size: 1.15rem; }
+            .acct-stats { grid-template-columns: 1fr 1fr; }
+            .acct-stat { padding: 10px 12px; }
+        }
+
         .modal-overlay {
             display: none;
             position: fixed;
@@ -460,6 +496,7 @@
             padding: 28px;
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
         }
+.admin-legal-footer { border-top: 1px solid var(--border-subtle); padding: 18px 20px 26px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }        .admin-legal-footer a { color: var(--text-muted); text-decoration: none; } .admin-legal-footer a:hover { color: var(--text-main); text-decoration: underline; }
     </style>
 </head>
 
@@ -468,7 +505,7 @@
     <!-- Admin Header -->
     <header class="admin-header">
         <div class="brand-group">
-            <a href="index.html" class="brand-logo">SPACFX</a>
+            <a href="index.html" class="brand-logo">Eshow Trades</a>
             <span class="admin-badge">Admin Portal</span>
         </div>
         <div class="nav-actions">
@@ -505,11 +542,11 @@
                 <form id="loginForm" style="display: flex; flex-direction: column; gap: 16px; text-align: left;">
                     <div class="form-group">
                         <label for="loginEmail">Admin Email</label>
-                        <input type="email" id="loginEmail" placeholder="admin@spacfx.com" required>
+                        <input type="email" id="loginEmail" autocomplete="username" placeholder="admin@spacfx.com" required>
                     </div>
                     <div class="form-group">
                         <label for="loginPassword">Password</label>
-                        <input type="password" id="loginPassword" placeholder="••••••••••••" required>
+                        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••••••" required>
                     </div>
                     <button type="submit" class="btn" id="loginSubmitBtn"
                         style="justify-content: center; margin-top: 8px;">
@@ -771,6 +808,48 @@
 
             <!-- TAB 2: STUDENT REVIEWS -->
             <div id="tab-reviews" class="tab-content">
+                <!-- Homepage student numbers (published manually) -->
+                <div class="card" id="statsCard">
+                    <div class="card-header">
+                        <h3 class="card-title">Homepage Student Numbers</h3>
+                        <span id="statsStatus" style="font-weight: 700; font-size: 0.88rem; color: var(--text-muted);">Checking…</span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+                        These numbers appear in the "Eshow Trades in Numbers" section on the Home page. Update them whenever students join or leave,
+                        then press <strong>Save &amp; Publish</strong>. Leave a box empty to hide that number. Only publish numbers that are true.
+                    </p>
+                    <form id="statsForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="statStudents">🎓 Students Mentored</label>
+                                <input type="number" min="0" step="1" id="statStudents" placeholder="e.g. 120">
+                                <span class="form-help">Shown as the number followed by "+".</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="statActive">👥 Daily Active Learners</label>
+                                <input type="number" min="0" step="1" id="statActive" placeholder="e.g. 25">
+                            </div>
+                            <div class="form-group">
+                                <label for="statYears">📈 Years of Trading</label>
+                                <input type="number" min="0" step="1" id="statYears" placeholder="e.g. 3">
+                            </div>
+                            <div class="form-group">
+                                <label for="statRating">⭐ Average Rating (out of 5)</label>
+                                <input type="number" min="0" max="5" step="0.1" id="statRating" placeholder="e.g. 4.8">
+                                <span class="form-help">Shown in purple as e.g. "4.8/5".</span>
+                            </div>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 10px; margin-top: 16px; cursor: pointer; font-size: 0.92rem;">
+                            <input type="checkbox" id="statShow" style="width: 18px; height: 18px; accent-color: var(--gold-primary);">
+                            Show this section on the website
+                        </label>
+                        <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                            <button type="submit" class="btn" id="saveStatsBtn">💾 Save &amp; Publish</button>
+                            <span id="statsHint" class="form-help" style="margin: 0;"></span>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title" id="reviewFormHeader">Add Student Mentorship Review</h3>
@@ -952,7 +1031,7 @@
                         To activate your backend, follow these 3 simple steps:
                     </p>
                     <ol style="color: var(--text-muted); font-size: 0.9rem; margin-left: 20px; line-height: 1.8;">
-                        <li>Log in to your free account at <a href="https://supabase.com" target="_blank"
+                        <li>Log in to your free account at <a href="https://supabase.com" target="_blank" rel="noopener noreferrer"
                                 style="color: var(--gold-light);">supabase.com</a>.</li>
                         <li>Open the <strong>SQL Editor</strong> tab on the left sidebar.</li>
                         <li>Open the file <code style="color: var(--gold-primary);">supabase_schema.sql</code> in your
@@ -968,6 +1047,12 @@
         </div>
 
     </div>
+
+    <!-- Legal footer -->
+    <footer class="admin-legal-footer">
+        <p><a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · <a href="cookie-policy.html">Cookie Policy</a> · <a href="risk-disclaimer.html">Risk Disclaimer</a></p>
+        <p>© 2026 Eshow Trades. All rights reserved. For educational purposes only. 18+ only.</p>
+    </footer>
 
     <!-- Database Configuration Modal -->
     <div id="configModal" class="modal-overlay">
@@ -1124,6 +1209,7 @@
             document.getElementById("flowDate").value = todayStr;
             refreshAccountAndRecords();
             loadPublicUsdSetting();
+            loadHomepageStats();
             loadReviews();
             loadInquiries();
             updateCurrencyLabels();
@@ -1150,6 +1236,71 @@
             list.forEach((p) => { if (!Number.isFinite(p)) return; g *= 1 + p / 100; if (g > peak) peak = g; worst = Math.max(worst, (peak - g) / peak); });
             return worst * 100;
         };
+
+        // ---- Homepage student numbers (site_settings; anyone can read, only admins can change) ----
+        function renderStatsStatus(on, date) {
+            const el = document.getElementById("statsStatus");
+            el.textContent = on ? `Live on website${date ? " · updated " + date : ""}` : "Hidden from website";
+            el.style.color = on ? "#10b981" : "var(--text-muted)";
+        }
+        let ratingReady = false;
+        async function loadHomepageStats() {
+            const supabase = window.SPACFX.getClient();
+            if (!supabase) return;
+            try {
+                const base = "show_stats, stat_students, stat_active, stat_years, stats_updated_at";
+                let res = await supabase.from("site_settings").select(base + ", stat_rating").eq("id", 1).maybeSingle();
+                ratingReady = !res.error;
+                if (res.error) res = await supabase.from("site_settings").select(base).eq("id", 1).maybeSingle();
+                const { data, error } = res;
+                if (error) throw error;
+                const v = (x) => (x === null || x === undefined ? "" : x);
+                const ratingInput = document.getElementById("statRating");
+                ratingInput.value = v(data && data.stat_rating);
+                ratingInput.disabled = !ratingReady;
+                if (!ratingReady) ratingInput.placeholder = "Run the rating SQL first";
+                document.getElementById("statStudents").value = v(data && data.stat_students);
+                document.getElementById("statActive").value = v(data && data.stat_active);
+                document.getElementById("statYears").value = v(data && data.stat_years);
+                document.getElementById("statShow").checked = !!(data && data.show_stats);
+                renderStatsStatus(!!(data && data.show_stats), data && data.stats_updated_at);
+            } catch (err) {
+                document.getElementById("statsStatus").textContent = "Not set up";
+                document.getElementById("statsHint").textContent = "Run supabase_homepage_stats.sql in the Supabase SQL Editor once, then refresh.";
+                document.getElementById("saveStatsBtn").disabled = true;
+            }
+        }
+        document.getElementById("statsForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const supabase = window.SPACFX.getClient();
+            if (!supabase) return;
+            const num = (id) => { const raw = document.getElementById(id).value.trim(); if (raw === "") return null; const n = Math.round(Number(raw)); return Number.isFinite(n) && n >= 0 ? n : null; };
+            const changes = {
+                stat_students: num("statStudents"),
+                stat_active: num("statActive"),
+                stat_years: num("statYears"),
+                show_stats: document.getElementById("statShow").checked,
+                stats_updated_at: todayStr,
+            };
+            if (ratingReady) {
+                const raw = document.getElementById("statRating").value.trim();
+                const r = Math.round(Number(raw) * 10) / 10;
+                changes.stat_rating = raw === "" || !Number.isFinite(r) || r < 0 || r > 5 ? null : r;
+            }
+            const btn = document.getElementById("saveStatsBtn");
+            btn.disabled = true;
+            try {
+                const { data, error } = await supabase.from("site_settings").update(changes).eq("id", 1).select("show_stats, stats_updated_at");
+                if (error) throw error;
+                if (!data || !data.length) throw new Error("Not permitted. Only allowlisted admins can change this.");
+                renderStatsStatus(!!data[0].show_stats, data[0].stats_updated_at);
+                showNotice(changes.show_stats ? "Student numbers published on the website." : "Student numbers saved (hidden from the website).", "success");
+            } catch (err) {
+                showNotice("Could not save: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+            }
+        });
 
         // ---- Public USD returns switch (site_settings.show_public_usd; only admins can change it) ----
         let publicUsdOn = false;
@@ -1321,7 +1472,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `spacfx-journal-${todayStr}.csv`;
+            a.download = `eshow-trades-journal-${todayStr}.csv`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -1720,7 +1871,8 @@
                     const isVerified = rev.is_verified !== false;
                     const displayDate = rev.review_date || (rev.created_at ? rev.created_at.split('T')[0] : '—');
                     const fromVisitor = rev.submitted_by_visitor === true;
-                    const statusLabel = rev.publication_status === "Published" ? "Published"
+                    const hiddenUnverified = rev.publication_status === "Published" && !isVerified;
+                    const statusLabel = rev.publication_status === "Published" ? (hiddenUnverified ? "Published · hidden (not verified)" : "Published")
                         : (fromVisitor ? "Awaiting approval" : "Draft");
 
                     return `
@@ -1741,8 +1893,8 @@
                             <td><span class="pub-badge ${pubClass}">${statusLabel}</span></td>
                             <td style="text-align: right; white-space: nowrap;">
                                 <button class="btn btn-outline btn-sm" onclick="editReview('${rev.id}')">Edit</button>
-                                <button class="btn ${rev.publication_status === 'Published' ? 'btn-outline' : ''} btn-sm" onclick="togglePublishReview('${rev.id}', '${rev.publication_status}')">
-                                    ${rev.publication_status === 'Published' ? 'Unpublish' : (fromVisitor ? '✓ Approve & Publish' : 'Publish')}
+                                <button class="btn ${rev.publication_status === 'Published' ? 'btn-outline' : ''} btn-sm" onclick="togglePublishReview('${rev.id}', '${rev.publication_status}', ${isVerified})">
+                                    ${rev.publication_status === 'Published' ? 'Unpublish' : (isVerified ? 'Publish' : '✓ Verify & Publish')}
                                 </button>
                                 <button class="btn btn-danger btn-sm" onclick="deleteReview('${rev.id}')">Delete</button>
                             </td>
@@ -1861,18 +2013,25 @@
             document.getElementById("cancelReviewEditBtn").style.display = "none";
         };
 
-        window.togglePublishReview = async (id, currentStatus) => {
+        // Only reviews marked as verified appear on the public site.
+        // Publishing an unverified review is done with "Verify & Publish", which marks it verified.
+        window.togglePublishReview = async (id, currentStatus, isVerified) => {
             const supabase = window.SPACFX.getClient();
             if (!supabase) return;
 
             const newStatus = currentStatus === "Published" ? "Draft" : "Published";
+            const changes = { publication_status: newStatus };
+            if (newStatus === "Published" && isVerified === false) {
+                if (!confirm("Mark this review as verified (a real Eshow Trades student) and publish it?")) return;
+                changes.is_verified = true;
+            }
             try {
                 const { error } = await supabase
                     .from("student_reviews")
-                    .update({ publication_status: newStatus })
+                    .update(changes)
                     .eq("id", id);
                 if (error) throw error;
-                showNotice(`Review status set to ${newStatus}.`, "success");
+                showNotice(changes.is_verified ? "Review verified and published." : `Review status set to ${newStatus}.`, "success");
                 await loadReviews();
             } catch (err) {
                 showNotice("Error toggling review: " + err.message, "error");

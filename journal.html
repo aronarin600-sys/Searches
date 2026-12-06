@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Security: only load code from this site and the two trusted libraries below; send nothing elsewhere. Update when adding new services. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yhysgcialvapzajfmpkl.supabase.co wss://yhysgcialvapzajfmpkl.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Eshow Trades Trading Journal: verified daily XAU/USD results, calendar, charts and statistics.">
+<title>Trading Journal | Eshow Trades</title>
+<style>
+:root{
+  --side1:#1b1838;--side2:#262150;--accent:#6e56f8;--accent2:#8b78ff;
+  --bg:#f4f5fa;--card:#fff;--line:#e8e9f1;--text:#1d2033;--muted:#8b8fa7;
+  --green:#21a86b;--greenbg:#dff4ea;--greenbd:#9fdcc0;
+  --red:#ef4d56;--redbg:#fde4e5;--redbd:#f5aeb2;--blue:#6e56f8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+.app{display:flex;min-height:100vh}
+a{color:inherit}
+
+/* ---------- SIDEBAR ---------- */
+.side{width:220px;flex-shrink:0;background:linear-gradient(180deg,var(--side1),var(--side2));color:#c9c7e6;padding:18px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{color:#fff;font-weight:700;font-size:17px;letter-spacing:1.5px;margin:4px 6px 4px;text-transform:uppercase;text-decoration:none}
+.logo-sub{font-size:10px;letter-spacing:2px;color:#9d99c9;margin:0 6px 22px;text-transform:uppercase}
+.add{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 12px;font-weight:600;font-size:13px;text-align:left;margin-bottom:18px;cursor:pointer;text-decoration:none;display:block}
+.add[hidden]{display:none}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#c9c7e6;text-decoration:none;font-size:13px;margin-bottom:2px;cursor:pointer}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.nav a:focus-visible,.add:focus-visible,.back:focus-visible,button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.nav svg{width:16px;height:16px;flex-shrink:0;opacity:.9}
+.back{display:flex;align-items:center;gap:8px;margin-top:14px;padding:9px 10px;border-radius:8px;color:#c9c7e6;text-decoration:none;font-size:12.5px;border:1px solid rgba(255,255,255,.12)}
+.back:hover{background:rgba(255,255,255,.06);color:#fff}
+.user{margin-top:auto;background:rgba(255,255,255,.08);border-radius:10px;padding:10px;display:flex;align-items:center;gap:10px;color:#fff;font-size:12px}
+.user i{width:28px;height:28px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;font-style:normal;font-weight:700;flex-shrink:0}
+.user small{display:block;color:#a9a6d4;font-size:10.5px}
+
+/* ---------- TOP BAR ---------- */
+.main{flex:1;min-width:0}
+.topbar{min-height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:600}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;color:#4b4f66;background:#fff;display:flex;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:#fff;color:#4b4f66;font:inherit;font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer}
+.seg button.on{background:#eeeafe;color:var(--accent)}
+.seg[hidden]{display:none}
+.btn{background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600}
+.wrap{padding:20px 24px}
+.hello{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.hello h2{font-size:18px;font-weight:600}
+.hello span{color:var(--muted);font-size:12px}
+
+/* ---------- WIDGETS ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.widgets{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.wt{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:10px}
+.wt .q{width:13px;height:13px;border:1px solid #c3c5d4;border-radius:50%;font-size:9px;display:grid;place-items:center;color:#a5a8bb;cursor:help}
+.badge{background:#eeeafe;color:var(--accent);font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px}
+.val{font-size:22px;font-weight:700}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.mini{display:flex;gap:6px;margin-top:2px;justify-content:center}
+.mini b{font-size:10px;font-weight:600;border-radius:10px;padding:1px 7px}
+.mini .g{background:var(--greenbg);color:var(--green)}.mini .n{background:#eeeafe;color:var(--accent)}.mini .r{background:var(--redbg);color:var(--red)}
+.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:#eee}
+.bar .g{background:var(--green)}.bar .r{background:var(--red)}
+.barl{display:flex;justify-content:space-between;font-size:11px;font-weight:600}
+svg text{font-family:inherit;font-size:10px;fill:#9ea2b8}
+
+/* ---------- ROWS ---------- */
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.35fr);gap:12px;margin-bottom:12px}
+.row4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:12px;margin-bottom:12px}
+.rt{display:flex;flex-direction:column;padding:14px 14px 10px}
+.rtabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.rtabs a{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--muted);padding-bottom:9px;cursor:pointer;text-decoration:none}
+.rtabs a.on{color:var(--accent);border-bottom:2px solid var(--accent)}
+.rtable th{background:#f4f4f9;text-align:center;font-size:11px;color:#6b6f88;padding:9px 6px;border:none}
+.rtable th:first-child{border-radius:7px 0 0 7px}.rtable th:last-child{border-radius:0 7px 7px 0}
+.rtable td{text-align:center;padding:10px 6px;font-size:12px;color:#3b3f57;border-bottom:1px solid #f2f2f7}
+.rtable tr:hover td{background:#f8f8fc}
+.rtable td:last-child{font-weight:600}
+.rtable td.pos{color:var(--green)}.rtable td.neg{color:var(--red)}
+.more{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 2px;cursor:pointer;margin-top:auto;text-decoration:none}
+.more:hover{color:var(--accent)}
+.score-num{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+.score-num b{font-size:20px;color:var(--accent);margin-left:6px}
+
+/* ---------- CALENDAR ---------- */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.calnav{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.calnav button{border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;color:#555;font-size:15px}
+.calnav .today{width:auto;height:28px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:11px;font-weight:600;background:#fff;cursor:pointer;font-family:inherit;color:var(--text)}
+.mstats{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.mstats b{font-size:11px;padding:2px 8px;border-radius:6px}
+.calbody{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dn{text-align:center;font-size:11px;color:var(--muted);font-weight:600;padding:6px 0;background:#f7f7fb;border-radius:6px}
+.day{height:92px;border:1px solid var(--line);border-radius:8px;padding:6px;position:relative;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
+.day .n{position:absolute;top:6px;right:8px;font-size:11px;color:#8d91a8;font-weight:500}
+.day .v{font-weight:700;font-size:14px;width:100%;text-align:center;margin-top:10px}
+.day .t,.day .s{font-size:10px;color:#5d6178;width:100%;text-align:center}
+.day .s{color:#8d91a8}
+.day.w{background:var(--greenbg);border-color:var(--greenbd)}
+.day.l{background:var(--redbg);border-color:var(--redbd)}
+.day.b{background:#efedff;border-color:#c9c0ff}
+.day.nt{background:#f3f3f7;border-color:#e4e4ec}
+.day.nt .t{color:#9a9db2}
+.day.x{background:#fafafc;border-color:#f0f0f5}
+.day.x .n{color:#c5c7d4}
+.day.today-cell{box-shadow:inset 0 0 0 2px var(--accent2)}
+.weeks{display:grid;gap:6px;padding-top:30px;align-content:start}
+.wk{height:92px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
+.wk .l{font-size:11px;color:var(--muted)}.wk .a{font-size:14px;font-weight:700;margin:3px 0}
+.wk .d{font-size:10px;color:#fff;background:#b6b9cc;border-radius:5px;padding:1px 6px;align-self:flex-start}
+.wk .d.on{background:var(--accent)}
+
+/* ---------- TABLES ---------- */
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--muted);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid #f2f2f7;font-size:12px}
+.tag{font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.tag.win{background:var(--greenbg);color:var(--green)}.tag.loss{background:var(--redbg);color:var(--red)}.tag.be{background:#eeeafe;color:var(--accent)}
+
+/* ---------- REPORTS ---------- */
+.rep{display:grid;grid-template-columns:200px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.repnav{border-right:1px solid var(--line);padding:14px 10px;background:#fcfcfe}
+.repnav p{padding:8px 10px;border-radius:7px;color:#4b4f66;font-size:12.5px}
+.repnav p.on{background:#eeeafe;color:var(--accent);font-weight:600}
+.repnav small{display:block;padding:10px 10px 4px;color:var(--muted);font-size:11px;font-weight:600}
+.repmain{padding:20px 24px}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 18px;gap:10px}
+.top3 b{display:block;font-size:12px;margin-bottom:3px}
+.top3 .v{font-size:15px;font-weight:700}.top3 small{color:var(--muted);font-size:11px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:9px 8px;font-size:12.5px}
+.srow:nth-child(odd){background:#f7f7fb}
+.srow span:first-child{color:#4b4f66}.srow span:last-child{font-weight:600;text-align:right}
+.view{display:none}.view.on{display:block}
+
+/* ---------- STATES + NOTE ---------- */
+.empty{text-align:center;color:var(--muted);padding:40px 16px;font-size:13px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
+.note{color:var(--muted);font-size:11.5px;line-height:1.6;text-align:center;max-width:760px;margin:6px auto 4px}
+.legal{display:flex;gap:6px 14px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px;font-size:11.5px}
+.legal a{color:var(--muted);text-decoration:none}.legal a:hover{color:var(--accent)}
+.loading{color:var(--muted);text-align:center;padding:60px 0}
+.notes{margin-top:10px;padding:10px 12px;background:#f7f7fb;border-radius:8px;color:#4b4f66;font-size:12px;line-height:1.6;white-space:pre-wrap}
+
+@media(max-width:1100px){.row3{grid-template-columns:1fr 1fr}.row4{grid-template-columns:1fr}.widgets{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:760px){
+  .app{flex-direction:column}
+  .side{width:100%;height:auto;position:sticky;top:0;z-index:20;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 12px;gap:6px}
+  .logo{margin:0 auto 0 4px;font-size:14px}.logo-sub,.add,.user{display:none}
+  .back{margin:0;padding:6px 10px;font-size:11.5px}
+  .nav{display:flex;width:100%;overflow-x:auto;gap:4px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;padding:8px 11px;min-height:36px}
+  .topbar{padding:10px 14px}.topbar h1{font-size:16px}
+  .wrap{padding:14px 12px}
+  .widgets{grid-template-columns:1fr 1fr}
+  .widgets .card:first-child{grid-column:1/-1}
+  .row3{grid-template-columns:1fr}
+  .calbody{grid-template-columns:1fr}.weeks{grid-template-columns:repeat(3,1fr);padding-top:0}.wk{height:auto}
+  .day{height:58px;padding:3px}.day .v{font-size:10px}.day .t,.day .s{display:none}
+  .rep{grid-template-columns:1fr}.repnav{display:none}.sgrid,.top3{grid-template-columns:1fr;gap:10px}
+  .val{font-size:19px}
+}
+@media(max-width:380px){.widgets{grid-template-columns:1fr}}
+
+/* ---------- IMPORT / EDIT ---------- */
+.side .tools2{display:grid;gap:8px;margin-bottom:18px}
+.side .tools2 .add{margin:0}
+.add.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.add.ghost:hover{background:rgba(255,255,255,.14)}
+.mbtn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.mbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.mbtn.danger{color:var(--red);border-color:var(--redbd);margin-right:auto}
+.mbtn:disabled{opacity:.6;cursor:wait}
+.editbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;font:inherit;font-size:11px;font-weight:600;color:var(--accent);cursor:pointer}
+.editbtn:hover{background:#eeeafe}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
+.tnote{font-size:11.5px;color:#5d6178;padding:0 6px 10px !important;border-bottom:1px solid #f2f2f7}
+.overlay{position:fixed;inset:0;background:rgba(20,18,45,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:620px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 60px rgba(20,18,45,.3)}
+.modal h3{font-size:16px;font-weight:700;padding:18px 20px 4px}
+.modal .sub{color:var(--muted);font-size:12px;padding:0 20px 14px}
+.modal .body{padding:4px 20px 6px}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px 18px;border-top:1px solid var(--line);margin-top:12px;flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fgrid .full{grid-column:1/-1}
+.fgrid label{display:block;font-size:11px;font-weight:600;color:#6b6f88;margin-bottom:4px}
+.fgrid input,.fgrid select,.fgrid textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--text);background:#fff}
+.fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{outline:2px solid #c9c0ff;border-color:var(--accent)}
+.fgrid textarea{min-height:80px;resize:vertical}
+.netline{font-size:12.5px;color:var(--muted)}.netline b{font-size:14px}
+.ferr{color:var(--red);font-size:12px;min-height:16px;padding-top:6px}
+.drop{display:block;border:2px dashed #c9c0ff;border-radius:12px;padding:26px 16px;text-align:center;color:#4b4f66;background:#faf9ff;cursor:pointer}
+.drop:focus,.drop:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.drop.over{background:#eeeafe;border-color:var(--accent)}
+.drop b{display:block;font-size:14px;color:var(--text);margin-bottom:4px}
+.steps{font-size:12px;color:#5d6178;line-height:1.7;margin:12px 0 0;padding-left:18px}
+.preview{margin-top:12px;font-size:12.5px;line-height:1.7}
+.preview .big{font-size:15px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2033;color:#fff;border-radius:10px;padding:10px 16px;font-size:12.5px;z-index:120;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+@media(max-width:760px){
+  .side .tools2{display:flex;margin:0}
+  .side .tools2 .add{display:block;padding:6px 10px;font-size:11.5px}
+  .fgrid{grid-template-columns:1fr}
+  .modal{max-height:calc(100vh - 20px)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <a class="logo" href="index.html">Eshow Trades</a>
+    <div class="logo-sub">Trading Journal</div>
+    <div class="tools2" id="sideTools" hidden>
+      <button class="add" id="importBtn" type="button">&#8679; &nbsp;Import MT5 Report</button>
+      <button class="add ghost" id="addBtn" type="button">+ &nbsp;Add Trade</button>
+    </div>
+    <nav class="nav" aria-label="Journal sections" id="sideNav" hidden>
+      <a class="on" data-v="dash" href="#dash"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a>
+      <a data-v="journal" href="#journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Daily Journal</a>
+      <a data-v="trades" href="#trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Trades</a>
+      <a data-v="reports" href="#reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Reports</a>
+    </nav>
+    <a class="back" href="index.html">&#8592; Back to website</a>
+    <div class="user"><i aria-hidden="true">E</i><span>Eshow Trades<small>Private journal</small></span></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="title">Dashboard</h1>
+      <div class="tools">
+        <span class="pill" title="Times are your MT5 server time, exactly as in the report">&#9673; MT5 · server time</span>
+        <span class="btn">Last trade: <span id="lastup">–</span></span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="loading" id="loading">Loading the journal…</div>
+
+      <!-- private: shown to anyone who is not signed in as an admin -->
+      <div class="card empty" id="privateState" hidden>
+        <b>&#128274; This journal is private</b>
+        It is available only to the Eshow Trades administrator.<br><br>
+        <a href="admin.html" style="color:var(--accent);font-weight:600">Sign in to the Admin Portal</a> &nbsp;·&nbsp; <a href="index.html" style="color:var(--accent);font-weight:600">Back to website</a>
+      </div>
+
+      <!-- the database table has not been created yet -->
+      <div class="card empty" id="setupState" hidden>
+        <b>One-time setup needed</b>
+        Run <code>supabase_journal.sql</code> in Supabase → SQL Editor, then refresh this page.
+      </div>
+
+      <div class="card empty" id="emptyState" hidden>
+        <b>No trades in your journal yet</b>
+        Import your MT5 report to fill the journal, or add a trade by hand.<br><br>
+        <button class="mbtn primary" type="button" data-open-import>&#8679; Import MT5 Report</button>
+        <button class="mbtn" type="button" data-open-add>+ Add Trade</button>
+      </div>
+
+      <div id="content" hidden>
+        <!-- ===== DASHBOARD VIEW ===== -->
+        <div class="view on" id="v-dash">
+          <div class="hello"><h2 id="greet"></h2><span id="sync"></span></div>
+          <div class="widgets" id="widgets"></div>
+
+          <div class="row3">
+            <div class="card"><div class="wt">Your Score <span class="q" title="Win %, profit factor and average win/loss, each scored out of 100">i</span></div><div id="score"></div></div>
+            <div class="card"><div class="wt">Daily net cumulative P&amp;L <span class="q" title="Running total after each trading day (net of commission and swap)">i</span></div><div id="chart"></div></div>
+            <div class="card"><div class="wt">Net daily P&amp;L <span class="q" title="Result of each trading day (net of commission and swap)">i</span></div><div id="chart2"></div></div>
+          </div>
+
+          <div class="row4">
+            <div class="card rt">
+              <div class="rtabs"><a class="on" data-rt="recent" href="#">RECENT TRADES</a><a data-rt="best" href="#">BEST TRADES</a></div>
+              <table class="rtable"><thead><tr><th>Close Date</th><th>Symbol</th><th>Net P&amp;L</th></tr></thead><tbody id="recent"></tbody></table>
+              <a class="more" id="viewmore" href="#trades">View More</a>
+            </div>
+            <div class="card">
+              <div class="calhead">
+                <div class="calnav">
+                  <button id="prev" type="button" aria-label="Previous month">&#8249;</button><button class="today" id="todayBtn" type="button">TODAY</button><button id="next" type="button" aria-label="Next month">&#8250;</button><span id="mlabel"></span>
+                </div>
+                <div class="mstats" id="mstats"></div>
+              </div>
+              <div class="calbody"><div class="cal" id="cal"></div><div class="weeks" id="weeks"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== DAILY JOURNAL VIEW ===== -->
+        <div class="view" id="v-journal"><div id="journalList" style="display:grid;gap:12px"></div></div>
+
+        <!-- ===== TRADES VIEW ===== -->
+        <div class="view" id="v-trades">
+          <div class="card" style="overflow-x:auto">
+            <table><thead><tr><th>Open</th><th>Close</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Hold Time</th><th>R-Multiple</th><th style="text-align:right">Net P&amp;L</th><th></th></tr></thead><tbody id="tradelog"></tbody></table>
+          </div>
+        </div>
+
+        <!-- ===== REPORTS VIEW ===== -->
+        <div class="view" id="v-reports">
+          <div class="rep">
+            <div class="repnav">
+              <p class="on">Overview</p>
+              <small>Date &amp; Time</small><p>Days</p><p>Weeks</p><p>Months</p><p>Trade time</p><p>Trade duration</p>
+              <small>Price &amp; Quantity</small><p>Instrument</p>
+              <small>Risk</small><p>R-Multiple</p>
+            </div>
+            <div class="repmain">
+              <div style="font-weight:600;font-size:14px">YOUR STATS</div>
+              <div style="color:var(--muted);font-size:11px">(ALL DATES)</div>
+              <div class="top3" id="top3"></div>
+              <div class="sgrid"><div id="sl"></div><div id="sr"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== IMPORT MT5 REPORT ===== -->
+<div class="overlay" id="importModal" hidden role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="modal">
+    <h3 id="impTitle">Import MT5 Report</h3>
+    <div class="sub">New trades are added. Trades already in your journal are skipped, so your edits are never overwritten.</div>
+    <div class="body">
+      <label class="drop" id="dropZone" tabindex="0">
+        <b>Drop your MT5 report here</b>
+        or click to choose the file (.html / .htm)
+        <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden>
+      </label>
+      <ol class="steps">
+        <li>In MT5, open the <b>History</b> tab (Toolbox at the bottom).</li>
+        <li>Right-click inside it → choose the period (e.g. <b>All History</b> or <b>Last Month</b>).</li>
+        <li>Right-click again → <b>Report</b> → <b>HTML</b>, and save the file.</li>
+        <li>Drop that file here.</li>
+      </ol>
+      <div class="preview" id="impPreview"></div>
+      <div class="ferr" id="impErr"></div>
+    </div>
+    <div class="foot">
+      <button class="mbtn" type="button" data-close>Cancel</button>
+      <button class="mbtn primary" type="button" id="impGo" hidden>Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD / EDIT TRADE ===== -->
+<div class="overlay" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="modal">
+    <h3 id="edTitle">Edit Trade</h3>
+    <div class="sub" id="edSub"></div>
+    <form class="body" id="edForm" novalidate>
+      <div class="fgrid">
+        <div><label for="fOpen">Open time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
+        <div><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose" required></div>
+        <div><label for="fSym">Symbol *</label><input type="text" id="fSym" maxlength="30" required placeholder="XAUUSD"></div>
+        <div><label for="fSide">Side *</label><select id="fSide"><option>Buy</option><option>Sell</option></select></div>
+        <div><label for="fVol">Lots</label><input type="number" step="0.01" min="0" id="fVol"></div>
+        <div><label for="fR">R-Multiple</label><input type="number" step="0.01" id="fR" placeholder="e.g. 2 or -1"></div>
+        <div><label for="fOp">Open price</label><input type="number" step="any" id="fOp"></div>
+        <div><label for="fCp">Close price</label><input type="number" step="any" id="fCp"></div>
+        <div><label for="fSl">Stop loss</label><input type="number" step="any" id="fSl"></div>
+        <div><label for="fTp">Take profit</label><input type="number" step="any" id="fTp"></div>
+        <div><label for="fProfit">Profit ($) *</label><input type="number" step="0.01" id="fProfit" required></div>
+        <div><label for="fCom">Commission ($)</label><input type="number" step="0.01" id="fCom" placeholder="e.g. -7.00"></div>
+        <div><label for="fSwap">Swap ($)</label><input type="number" step="0.01" id="fSwap"></div>
+        <div style="align-self:end" class="netline">Net P&amp;L: <b id="fNet">$0.00</b></div>
+        <div class="full"><label for="fNotes">Notes</label><textarea id="fNotes" maxlength="4000" placeholder="Setup, reason for entry, mistakes, lessons…"></textarea></div>
+      </div>
+      <div class="ferr" id="edErr"></div>
+    </form>
+    <div class="foot">
+      <button class="mbtn danger" type="button" id="edDelete" hidden>Delete</button>
+      <button class="mbtn" type="button" data-close>Cancel</button>
+      <button class="mbtn primary" type="submit" form="edForm" id="edSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* ==========================================================================
+   Eshow Trades — private Trading Journal (journal.html)
+   Admin only. Trades live in the private table "journal_trades"
+   (see supabase_journal.sql). Fill it by importing the MT5 History report
+   (HTML), add trades by hand, and edit or delete any trade.
+   ========================================================================== */
+(function () {
+"use strict";
+const $id = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const sum = (a) => a.reduce((s, x) => s + x, 0), avg = (a) => a.length ? sum(a) / a.length : 0;
+const cls = (n) => n > 0 ? "pos" : n < 0 ? "neg" : "";
+const r2 = (x) => Math.round(x * 100) / 100;
+const numOrNull = (v) => { if (v === null || v === undefined || v === "") return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
+const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const short = (n) => { const a = Math.abs(n), s = n < 0 ? "-$" : "$"; return a >= 1000 ? s + (a / 1000).toFixed(2).replace(/\.?0+$/, "") + "K" : s + (+a.toFixed(2)).toLocaleString(); };
+const parseD = (s) => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const fmtD = (s) => `${s.slice(5, 7)}/${s.slice(8, 10)}/${s.slice(0, 4)}`;
+const fmtDT = (s) => `${fmtD(s)} ${s.slice(11, 16)}`;
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const tsMs = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : NaN; };
+const holdTxt = (mins) => mins < 60 ? Math.round(mins) + " min" : mins < 1440 ? (mins / 60).toFixed(1).replace(/\.0$/, "") + " h" : (mins / 1440).toFixed(1).replace(/\.0$/, "") + " d";
+
+let supabase = null;
+let TR = [];       // trades (normalised), sorted by close time
+let D = {}, dk = [], dv = [];
+let cur = new Date();
+let currentTab = "recent";
+
+function toast(msg) {
+  const t = $id("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+/* ---------- normalise a database row ---------- */
+function norm(row) {
+  const open = String(row.open_time || "").replace("T", " ").slice(0, 19);
+  const close = String(row.close_time || "").replace("T", " ").slice(0, 19);
+  const profit = Number(row.profit) || 0, com = Number(row.commission) || 0, swap = Number(row.swap) || 0;
+  return {
+    id: row.id, pos: row.position_id, open, close, date: close.slice(0, 10),
+    sym: row.symbol, side: row.side, vol: numOrNull(row.volume),
+    op: numOrNull(row.open_price), cp: numOrNull(row.close_price), sl: numOrNull(row.sl), tp: numOrNull(row.tp),
+    profit, com, swap, pnl: r2(profit + com + swap), r: numOrNull(row.r_multiple),
+    notes: row.notes || "", source: row.source,
+    mins: Math.max(0, (tsMs(close) - tsMs(open)) / 60000) || 0
+  };
+}
+
+/* ---------- gauges ---------- */
+function semi(w, b, l) {
+  const tot = w + b + l || 1, R = 34, C = Math.PI * R; let off = 0, out = "";
+  [[w, "#21a86b"], [b, "#6e56f8"], [l, "#ef4d56"]].forEach(([v, c]) => { const len = C * v / tot; if (len > 0) out += `<path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`; off += len; });
+  return `<svg width="80" height="46" viewBox="0 0 80 46" aria-hidden="true"><path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="#eceef4" stroke-width="8"/>${out}</svg>`;
+}
+function ring(g, r) {
+  const R = 20, C = 2 * Math.PI * R, p = g + r ? g / (g + r) : 0;
+  return `<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${R}" fill="none" stroke="#ef4d56" stroke-width="6"/><circle cx="26" cy="26" r="${R}" fill="none" stroke="#21a86b" stroke-width="6" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 26 26)"/></svg>`;
+}
+const wt = (t, tip, extra = "") => `<div class="wt">${t} <span class="q" title="${esc(tip)}">i</span> ${extra}</div>`;
+
+/* ---------- render everything ---------- */
+function render() {
+  $id("loading").hidden = true;
+  if (!TR.length) { $id("content").hidden = true; $id("emptyState").hidden = false; $id("lastup").textContent = "–"; return; }
+  $id("emptyState").hidden = true; $id("content").hidden = false;
+
+  const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0), BE = P.filter((x) => x === 0);
+  D = {}; TR.forEach((t) => { const o = D[t.date] = D[t.date] || { pnl: 0, n: 0, w: 0, r: 0, rN: 0, list: [] }; o.pnl = r2(o.pnl + t.pnl); o.n++; if (t.pnl > 0) o.w++; if (t.r !== null) { o.r += t.r; o.rN++; } o.list.push(t); });
+  dk = Object.keys(D).sort(); dv = dk.map((k) => D[k].pnl);
+  const grossW = sum(W), grossL = Math.abs(sum(L)), PF = grossL ? grossW / grossL : (grossW ? 99 : 0);
+  const dW = dv.filter((x) => x > 0).length, dL = dv.filter((x) => x < 0).length, dB = dv.filter((x) => x === 0).length;
+  const avgW = avg(W), avgL = Math.abs(avg(L)), ratio = avgL ? avgW / avgL : (avgW ? 99 : 0);
+  const winP = P.length ? W.length / P.length * 100 : 0;
+  const last = TR[TR.length - 1];
+
+  $id("lastup").textContent = parseD(last.date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  $id("sync").textContent = "Last trade closed: " + fmtDT(last.close);
+  const hr = new Date().getHours();
+  $id("greet").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "!";
+
+  $id("widgets").innerHTML = `
+   <div class="card">${wt("Net P&amp;L", "All trades, after commission and swap", `<span class="badge">${P.length}</span>`)}<div class="val ${cls(sum(P))}">${money(sum(P))}</div></div>
+   <div class="card">${wt("Trade win %", "Winning trades out of all trades")}<div class="wrow"><div class="val">${winP.toFixed(2)}%</div>
+     <div style="text-align:center">${semi(W.length, BE.length, L.length)}<div class="mini"><b class="g">${W.length}</b><b class="n">${BE.length}</b><b class="r">${L.length}</b></div></div></div></div>
+   <div class="card">${wt("Profit factor", "Gross profit ÷ gross loss")}<div class="wrow"><div class="val">${PF >= 99 ? "∞" : PF.toFixed(2)}</div>${ring(grossW, grossL)}</div></div>
+   <div class="card">${wt("Day win %", "Profitable days out of all trading days")}<div class="wrow"><div class="val">${(dv.length ? dW / dv.length * 100 : 0).toFixed(2)}%</div>
+     <div style="text-align:center">${semi(dW, dB, dL)}<div class="mini"><b class="g">${dW}</b><b class="n">${dB}</b><b class="r">${dL}</b></div></div></div></div>
+   <div class="card">${wt("Avg win/loss trade", "Average winning trade ÷ average losing trade")}<div class="val">${ratio >= 99 ? "∞" : ratio.toFixed(2)}</div>
+     <div class="bar"><div class="g" style="width:${avgW / (avgW + avgL || 1) * 100}%"></div><div class="r" style="flex:1"></div></div>
+     <div class="barl"><span class="pos">${money(avgW)}</span><span class="neg">-${money(avgL)}</span></div></div>`;
+
+  chart("cum", "chart"); chart("daily", "chart2");
+  score(winP, PF, ratio);
+  recent(currentTab);
+  cal();
+  journal();
+  tradelog();
+  reports({ P, W, L, BE, PF, avgW, avgL, dW, dL, dB });
+}
+
+/* ---------- charts ---------- */
+function chart(mode, target) {
+  const Wd = 560, H = 330, pl = 70, pr = 10, pt = 10, pb = 26;
+  let pts, c = 0;
+  if (mode === "cum") pts = dv.map((v) => (c = r2(c + v))); else pts = dv.slice();
+  const mx = Math.max(...pts, 0), mn = Math.min(...pts, 0), rg = (mx - mn) || 1;
+  const n = pts.length, x = (i) => pl + (n < 2 ? (Wd - pl - pr) / 2 : i * (Wd - pl - pr) / (n - 1)), y = (v) => pt + (mx - v) * (H - pt - pb) / rg, y0 = y(0);
+  let g = ""; for (let i = 0; i <= 4; i++) { const v = mn + rg * i / 4; g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#f0f1f6"/><text x="${pl - 6}" y="${y(v) + 3}" text-anchor="end">${short(Math.round(v))}</text>`; }
+  g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="#d9dbe6"/>`;
+  const step = Math.max(1, Math.ceil(n / 4));
+  dk.forEach((d, i) => { if ((i % step === 0 && n - 1 - i >= step) || i === n - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === n - 1 && n > 1 ? "end" : i === 0 && n > 1 ? "start" : "middle"}">${d.slice(5, 7)}/${d.slice(8)}/${d.slice(2, 4)}</text>`; });
+  let body = "";
+  if (mode === "cum") {
+    const line = pts.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("");
+    const area = line + `L${x(n - 1)},${y0}L${x(0)},${y0}Z`;
+    body = `<defs><clipPath id="${target}ca"><rect width="${Wd}" height="${y0}"/></clipPath><clipPath id="${target}cb"><rect y="${y0}" width="${Wd}" height="${H}"/></clipPath>
+      <linearGradient id="${target}gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21a86b" stop-opacity=".5"/><stop offset="1" stop-color="#21a86b" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="${target}gr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4d56" stop-opacity=".5"/><stop offset="1" stop-color="#ef4d56" stop-opacity=".05"/></linearGradient></defs>
+      <path d="${area}" fill="url(#${target}gg)" clip-path="url(#${target}ca)"/><path d="${area}" fill="url(#${target}gr)" clip-path="url(#${target}cb)"/>
+      <path d="${line}" fill="none" stroke="#21a86b" stroke-width="2" clip-path="url(#${target}ca)"/><path d="${line}" fill="none" stroke="#ef4d56" stroke-width="2" clip-path="url(#${target}cb)"/>`;
+    if (n === 1) body += `<circle cx="${x(0)}" cy="${y(pts[0])}" r="4" fill="${pts[0] >= 0 ? "#21a86b" : "#ef4d56"}"/>`;
+  } else {
+    const bw = Math.max(3, Math.min(22, (Wd - pl - pr) / Math.max(n, 1) * 0.6));
+    body = pts.map((v, i) => `<rect x="${x(i) - bw / 2}" y="${Math.min(y(v), y0)}" width="${bw}" height="${Math.abs(y(v) - y0) || 1}" rx="2" fill="${v >= 0 ? "#21a86b" : "#ef4d56"}"/>`).join("");
+  }
+  $id(target).innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="${mode === "cum" ? "Cumulative P&L chart" : "Daily P&L chart"}"><style>#${target} text{font-size:17px}</style>${g}${body}</svg>`;
+}
+
+/* ---------- score (radar) ---------- */
+function score(winP, PF, ratio) {
+  const a1 = Math.min(winP / 70, 1), a2 = Math.min(PF / 2.6, 1), a3 = Math.min(ratio / 2.6, 1);
+  const s = (a1 + a2 + a3) / 3 * 100;
+  const cx = 110, cy = 88, R = 62, ang = [-90, 30, 150].map((d) => d * Math.PI / 180);
+  const pt = (i, k) => [cx + Math.cos(ang[i]) * R * k, cy + Math.sin(ang[i]) * R * k];
+  const poly = (k) => [0, 1, 2].map((i) => pt(i, k).join(",")).join(" ");
+  let g = ""; [1, .75, .5, .25].forEach((k) => g += `<polygon points="${poly(k)}" fill="${k === 1 ? "#f6f5fd" : "none"}" stroke="#e3e1f3"/>`);
+  [0, 1, 2].forEach((i) => { const [x, y] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e3e1f3"/>`; });
+  const vals = [a1, a2, a3].map((v) => Math.max(v, .05));
+  const shape = [0, 1, 2].map((i) => pt(i, vals[i]).join(",")).join(" ");
+  const dots = [0, 1, 2].map((i) => { const [x, y] = pt(i, vals[i]); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#6e56f8"/>`; }).join("");
+  $id("score").innerHTML = `<svg viewBox="0 0 220 180" width="100%" style="max-height:200px" role="img" aria-label="Score ${s.toFixed(0)} out of 100">${g}
+   <polygon points="${shape}" fill="rgba(110,86,248,.22)" stroke="#6e56f8" stroke-width="2"/>${dots}
+   <text x="${cx}" y="16" text-anchor="middle" style="font-size:10px">Win %</text>
+   <text x="200" y="172" text-anchor="end" style="font-size:10px">Profit factor</text>
+   <text x="20" y="172" style="font-size:10px">Avg win/loss</text></svg>
+   <div class="score-num">Your Score:<b>${s.toFixed(2)}</b></div>`;
+}
+
+/* ---------- recent / best trades ---------- */
+function recent(tab) {
+  currentTab = tab;
+  const list = tab === "best" ? [...TR].sort((a, b) => b.pnl - a.pnl).slice(0, 12) : [...TR].reverse().slice(0, 12);
+  $id("recent").innerHTML = list.map((t) => `<tr class="clickable" data-edit="${esc(t.id)}"><td>${fmtD(t.date)}</td><td>${esc(t.sym)}</td><td class="${cls(t.pnl)}">${money(t.pnl)}</td></tr>`).join("");
+}
+document.querySelectorAll("[data-rt]").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelectorAll("[data-rt]").forEach((b) => b.classList.remove("on")); a.classList.add("on");
+  recent(a.dataset.rt);
+}));
+
+/* ---------- calendar ---------- */
+function cal() {
+  const yy = cur.getFullYear(), mm = cur.getMonth(), first = new Date(yy, mm, 1).getDay(), nd = new Date(yy, mm + 1, 0).getDate(), prevNd = new Date(yy, mm, 0).getDate();
+  const key = (d) => `${yy}-${String(mm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const today = ymd(new Date());
+  $id("mlabel").textContent = cur.toLocaleString("en-US", { month: "long", year: "numeric" });
+  const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7)));
+  const mt = r2(sum(mKeys.map((k) => D[k].pnl)));
+  $id("mstats").innerHTML = `Monthly stats: <b style="background:${mt < 0 ? "var(--redbg)" : "var(--greenbg)"};color:${mt < 0 ? "var(--red)" : "var(--green)"}">${short(mt)}</b><b style="background:#eeeafe;color:var(--accent)">${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</b>`;
+  let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="dn">${d}</div>`).join("");
+  for (let i = first; i > 0; i--) h += `<div class="day x"><span class="n">${prevNd - i + 1}</span></div>`;
+  const wk = [];
+  for (let d = 1; d <= nd; d++) {
+    const w = Math.floor((first + d - 1) / 7), o = D[key(d)]; wk[w] = wk[w] || { pnl: 0, days: 0 };
+    if (o) { wk[w].pnl = r2(wk[w].pnl + o.pnl); wk[w].days++; }
+    const c = o ? (o.pnl > 0 ? "w" : o.pnl < 0 ? "l" : "b") : "";
+    const t = key(d) === today ? " today-cell" : "";
+    h += `<div class="day ${c}${t}"><span class="n">${d}</span>${o ? `<div class="v ${cls(o.pnl)}">${short(o.pnl)}</div><div class="t">${o.n} trade${o.n > 1 ? "s" : ""}</div><div class="s">${o.rN ? o.r.toFixed(2) + "R, " : ""}${(o.w / o.n * 100).toFixed(1)}%</div>` : ""}</div>`;
+  }
+  const cells = first + nd, rest = (7 - cells % 7) % 7;
+  for (let d = 1; d <= rest; d++) h += `<div class="day x"><span class="n">${d}</span></div>`;
+  $id("cal").innerHTML = h;
+  $id("weeks").innerHTML = wk.map((w, i) => `<div class="wk"><span class="l">Week ${i + 1}</span><span class="a ${cls(w.pnl)}">${money(w.pnl)}</span><span class="d ${w.days ? "on" : ""}">${w.days} day${w.days === 1 ? "" : "s"}</span></div>`).join("");
+}
+$id("prev").onclick = () => { cur.setMonth(cur.getMonth() - 1); cal(); };
+$id("next").onclick = () => { cur.setMonth(cur.getMonth() + 1); cal(); };
+$id("todayBtn").onclick = () => { const t = new Date(); cur = new Date(t.getFullYear(), t.getMonth(), 1); cal(); };
+
+/* ---------- trade log ---------- */
+const sideTag = (s) => `<span class="tag ${s === "Buy" ? "win" : "loss"}">${s === "Buy" ? "BUY" : "SELL"}</span>`;
+const rTxt = (r) => r === null ? "–" : (r > 0 ? "+" : "") + r.toFixed(2) + "R";
+function tradelog() {
+  $id("tradelog").innerHTML = [...TR].reverse().map((t) => `<tr class="clickable" data-edit="${esc(t.id)}"><td>${fmtDT(t.open)}</td><td>${fmtDT(t.close)}</td><td><b>${esc(t.sym)}</b></td><td>${sideTag(t.side)}</td><td>${t.vol === null ? "–" : t.vol}</td><td>${holdTxt(t.mins)}</td><td class="${cls(t.r || 0)}">${rTxt(t.r)}</td><td style="text-align:right" class="${cls(t.pnl)}"><b>${money(t.pnl)}</b></td><td style="text-align:right"><button class="editbtn" type="button" data-edit="${esc(t.id)}">Edit</button></td></tr>`).join("");
+}
+
+/* ---------- daily journal ---------- */
+function journal() {
+  $id("journalList").innerHTML = [...dk].reverse().map((k) => {
+    const o = D[k];
+    const rows = o.list.map((t) => `<tr class="clickable" data-edit="${esc(t.id)}"><td>${t.close.slice(11, 16)}</td><td><b>${esc(t.sym)}</b></td><td>${sideTag(t.side)}</td><td>${holdTxt(t.mins)}</td><td>${rTxt(t.r)}</td><td style="text-align:right" class="${cls(t.pnl)}"><b>${money(t.pnl)}</b></td><td style="text-align:right;width:56px"><button class="editbtn" type="button" data-edit="${esc(t.id)}">Edit</button></td></tr>${t.notes ? `<tr><td colspan="7" class="tnote">&#9998; ${esc(t.notes)}</td></tr>` : ""}`).join("");
+    return `<div class="card"><div class="wrow" style="margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14px">${parseD(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</b>
+    <span class="${cls(o.pnl)}" style="font-weight:700">Net P&amp;L ${money(o.pnl)}</span></div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Total trades: ${o.n} &nbsp;·&nbsp; Winners: ${o.w} &nbsp;·&nbsp; Losers: ${o.list.filter((t) => t.pnl < 0).length} &nbsp;·&nbsp; Win rate: ${(o.w / o.n * 100).toFixed(0)}%${o.rN ? " &nbsp;·&nbsp; " + o.r.toFixed(2) + "R" : ""}</div>
+    <div style="overflow-x:auto"><table><tbody>${rows}</tbody></table></div></div>`;
+  }).join("");
+}
+
+/* ---------- reports ---------- */
+function reports(S) {
+  const M = {}; TR.forEach((t) => { const k = t.date.slice(0, 7); M[k] = r2((M[k] || 0) + t.pnl); });
+  const mk = Object.keys(M).sort(), mv = mk.map((k) => M[k]);
+  const mn = (k) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleString("en-US", { month: "short", year: "numeric" });
+  if (mk.length) {
+    const best = mk[mv.indexOf(Math.max(...mv))], low = mk[mv.indexOf(Math.min(...mv))];
+    $id("top3").innerHTML = `<div><b>Best Month</b><div class="v">${money(M[best])}</div><small>in ${mn(best)}</small></div>
+      <div><b>Lowest Month</b><div class="v">${money(M[low])}</div><small>in ${mn(low)}</small></div>
+      <div><b>Average</b><div class="v">${money(avg(mv))}</div><small>per Month</small></div>`;
+  }
+  let cw = 0, cl = 0, mw = 0, ml = 0; S.P.forEach((x) => { x > 0 ? (cw++, cl = 0) : x < 0 ? (cl++, cw = 0) : (cw = cl = 0); mw = Math.max(mw, cw); ml = Math.max(ml, cl); });
+  let a = 0, b = 0, mdw = 0, mdl = 0; dv.forEach((x) => { x > 0 ? (a++, b = 0) : x < 0 ? (b++, a = 0) : (a = b = 0); mdw = Math.max(mdw, a); mdl = Math.max(mdl, b); });
+  const hold = (arr) => arr.length ? holdTxt(avg(arr)) : "–";
+  const row = (l, v) => `<div class="srow"><span>${l}</span><span>${v}</span></div>`;
+  const Wr = TR.filter((t) => t.pnl > 0), Lr = TR.filter((t) => t.pnl < 0), Rs = TR.filter((t) => t.r !== null).map((t) => t.r);
+  $id("sl").innerHTML = [
+    row("Total P&amp;L", money(sum(S.P))), row("Average Daily Volume", (TR.length / (dv.length || 1)).toFixed(2) + " trades"),
+    row("Average Winning Trade", money(S.avgW)), row("Average Losing Trade", money(-S.avgL)),
+    row("Total Number of Trades", S.P.length), row("Number of Winning Trades", S.W.length), row("Number of Losing Trades", S.L.length),
+    row("Number of Break Even Trades", S.BE.length), row("Max Consecutive Wins", mw), row("Max Consecutive Losses", ml),
+    row("Total Commissions", money(r2(sum(TR.map((t) => t.com))))), row("Total Swap", money(r2(sum(TR.map((t) => t.swap))))),
+    row("Total Lots Traded", r2(sum(TR.map((t) => t.vol || 0)))),
+    row("Largest Profit", money(Math.max(...S.P, 0))), row("Largest Loss", money(Math.min(...S.P, 0))),
+    row("Average Hold Time (All Trades)", hold(TR.map((t) => t.mins))), row("Average Hold Time (Winning Trades)", hold(Wr.map((t) => t.mins))),
+    row("Average Hold Time (Losing Trades)", hold(Lr.map((t) => t.mins)))].join("");
+  $id("sr").innerHTML = [
+    row("Average Trade P&amp;L", money(avg(S.P))), row("Profit Factor", S.PF >= 99 ? "∞" : S.PF.toFixed(2)),
+    row("Total Trading Days", dv.length), row("Winning Days", S.dW), row("Losing Days", S.dL), row("Breakeven Days", S.dB),
+    row("Max Consecutive Winning Days", mdw), row("Max Consecutive Losing Days", mdl),
+    row("Average Daily P&amp;L", money(avg(dv))), row("Average Winning Day P&amp;L", money(avg(dv.filter((x) => x > 0)))),
+    row("Average Losing Day P&amp;L", money(avg(dv.filter((x) => x < 0)))), row("Largest Profitable Day", money(Math.max(...dv, 0))),
+    row("Largest Losing Day", money(Math.min(...dv, 0))),
+    row("Average Realized R-Multiple", Rs.length ? avg(Rs).toFixed(2) + "R" : "–"),
+    row("Trade Expectancy", money(avg(S.P)))].join("");
+}
+
+/* ---------- views (sidebar) ---------- */
+const titles = { dash: "Dashboard", journal: "Daily Journal", trades: "Trades", reports: "Reports" };
+function show(v) {
+  if (!titles[v]) v = "dash";
+  document.querySelectorAll(".nav a").forEach((x) => x.classList.toggle("on", x.dataset.v === v));
+  document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
+  $id("title").textContent = titles[v];
+}
+document.querySelectorAll(".nav a").forEach((n) => n.addEventListener("click", (e) => { e.preventDefault(); show(n.dataset.v); history.replaceState(null, "", "#" + n.dataset.v); window.scrollTo(0, 0); }));
+$id("viewmore").addEventListener("click", (e) => { e.preventDefault(); show("trades"); history.replaceState(null, "", "#trades"); window.scrollTo(0, 0); });
+
+/* ---------- dialogs ---------- */
+let lastFocus = null;
+function openModal(id) { lastFocus = document.activeElement; $id(id).hidden = false; const f = $id(id).querySelector("input:not([hidden]),select,textarea,button.primary,.drop"); if (f) f.focus(); }
+function closeModal(id) { $id(id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+document.querySelectorAll(".overlay").forEach((ov) => {
+  ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-close]")) closeModal(ov.id); });
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".overlay:not([hidden])").forEach((ov) => closeModal(ov.id)); });
+
+/* ---------- ADD / EDIT ---------- */
+let editing = null;
+const F = (id) => $id(id);
+const toLocalInput = (s) => s ? s.slice(0, 19).replace(" ", "T") : "";
+function updateNet() { const n = (Number(F("fProfit").value) || 0) + (Number(F("fCom").value) || 0) + (Number(F("fSwap").value) || 0); F("fNet").textContent = money(r2(n)); F("fNet").className = cls(n); }
+["fProfit", "fCom", "fSwap"].forEach((id) => F(id).addEventListener("input", updateNet));
+function openEdit(t) {
+  editing = t || null;
+  $id("edTitle").textContent = t ? "Edit Trade" : "Add Trade";
+  $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") : "Times are your MT5 server time.";
+  F("fOpen").value = t ? toLocalInput(t.open) : ""; F("fClose").value = t ? toLocalInput(t.close) : "";
+  F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
+  F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
+  F("fOp").value = t && t.op !== null ? t.op : ""; F("fCp").value = t && t.cp !== null ? t.cp : "";
+  F("fSl").value = t && t.sl !== null ? t.sl : ""; F("fTp").value = t && t.tp !== null ? t.tp : "";
+  F("fProfit").value = t ? t.profit : ""; F("fCom").value = t ? t.com : ""; F("fSwap").value = t ? t.swap : "";
+  F("fNotes").value = t ? t.notes : "";
+  $id("edDelete").hidden = !t; $id("edErr").textContent = "";
+  updateNet();
+  openModal("editModal");
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-edit]");
+  if (!el) return;
+  const t = TR.find((x) => String(x.id) === el.getAttribute("data-edit"));
+  if (t) openEdit(t);
+});
+$id("addBtn").addEventListener("click", () => openEdit(null));
+document.querySelectorAll("[data-open-add]").forEach((b) => b.addEventListener("click", () => openEdit(null)));
+
+$id("edForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $id("edErr"); err.textContent = "";
+  const open = F("fOpen").value, close = F("fClose").value, sym = F("fSym").value.trim().toUpperCase();
+  if (!open || !close) { err.textContent = "Please enter the open and close time."; return; }
+  if (close < open) { err.textContent = "The close time must be after the open time."; return; }
+  if (!sym) { err.textContent = "Please enter the symbol."; return; }
+  if (F("fProfit").value === "" || !Number.isFinite(Number(F("fProfit").value))) { err.textContent = "Please enter the profit (use a minus for a loss)."; return; }
+  const sec = (v) => v.length === 16 ? v + ":00" : v;
+  const rec = {
+    open_time: sec(open).replace("T", " "), close_time: sec(close).replace("T", " "), symbol: sym, side: F("fSide").value,
+    volume: numOrNull(F("fVol").value), r_multiple: numOrNull(F("fR").value),
+    open_price: numOrNull(F("fOp").value), close_price: numOrNull(F("fCp").value), sl: numOrNull(F("fSl").value), tp: numOrNull(F("fTp").value),
+    profit: r2(Number(F("fProfit").value)), commission: r2(Number(F("fCom").value) || 0), swap: r2(Number(F("fSwap").value) || 0),
+    notes: F("fNotes").value.trim() || null
+  };
+  const btn = $id("edSave"); btn.disabled = true;
+  try {
+    let res;
+    if (editing) res = await supabase.from("journal_trades").update(rec).eq("id", editing.id).select();
+    else res = await supabase.from("journal_trades").insert([Object.assign({ source: "manual" }, rec)]).select();
+    if (res.error) throw res.error;
+    if (!res.data || !res.data.length) throw new Error("Not saved. Please sign in again as admin.");
+    const saved = norm(res.data[0]);
+    if (editing) TR = TR.map((t) => t.id === saved.id ? saved : t); else TR.push(saved);
+    sortTR(); render();
+    closeModal("editModal");
+    toast(editing ? "Trade updated." : "Trade added.");
+  } catch (ex) {
+    err.textContent = "Could not save: " + (ex.message || ex);
+  } finally { btn.disabled = false; }
+});
+$id("edDelete").addEventListener("click", async () => {
+  if (!editing) return;
+  if (!confirm("Delete this trade from your journal? This cannot be undone.\n\n(If it came from MT5, importing the same report again will add it back.)")) return;
+  const btn = $id("edDelete"); btn.disabled = true;
+  try {
+    const { error } = await supabase.from("journal_trades").delete().eq("id", editing.id);
+    if (error) throw error;
+    TR = TR.filter((t) => t.id !== editing.id); render();
+    closeModal("editModal"); toast("Trade deleted.");
+  } catch (ex) { $id("edErr").textContent = "Could not delete: " + (ex.message || ex); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- IMPORT MT5 REPORT (History → Report → HTML) ---------- */
+let pending = [];
+function decodeFile(buf) {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder("utf-16le").decode(buf);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder("utf-16be").decode(buf);
+  if (b.length > 3 && b[1] === 0 && b[3] === 0) return new TextDecoder("utf-16le").decode(buf); // UTF-16 without a mark
+  return new TextDecoder("utf-8").decode(buf);
+}
+const mtNum = (s) => { const t = String(s || "").replace(/[\s ]/g, "").replace(/,(?=\d{3}(\D|$))/g, ""); if (t === "") return null; const m = /-?\d+(\.\d+)?/.exec(t); return m ? Number(m[0]) : null; };
+const mtTime = (s) => { const m = /(\d{4})[.\-/](\d{2})[.\-/](\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?/.exec(s || ""); return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6] || "00"}` : null; };
+function cellLists(tr) {
+  const kids = Array.from(tr.children).filter((c) => /^(TD|TH)$/.test(c.tagName));
+  const visible = kids.filter((c) => !/\bhidden\b/i.test(c.className || "")).map((c) => c.textContent.trim());
+  const expanded = []; kids.forEach((c) => { const n = Math.max(1, parseInt(c.getAttribute("colspan") || "1", 10) || 1); for (let i = 0; i < n; i++) expanded.push(i === 0 ? c.textContent.trim() : ""); });
+  return { visible, expanded };
+}
+function parseMT5(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const rows = Array.from(doc.querySelectorAll("tr"));
+  const start = rows.findIndex((r) => /^\s*positions\s*$/i.test(r.textContent));
+  if (start < 0) throw new Error("This doesn't look like an MT5 History report (no \"Positions\" table found). In MT5 use History → right-click → Report → HTML.");
+  let h = -1;
+  for (let j = start + 1; j < Math.min(start + 5, rows.length); j++) if (/symbol/i.test(rows[j].textContent) && /profit/i.test(rows[j].textContent)) { h = j; break; }
+  if (h < 0) throw new Error("Could not find the column headings of the Positions table.");
+  const H = cellLists(rows[h]);
+  const map = (cells) => {
+    const k = cells.map((s) => s.toLowerCase().replace(/\s+/g, ""));
+    const all = (name) => k.reduce((acc, v, i) => (v === name ? acc.concat(i) : acc), []);
+    const t = all("time"), p = all("price");
+    return { len: cells.length, ot: t[0], ct: t[1], pos: k.indexOf("position"), sym: k.indexOf("symbol"), type: k.indexOf("type"), vol: k.indexOf("volume"),
+      op: p[0], cp: p[1], sl: k.indexOf("s/l"), tp: k.indexOf("t/p"), com: k.indexOf("commission"), swap: k.indexOf("swap"), profit: k.indexOf("profit") };
+  };
+  const mV = map(H.visible), mE = map(H.expanded);
+  const ok = (m) => m.ot >= 0 && m.ct >= 0 && m.sym >= 0 && m.type >= 0 && m.profit >= 0;
+  if (!ok(mV) && !ok(mE)) throw new Error("The Positions table is missing Time / Symbol / Type / Profit columns.");
+  const out = []; let skipped = 0;
+  for (let j = h + 1; j < rows.length; j++) {
+    const C = cellLists(rows[j]);
+    const nonEmpty = C.visible.filter((s) => s !== "").length;
+    if (nonEmpty <= 2 && /[a-z]/i.test(rows[j].textContent)) break;   // next section heading (Orders, Deals…)
+    let cells = null, m = null;
+    if (ok(mV) && C.visible.length === mV.len) { cells = C.visible; m = mV; }
+    else if (ok(mE) && C.expanded.length === mE.len) { cells = C.expanded; m = mE; }
+    if (!cells) { if (nonEmpty > 2) skipped++; continue; }
+    const type = (cells[m.type] || "").toLowerCase();
+    if (type !== "buy" && type !== "sell") { skipped++; continue; }
+    const ot = mtTime(cells[m.ot]), ct = mtTime(cells[m.ct]);
+    if (!ot || !ct) { skipped++; continue; }
+    const g = (i) => (i >= 0 ? mtNum(cells[i]) : null);
+    const side = type === "buy" ? "Buy" : "Sell";
+    const op = g(m.op), cp = g(m.cp), sl = g(m.sl);
+    let r = null;
+    if (op !== null && cp !== null && sl) { const risk = side === "Buy" ? op - sl : sl - op; if (risk > 0) r = r2((side === "Buy" ? cp - op : op - cp) / risk); }
+    out.push({
+      position_id: m.pos >= 0 && cells[m.pos] ? String(cells[m.pos]).trim() : null,
+      open_time: ot, close_time: ct < ot ? ot : ct, symbol: String(cells[m.sym] || "").trim().slice(0, 30), side,
+      volume: g(m.vol), open_price: op, close_price: cp, sl: sl || null, tp: g(m.tp) || null,
+      commission: r2(g(m.com) || 0), swap: r2(g(m.swap) || 0), profit: r2(g(m.profit) || 0), r_multiple: r, source: "mt5"
+    });
+  }
+  return { trades: out.filter((t) => t.symbol), skipped };
+}
+async function handleFile(file) {
+  const err = $id("impErr"), pv = $id("impPreview"); err.textContent = ""; pv.innerHTML = ""; $id("impGo").hidden = true; pending = [];
+  if (!file) return;
+  if (file.size > 25 * 1024 * 1024) { err.textContent = "That file is too large (over 25 MB)."; return; }
+  try {
+    const html = decodeFile(await file.arrayBuffer());
+    const { trades, skipped } = parseMT5(html);
+    if (!trades.length) { err.textContent = "No closed trades were found in this report."; return; }
+    const have = new Set(TR.map((t) => t.pos).filter(Boolean));
+    const seen = new Set();
+    pending = trades.filter((t) => { if (!t.position_id) return true; if (have.has(t.position_id) || seen.has(t.position_id)) return false; seen.add(t.position_id); return true; });
+    const dates = trades.map((t) => t.close_time.slice(0, 10)).sort();
+    const net = r2(sum(pending.map((t) => t.profit + t.commission + t.swap)));
+    pv.innerHTML = `<div class="big">${trades.length} closed trade${trades.length === 1 ? "" : "s"} found</div>
+      ${fmtD(dates[0])} → ${fmtD(dates[dates.length - 1])} &nbsp;·&nbsp; ${esc(file.name)}<br>
+      <b style="color:var(--green)">New: ${pending.length}</b> &nbsp;·&nbsp; Already in journal: ${trades.length - pending.length}${skipped ? ` &nbsp;·&nbsp; Rows not read: ${skipped}` : ""}
+      ${pending.length ? `<br>Net P&amp;L of the new trades: <b class="${cls(net)}">${money(net)}</b>` : ""}`;
+    if (pending.length) { $id("impGo").hidden = false; $id("impGo").textContent = `Import ${pending.length} new trade${pending.length === 1 ? "" : "s"}`; }
+  } catch (ex) { err.textContent = ex.message || String(ex); }
+}
+$id("importBtn").addEventListener("click", () => { $id("impPreview").innerHTML = ""; $id("impErr").textContent = ""; $id("impGo").hidden = true; $id("fileInput").value = ""; openModal("importModal"); });
+document.querySelectorAll("[data-open-import]").forEach((b) => b.addEventListener("click", () => $id("importBtn").click()));
+$id("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
+const dz = $id("dropZone");
+dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $id("fileInput").click(); } });
+["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) handleFile(f); });
+$id("impGo").addEventListener("click", async () => {
+  if (!pending.length) return;
+  const btn = $id("impGo"); btn.disabled = true;
+  try {
+    const added = [];
+    for (let i = 0; i < pending.length; i += 200) {
+      const chunk = pending.slice(i, i + 200);
+      const withPos = chunk.filter((t) => t.position_id), noPos = chunk.filter((t) => !t.position_id);
+      if (withPos.length) {
+        const { data, error } = await supabase.from("journal_trades").upsert(withPos, { onConflict: "position_id", ignoreDuplicates: true }).select();
+        if (error) throw error; added.push(...(data || []));
+      }
+      if (noPos.length) {
+        const { data, error } = await supabase.from("journal_trades").insert(noPos).select();
+        if (error) throw error; added.push(...(data || []));
+      }
+    }
+    TR = TR.concat(added.map(norm)); sortTR();
+    const last = TR[TR.length - 1]; if (last) cur = new Date(+last.date.slice(0, 4), +last.date.slice(5, 7) - 1, 1);
+    render();
+    closeModal("importModal");
+    toast(`Imported ${added.length} trade${added.length === 1 ? "" : "s"}.`);
+  } catch (ex) { $id("impErr").textContent = "Import failed: " + (ex.message || ex); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- load ---------- */
+const sortTR = () => TR.sort((a, b) => (a.close < b.close ? -1 : a.close > b.close ? 1 : 0));
+async function load() {
+  supabase = window.SPACFX && window.SPACFX.getClient ? window.SPACFX.getClient() : null;
+  let isAdmin = false;
+  try {
+    if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) { const r = await supabase.rpc("is_admin"); isAdmin = !r.error && r.data === true; }
+    }
+  } catch (e) { isAdmin = false; }
+  $id("loading").hidden = true;
+  if (!isAdmin) { $id("privateState").hidden = false; return; }   // personal journal: admins only
+  $id("sideTools").hidden = false; $id("sideNav").hidden = false;
+  try {
+    const all = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("journal_trades").select("*").order("close_time", { ascending: true }).range(from, from + 999);
+      if (error) throw error;
+      all.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+    TR = all.map(norm); sortTR();
+  } catch (ex) {
+    const m = String(ex && ex.message || "");
+    if (/journal_trades|relation|schema cache|does not exist/i.test(m)) { $id("setupState").hidden = false; $id("sideTools").hidden = true; return; }
+    $id("setupState").hidden = false; $id("setupState").innerHTML = "<b>Could not load the journal</b>" + esc(m);
+    return;
+  }
+  if (TR.length) { const last = TR[TR.length - 1]; cur = new Date(+last.date.slice(0, 4), +last.date.slice(5, 7) - 1, 1); }
+  render();
+  show((location.hash || "#dash").slice(1));
+}
+load();
+})();
+</script>
+</body>
+</html>

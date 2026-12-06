@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * SPACFX Trading Performance Dashboard
+ * Eshow Trades Trading Performance Dashboard
  * ==============================================================================
  * Results (pips, trades, R, day result) come from the records you publish in
  * the Admin Portal (admin.html), read through get_published_performance().
@@ -9,7 +9,7 @@
  *  - get_published_performance() returns daily_net_pnl = NULL to visitors
  *    (unless the admin turns on public USD), and this dashboard only shows USD
  *    after is_admin() confirms a signed-in admin.
- *  - HIDE_USD / ALLOW_TOGGLE only affect what a verified admin sees.
+ *  - Visitors see USD only when the admin switches "Public USD Returns" on.
  *
  * Day colour follows the Trading Status set in the Admin Portal.
  */
@@ -39,6 +39,7 @@
 
     // Daily % for every published date (from the database; includes "No Trading" days)
     let pctByDate = new Map();
+    let noTradeDates = new Set(); // published "No Trading" days (shown dark in the export image)
     const pctList = (dates) => dates.map((ds) => (pctByDate.has(ds) ? pctByDate.get(ds) : null));
     const anyPct = () => Array.from(pctByDate.values()).some((v) => v !== null);
     const pctTone = (v) => (v > 0.0049 ? "pos" : v < -0.0049 ? "neg" : "flat");
@@ -52,12 +53,13 @@
     function setRecords(rows) {
         byDate = new Map();
         pctByDate = new Map();
+        noTradeDates = new Set();
         (rows || []).forEach((rec) => {
             const date = String(rec.trading_date || "").slice(0, 10);
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
             pctByDate.set(date, pctOf(rec));
             const result = RESULT_OF[rec.trading_status];
-            if (!result) return; // "No Trading" days are not trading days
+            if (!result) { noTradeDates.add(date); return; } // "No Trading" days are not trading days
             byDate.set(date, {
                 date,
                 result,
@@ -65,6 +67,9 @@
                 trades: toNum(rec.num_trades),
                 r: round2(toNum(rec.net_r)),
                 pct: pctOf(rec),
+                wins: rec.winning_trades, losses: rec.losing_trades, be: rec.be_trades,
+                winRate: rec.win_rate, rr: rec.risk_reward, notes: rec.market_notes || "",
+                status: rec.trading_status,
             });
         });
         days = Array.from(byDate.values()).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -80,7 +85,6 @@
     let showUsd = false;   // USD shown: admins always; visitors only when the admin allows it
     let usdByDate = new Map();
     let hideUsd = typeof HIDE_USD !== "undefined" ? !!HIDE_USD : false;
-    const allowToggle = typeof ALLOW_TOGGLE !== "undefined" ? !!ALLOW_TOGGLE : true;
     const usdOf = (date) => usdByDate.get(date) || 0;
 
     // ------------------------------------------------------------------
@@ -202,7 +206,7 @@
     }
 
     // ------------------------------------------------------------------
-    // SPACFX SCORE — six 0-100 ratings from public data only (pips, R, %)
+    // Eshow Trades SCORE — six 0-100 ratings from public data only (pips, R, %)
     // ------------------------------------------------------------------
     const clamp100 = (v) => Math.max(0, Math.min(100, v));
     function computeScore() {
@@ -290,8 +294,8 @@
         svg += `</svg>`;
         box.innerHTML = svg;
         box.setAttribute("aria-label", res
-            ? `SPACFX score ${res.score} out of 100. ` + metrics.map((m) => `${m.key} ${m.v}`).join(", ")
-            : "SPACFX score not available yet");
+            ? `Eshow Trades score ${res.score} out of 100. ` + metrics.map((m) => `${m.key} ${m.v}`).join(", ")
+            : "Eshow Trades score not available yet");
     }
 
     // ------------------------------------------------------------------
@@ -388,7 +392,6 @@
         geom.cum = { pad, pw, n, x, y };
         dateLabels(ctx, w, h, pad, x);
 
-        const accent = tok("--gold-primary") || tok("--accent");
         const base = y(0); // fill toward the zero line
 
         // Reveal from left to right while animating
@@ -397,27 +400,41 @@
         ctx.rect(0, 0, pad.l + pw * chartP + 3, h);
         ctx.clip();
 
-        const grad = ctx.createLinearGradient(0, pad.t, 0, base);
-        grad.addColorStop(0, hexA(accent, 0.28));
-        grad.addColorStop(1, hexA(accent, 0.02));
-        ctx.beginPath();
-        ctx.moveTo(x(0), base);
-        days.forEach((d, i) => ctx.lineTo(x(i), y(d.cum)));
-        ctx.lineTo(x(n - 1), base);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
+        // Rising = green, falling = red, flat (break-even) = blue
+        const UP = tok("--profit-green"), DOWN = tok("--loss-red"), FLAT = tok("--be-blue") || "#60a5fa";
+        const segColor = (i) => {
+            const prev = i > 0 ? days[i - 1].cum : 0;
+            const ch = days[i].cum - prev;
+            return ch > 0.0001 ? UP : (ch < -0.0001 ? DOWN : FLAT);
+        };
+        const fillSeg = (x0, y0, x1, y1, c) => {
+            const g = ctx.createLinearGradient(0, pad.t, 0, base);
+            g.addColorStop(0, hexA(c, 0.24));
+            g.addColorStop(1, hexA(c, 0.02));
+            ctx.beginPath();
+            ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, base); ctx.lineTo(x0, base);
+            ctx.closePath();
+            ctx.fillStyle = g;
+            ctx.fill();
+        };
+        if (n === 1) {
+            fillSeg(x(0) - 1, y(days[0].cum), x(0) + 1, y(days[0].cum), segColor(0));
+        }
+        for (let i = 1; i < n; i++) fillSeg(x(i - 1), y(days[i - 1].cum), x(i), y(days[i].cum), segColor(i));
 
-        ctx.beginPath();
-        days.forEach((d, i) => (i ? ctx.lineTo(x(i), y(d.cum)) : ctx.moveTo(x(i), y(d.cum))));
-        ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
-        ctx.stroke();
+        for (let i = 1; i < n; i++) {
+            ctx.beginPath();
+            ctx.moveTo(x(i - 1), y(days[i - 1].cum));
+            ctx.lineTo(x(i), y(days[i].cum));
+            ctx.strokeStyle = segColor(i);
+            ctx.stroke();
+        }
         ctx.restore();
 
-        if (chartP >= 1) dot(ctx, x(n - 1), y(days[n - 1].cum), accent);
+        if (chartP >= 1) dot(ctx, x(n - 1), y(days[n - 1].cum), segColor(n - 1));
 
         const hi = hover.cum;
         if (hi >= 0 && hi < n) {
@@ -428,7 +445,7 @@
             ctx.beginPath(); ctx.moveTo(Math.round(hx) + 0.5, pad.t); ctx.lineTo(Math.round(hx) + 0.5, h - pad.b); ctx.stroke();
             ctx.setLineDash([]);
             ctx.globalAlpha = 1;
-            dot(ctx, hx, hy, accent);
+            dot(ctx, hx, hy, segColor(hi));
         }
     }
 
@@ -622,7 +639,8 @@
                 wk.pips += d.pips; wk.r += d.r; wk.n++;
                 if (showUsd) wk.usd += usdOf(ds);
                 const cls = d.result;
-                html += `<div class="tpd-day ${cls}${today}" style="--i:${i}" title="${fDateFull(ds)}">` +
+                const sel = ds === selectedDate ? " selected" : "";
+                html += `<div class="tpd-day ${cls}${today}${sel}" style="--i:${i}" title="${fDateFull(ds)}" data-date="${ds}" role="button" tabindex="0" aria-label="${fDateFull(ds)}: show details">` +
                     `<span class="dnum">${dn}</span>` +
                     `<span class="dpips ${tone(d.pips)}">${fPips(d.pips)}<small>pips</small></span>` +
                     (d.pct !== null ? `<span class="dpct ${pctTone(d.pct)}">${fmtPct(d.pct)}</span>` : "") +
@@ -642,7 +660,93 @@
                 `</div>`;
         }
         $("tpdCal").innerHTML = html;
+
+        // Phones: keep a day selected (latest trading day of this month) and show its details
+        const monthDays = days.filter((x) => x.date.startsWith(prefix));
+        if (!selectedDate || !selectedDate.startsWith(prefix) || !byDate.has(selectedDate)) {
+            selectedDate = monthDays.length ? monthDays[monthDays.length - 1].date : null;
+            if (selectedDate) {
+                const cell = $("tpdCal").querySelector(`[data-date="${selectedDate}"]`);
+                if (cell) cell.classList.add("selected");
+            }
+        }
+        renderDayDetail();
     }
+
+    // ------------------------------------------------------------------
+    // DAY DETAILS (shown under the compact calendar on phones)
+    // ------------------------------------------------------------------
+    let selectedDate = null;
+    const escHtml = (s) => String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function renderDayDetail() {
+        const box = $("tpdDayDetail");
+        if (!box) return;
+        const d = selectedDate ? byDate.get(selectedDate) : null;
+        if (!d) {
+            box.innerHTML = `<div class="tdd-empty">${days.length ? "No trading days this month. Use ‹ › to change month." : "No published days yet."}</div>`;
+            return;
+        }
+        const has = (v) => v !== null && v !== undefined && v !== "";
+        const statusText = d.status === "Break-even" ? "Break-even" : (d.result === "win" ? "Profit" : d.result === "loss" ? "Loss" : "Break-even");
+        // Win rate: from winning / total trades when entered, else the manual win rate
+        let winRate = null;
+        if (has(d.wins) && d.trades > 0) winRate = (Number(d.wins) / d.trades) * 100;
+        else if (has(d.winRate)) winRate = Number(d.winRate);
+        const wlb = [d.wins, d.losses, d.be].some(has)
+            ? `${has(d.wins) ? d.wins : 0}W · ${has(d.losses) ? d.losses : 0}L${has(d.be) && Number(d.be) ? ` · ${d.be}BE` : ""}` : "";
+
+        // Week so far (Sunday → this day)
+        const dt = parseDate(d.date);
+        const ws = new Date(dt); ws.setDate(dt.getDate() - dt.getDay());
+        const wsStr = `${ws.getFullYear()}-${pad2(ws.getMonth() + 1)}-${pad2(ws.getDate())}`;
+        const weekDays = days.filter((x) => x.date >= wsStr && x.date <= d.date);
+        const weekPips = round2(weekDays.reduce((s, x) => s + x.pips, 0));
+        const weekDates = Array.from(pctByDate.keys()).filter((x) => x >= wsStr && x <= d.date);
+        const weekPct = anyPct() && weekDates.length ? compoundPct(pctList(weekDates)) : null;
+
+        const item = (label, value, cls) => `<div class="tdd-item"><span>${label}</span><strong class="${cls || ""}">${value}</strong></div>`;
+        const items = [
+            item("Pips", fPips(d.pips), tone(d.pips)),
+            showUsd ? item("Profit (USD)", hideUsd ? "$•••" : fUsd(usdOf(d.date)), hideUsd ? "masked" : tone(usdOf(d.date))) : "",
+            item("Win rate", winRate === null ? "—" : `${winRate.toFixed(0)}%`, ""),
+            item("Trades", `${d.trades}${wlb ? ` <small>(${wlb})</small>` : ""}`, ""),
+            item("Net R", fR(d.r), tone(d.r)),
+            has(d.rr) ? item("Avg R:R", escHtml(d.rr), "") : "",
+            item("Week so far", `${weekPct === null ? "" : fmtPct(weekPct) + " · "}${fPips(weekPips)} pips`, weekPct === null ? tone(weekPips) : pctTone(weekPct)),
+        ].join("");
+
+        box.innerHTML =
+            `<div class="tdd-head">` +
+                `<div><div class="tdd-date">${fDateFull(d.date)}</div><span class="tdd-badge ${d.result}">${statusText}</span></div>` +
+                `<div class="tdd-ret"><span>Daily return</span><strong class="${d.pct === null ? "flat" : pctTone(d.pct)}">${d.pct === null ? "—" : fmtPct(d.pct)}</strong></div>` +
+            `</div>` +
+            `<div class="tdd-grid">${items}</div>` +
+            (d.notes ? `<div class="tdd-notes"><span>Notes</span>${escHtml(d.notes)}</div>` : "");
+    }
+
+    function selectDay(ds) {
+        if (!byDate.has(ds)) return;
+        selectedDate = ds;
+        $("tpdCal").querySelectorAll(".tpd-day.selected").forEach((c) => c.classList.remove("selected"));
+        const cell = $("tpdCal").querySelector(`[data-date="${ds}"]`);
+        if (cell) cell.classList.add("selected");
+        renderDayDetail();
+        const box = $("tpdDayDetail");
+        if (box && window.matchMedia && window.matchMedia("(max-width: 768px)").matches) {
+            box.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "nearest" });
+        }
+    }
+    $("tpdCal").addEventListener("click", (e) => {
+        const cell = e.target.closest("[data-date]");
+        if (cell) selectDay(cell.getAttribute("data-date"));
+    });
+    $("tpdCal").addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const cell = e.target.closest("[data-date]");
+        if (cell) { e.preventDefault(); selectDay(cell.getAttribute("data-date")); }
+    });
 
     function shiftMonth(delta) {
         view.m += delta;
@@ -663,19 +767,11 @@
             : (loaded ? "No published days yet" : "Loading…");
     }
 
-    const toggle = $("tpdUsdToggle");
+    // Admin tools on this page: only "Download Image". Showing or hiding USD for
+    // visitors is done with the "Public USD Returns" switch in the Admin Portal.
     function syncAdminTools() {
         $("tpdAdminTools").hidden = !isAdmin;
-        toggle.hidden = !(isAdmin && allowToggle);
-        $("tpdUsdToggleText").textContent = hideUsd ? "Show USD" : "Hide USD";
-        toggle.setAttribute("aria-pressed", String(hideUsd));
     }
-    toggle.addEventListener("click", () => {
-        if (!isAdmin || !allowToggle) return;
-        hideUsd = !hideUsd;
-        syncAdminTools();
-        rerender();
-    });
 
     function rerender() {
         hideTips();
@@ -700,9 +796,9 @@
     }
 
     // ------------------------------------------------------------------
-    // ADMIN: DOWNLOAD A PICTURE (PNG) OF THIS DASHBOARD
-    // Adds the SPACFX name and report date on top, then saves exactly what is on
-    // screen. Tip: press "Hide USD" first to save a picture without dollar amounts.
+    // DOWNLOAD IMAGE — a clean 1080 × 1350 report (saved at 2× = 2160 × 2700)
+    // built from a hidden export template for the month shown in the calendar.
+    // Visitors get percentages only; an admin may tick "Include USD".
     // ------------------------------------------------------------------
     let lastRows = [];
     const H2C_URL = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
@@ -711,49 +807,238 @@
         return new Promise((resolve, reject) => {
             const s = document.createElement("script");
             s.src = H2C_URL;
+            // the browser refuses the file if it was changed on the CDN
+            s.integrity = "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H";
+            s.crossOrigin = "anonymous";
             s.onload = () => resolve();
             s.onerror = () => reject(new Error("Could not load the picture tool. Check your internet connection."));
             document.head.appendChild(s);
         });
     }
 
+    const X = {
+        bg: "#0a0d14", panel: "#121722", panel2: "#0e121b", line: "rgba(217, 189, 122, 0.22)",
+        gold: "#d9bd7a", goldSoft: "#b89a5e", head: "#eef0f4", text: "#a3a9b6", dim: "#6c7383",
+        green: "#22c55e", red: "#f05252", blue: "#60a5fa",
+        winBg: "rgba(34, 197, 94, 0.14)", winBd: "rgba(34, 197, 94, 0.45)",
+        lossBg: "rgba(240, 82, 82, 0.14)", lossBd: "rgba(240, 82, 82, 0.45)",
+        beBg: "rgba(96, 165, 250, 0.14)", beBd: "rgba(96, 165, 250, 0.45)",
+        noneBg: "#0c1018", noneBd: "rgba(255, 255, 255, 0.06)",
+        font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    };
+    const xEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const xPct = (v) => (v === null || !Number.isFinite(v) ? "—" : fmtPct(v));
+    const xTone = (v) => (v > 0.0049 ? X.green : v < -0.0049 ? X.red : X.blue);
+
+    // Small cumulative % area chart for the month, drawn on a canvas (coloured by direction)
+    function drawExportChart(cv, monthDates) {
+        const w = 380, h = 150, k = 2;
+        cv.width = w * k; cv.height = h * k;
+        const ctx = cv.getContext("2d");
+        ctx.scale(k, k);
+        const pts = [0];
+        let g = 1;
+        monthDates.forEach((ds) => { const p = pctByDate.get(ds); if (p !== null && Number.isFinite(p)) g *= 1 + p / 100; pts.push((g - 1) * 100); });
+        if (pts.length < 2) return;
+        const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), rng = hi - lo || 1;
+        const pad = 10;
+        const x = (i) => pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = (v) => pad + (h - pad * 2) - ((v - lo) / rng) * (h - pad * 2);
+        const zero = y(0);
+        const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = "rgba(184,154,94,0.5)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad, zero); ctx.lineTo(w - pad, zero); ctx.stroke();
+        ctx.setLineDash([]);
+        for (let i = 1; i < pts.length; i++) {
+            const c = xTone(pts[i] - pts[i - 1]);
+            const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+            grad.addColorStop(0, rgba(c, 0.28)); grad.addColorStop(1, rgba(c, 0.02));
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(x(i - 1), y(pts[i - 1])); ctx.lineTo(x(i), y(pts[i])); ctx.lineTo(x(i), zero); ctx.lineTo(x(i - 1), zero);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(x(i - 1), y(pts[i - 1])); ctx.lineTo(x(i), y(pts[i])); ctx.stroke();
+        }
+        pts.forEach((v, i) => {
+            ctx.beginPath(); ctx.arc(x(i), y(v), i ? 4.5 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = X.bg; ctx.fill();
+            ctx.beginPath(); ctx.arc(x(i), y(v), i ? 3.2 : 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = i ? xTone(v - pts[i - 1]) : X.gold; ctx.fill();
+        });
+    }
+
+    function buildExportNode(includeUsd) {
+        const { y: yr, m } = view;
+        const prefix = `${yr}-${pad2(m + 1)}`;
+        const monthName = `${MONTHS[m]} ${yr}`;
+        const traded = days.filter((d) => d.date.startsWith(prefix));
+        const monthDates = Array.from(pctByDate.keys()).filter((ds) => ds.startsWith(prefix)).sort();
+        const hasPct = monthDates.some((ds) => pctByDate.get(ds) !== null);
+        const net = hasPct ? compoundPct(pctList(monthDates)) : null;
+        const wins = traded.filter((d) => d.result === "win").length;
+        const losses = traded.filter((d) => d.result === "loss").length;
+        const evens = traded.length - wins - losses;
+        const winRate = traded.length ? (wins / traded.length) * 100 : 0;
+        const pips = round2(traded.reduce((s, d) => s + d.pips, 0));
+        const usdTotal = round2(traded.reduce((s, d) => s + usdOf(d.date), 0));
+        const usd = (v) => (v > 0 ? "+" : v < 0 ? MINUS : "") + "$" + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
+        const host = /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.hostname.replace(/^www\./, "") : "spacfx.com";
+        const generated = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+        // Calendar grid
+        const startOffset = new Date(yr, m, 1).getDay();
+        const dim = new Date(yr, m + 1, 0).getDate();
+        const weeks = Math.ceil((startOffset + dim) / 7);
+        const gap = 10;
+        const rowH = Math.min(118, Math.floor((560 - (weeks - 1) * gap) / weeks));
+        let cells = "";
+        for (let i = 0; i < weeks * 7; i++) {
+            const dn = i - startOffset + 1;
+            if (dn < 1 || dn > dim) { cells += `<div></div>`; continue; }
+            const ds = `${prefix}-${pad2(dn)}`;
+            const d = byDate.get(ds);
+            if (!d) {
+                cells += `<div class="xc none"><span class="xn">${dn}</span>${noTradeDates.has(ds) ? `<span class="xt">No trading</span>` : ""}</div>`;
+                continue;
+            }
+            const main = d.pct !== null ? fmtPct(d.pct) : `${fPips(d.pips)} pips`;
+            const col = d.result === "win" ? X.green : d.result === "loss" ? X.red : X.blue;
+            cells += `<div class="xc ${d.result}"><span class="xn">${dn}</span>` +
+                `<span class="xp" style="color:${col}">${main}</span>` +
+                ((d.trades || includeUsd)
+                    ? `<span class="xt">${d.trades ? `${d.trades} trade${d.trades === 1 ? "" : "s"}` : ""}` +
+                      `${includeUsd ? `${d.trades ? " · " : ""}<b style="color:${col}">${usd(usdOf(ds))}</b>` : ""}</span>`
+                    : "") +
+                `</div>`;
+        }
+
+        const node = document.createElement("div");
+        node.id = "spxExport";
+        node.setAttribute("aria-hidden", "true");
+        node.style.cssText = "position:fixed;left:0;top:0;width:1080px;height:1350px;z-index:-1;pointer-events:none;visibility:hidden;overflow:hidden;";
+        node.innerHTML = `
+<style>
+#spxExport *{box-sizing:border-box;margin:0;padding:0}
+#spxExport .xw{width:1080px;height:1350px;padding:54px 56px 44px;background:radial-gradient(ellipse at 15% 0%,rgba(217,189,122,0.10),transparent 45%),linear-gradient(170deg,#0d111a 0%,${X.bg} 60%,#080a10 100%);font-family:${X.font};color:${X.text};display:flex;flex-direction:column}
+#spxExport .xh{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:22px;border-bottom:1px solid ${X.line}}
+#spxExport .xlogo{font-size:38px;font-weight:800;letter-spacing:6px;text-transform:uppercase;color:${X.gold};line-height:1}
+#spxExport .xtag{font-size:13px;letter-spacing:5px;color:${X.text};margin-top:10px}
+#spxExport .xhr{text-align:right}
+#spxExport .xlab{font-size:13px;font-weight:700;letter-spacing:3.5px;color:${X.gold};text-transform:uppercase}
+#spxExport .xmonth{font-size:34px;font-weight:800;color:${X.head};margin-top:8px}
+#spxExport .xhero{display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding:28px 34px;background:${X.panel};border:1px solid ${X.line};border-radius:18px}
+#spxExport .xbig{font-size:104px;font-weight:800;line-height:1;margin-top:10px;letter-spacing:-2px}
+#spxExport .xsub{font-size:16px;color:${X.dim};margin-top:12px}
+#spxExport .xstats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+#spxExport .xs{background:${X.panel2};border:1px solid ${X.line};border-radius:14px;padding:18px 20px}
+#spxExport .xs .xlab{font-size:12px;letter-spacing:2.5px}
+#spxExport .xs b{display:block;font-size:34px;font-weight:800;color:${X.head};margin-top:10px;white-space:nowrap}
+#spxExport .xcal{margin-top:22px;flex:1;display:flex;flex-direction:column}
+#spxExport .xdow{display:grid;grid-template-columns:repeat(7,1fr);gap:${gap}px;margin-bottom:10px}
+#spxExport .xdow span{text-align:center;font-size:13px;font-weight:700;letter-spacing:2px;color:${X.dim}}
+#spxExport .xgrid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:${rowH}px;gap:${gap}px}
+#spxExport .xc{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;border:1px solid ${X.noneBd};background:${X.noneBg};position:relative}
+#spxExport .xc.win{background:${X.winBg};border-color:${X.winBd}}
+#spxExport .xc.loss{background:${X.lossBg};border-color:${X.lossBd}}
+#spxExport .xc.even{background:${X.beBg};border-color:${X.beBd}}
+#spxExport .xn{font-size:15px;font-weight:700;color:${X.text}}
+#spxExport .xp{font-size:24px;font-weight:800;margin-top:auto;white-space:nowrap}
+#spxExport .xt{font-size:12.5px;color:${X.dim};margin-top:3px;white-space:nowrap}
+#spxExport .xu{font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap}
+#spxExport .xleg{display:flex;gap:26px;margin-top:16px;font-size:14px;color:${X.text}}
+#spxExport .xleg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid}
+#spxExport .xf{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid ${X.line};font-size:13px;color:${X.dim}}
+#spxExport .xf b{display:block;font-size:13px;letter-spacing:3.5px;color:${X.gold};margin-bottom:6px}
+#spxExport .xf .r{text-align:right}
+#spxExport .xf .site{font-size:15px;font-weight:700;color:${X.head};margin-bottom:6px}
+</style>
+<div class="xw">
+  <div class="xh">
+    <div><div class="xlogo">Eshow Trades</div><div class="xtag">MARKET MASTERY</div></div>
+    <div class="xhr"><div class="xlab">Monthly Performance · XAU/USD</div><div class="xmonth">${xEsc(monthName)}</div></div>
+  </div>
+  <div class="xhero">
+    <div>
+      <div class="xlab">Net Return</div>
+      <div class="xbig" style="color:${net === null ? X.head : xTone(net)}">${net === null ? `${fPips(pips)} pips` : xPct(net)}</div>
+      <div class="xsub">Compounded · ${plural(traded.length, "trading day")}${includeUsd ? ` · <span style="color:${xTone(usdTotal)};font-weight:700">${usd(usdTotal)}</span>` : ""}</div>
+    </div>
+    <canvas id="spxChart" style="width:380px;height:150px;display:block"></canvas>
+  </div>
+  <div class="xstats">
+    <div class="xs"><div class="xlab">Day Win Rate</div><b>${winRate.toFixed(1)}%</b></div>
+    <div class="xs"><div class="xlab">Win / Loss / BE</div><b><span style="color:${X.green}">${wins}</span> / <span style="color:${X.red}">${losses}</span> / <span style="color:${X.blue}">${evens}</span></b></div>
+    <div class="xs"><div class="xlab">Trading Days</div><b>${traded.length}</b></div>
+    <div class="xs"><div class="xlab">Net Pips</div><b style="color:${xTone(pips)}">${fPips(pips)}</b></div>
+  </div>
+  <div class="xcal">
+    <div class="xdow">${DOW.map((d) => `<span>${d.toUpperCase()}</span>`).join("")}</div>
+    <div class="xgrid">${cells}</div>
+    <div class="xleg">
+      <span><i style="background:${X.winBg};border-color:${X.winBd}"></i>Profit</span>
+      <span><i style="background:${X.lossBg};border-color:${X.lossBd}"></i>Loss</span>
+      <span><i style="background:${X.beBg};border-color:${X.beBd}"></i>Break-even</span>
+      <span><i style="background:${X.noneBg};border-color:${X.noneBd}"></i>No trading</span>
+    </div>
+  </div>
+  <div class="xf">
+    <div><b>VERIFIED DAILY JOURNAL</b>Net realized results after costs · Generated ${xEsc(generated)}</div>
+    <div class="r"><div class="site">${xEsc(host)}</div>Past performance does not guarantee future results.</div>
+  </div>
+</div>`;
+        drawExportChart(node.querySelector("#spxChart"), monthDates);
+        return { node, monthName };
+    }
+
     async function downloadSnapshot() {
-        if (!isAdmin) return;
         const btn = $("tpdJournalBtn");
         const label = btn.querySelector("span");
-        const tpd = $("tpd");
-        label.textContent = "Preparing…";
+        const usdBox = $("tpdExportUsd");
+        const includeUsd = !!(isAdmin && usdBox && usdBox.checked && usdByDate.size);
+        label.textContent = "Preparing image…";
         btn.disabled = true;
-        let head = null;
+        btn.setAttribute("aria-busy", "true");
+        let node = null;
         try {
             await loadHtml2Canvas();
-            hideTips();
-            // Final numbers and fully drawn charts, even if the count-up is still running
-            finishNow = true;
-            renderStats(1);
-            chartP = 1;
-            drawCharts();
-            head = document.createElement("div");
-            head.className = "tpd-snap-head";
-            head.innerHTML =
-                `<div class="tpd-snap-brand"><span class="tpd-snap-logo">SPACFX</span><span class="tpd-snap-tag">Market Mastery</span></div>` +
-                `<div class="tpd-snap-meta"><strong>Trading Performance Report</strong><span>Generated ${fDateFull(todayStr)}</span></div>`;
-            tpd.prepend(head);
-            tpd.classList.add("is-capturing");
-            await new Promise((r) => setTimeout(r, 80)); // let the header appear before the picture is taken
+            const built = buildExportNode(includeUsd);
+            node = built.node;
+            document.body.appendChild(node);
+            // Make sure fonts are ready so text is never cut off or blurry
+            if (document.fonts && document.fonts.ready) {
+                try {
+                    await Promise.all([
+                        document.fonts.load(`800 104px ${X.font}`),
+                        document.fonts.load(`700 16px ${X.font}`),
+                        document.fonts.load(`400 16px ${X.font}`),
+                    ]);
+                    await document.fonts.ready;
+                } catch (e) { /* system fonts: nothing to load */ }
+            }
+            await new Promise((r) => setTimeout(r, 60));
 
-            const canvas = await window.html2canvas(tpd, {
-                backgroundColor: tok("--bg-base") || "#07090d",
+            const canvas = await window.html2canvas(node, {
                 scale: 2,
+                width: 1080,
+                height: 1350,
+                windowWidth: 1080,
+                windowHeight: 1350,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: X.bg,
                 logging: false,
                 useCORS: true,
+                onclone: (doc) => { const c = doc.getElementById("spxExport"); if (c) c.style.visibility = "visible"; },
             });
             const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
             if (!blob) throw new Error("The picture could not be created.");
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `spacfx-performance-${todayStr}.png`;
+            a.download = `EshowTrades-PnL-${MONTHS[view.m]}-${view.y}.png`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -763,10 +1048,9 @@
             console.warn("Picture download failed:", err);
             label.textContent = "Download failed";
         } finally {
-            if (head) head.remove();
-            finishNow = false;
-            tpd.classList.remove("is-capturing");
+            if (node) node.remove();
             btn.disabled = false;
+            btn.removeAttribute("aria-busy");
             setTimeout(() => { label.textContent = "Download Image"; }, 2500);
         }
     }
@@ -813,7 +1097,7 @@
             syncAdminTools();
             rerender();
         } catch (err) {
-            console.warn("SPACFX dashboard: could not load published days.", err && err.message ? err.message : err);
+            console.warn("Eshow Trades dashboard: could not load published days.", err && err.message ? err.message : err);
             loaded = true;
             setPublicMode();
             rerender();

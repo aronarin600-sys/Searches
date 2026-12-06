@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * SPACFX — Daily Performance Tracker (performance.html)
+ * Eshow Trades — Daily Performance Tracker (performance.html)
  * ==============================================================================
  * Records are read through the database function get_published_performance().
  *   - Everyone receives the day status, pips and the daily % (daily_pct), which
@@ -280,6 +280,12 @@ function renderCalendar() {
             }
 
             cell.addEventListener("click", () => showDayDetail(record));
+            // Keyboard: Tab to a day, press Enter or Space to see its details
+            cell.tabIndex = 0;
+            cell.setAttribute("role", "button");
+            cell.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDayDetail(record); }
+            });
         }
 
         calendarGrid.appendChild(cell);
@@ -360,9 +366,12 @@ function drawEquityChart() {
     });
     if (dataPoints.length < 2) { noCurve("Need at least 1 published day for a curve."); return; }
     const summary = document.getElementById("chartSummary");
-    if (summary) summary.textContent = `Total compounded return: ${fmtPct(dataPoints[dataPoints.length - 1].value)} · ${dataPoints.length - 1} trading day${dataPoints.length === 2 ? "" : "s"}`;
+    const mini = height < 160; // compact card version: no grid or axis labels
+    if (summary) summary.textContent = mini
+        ? `Total ${fmtPct(dataPoints[dataPoints.length - 1].value)} · ${dataPoints.length - 1} day${dataPoints.length === 2 ? "" : "s"}`
+        : `Total compounded return: ${fmtPct(dataPoints[dataPoints.length - 1].value)} · ${dataPoints.length - 1} trading day${dataPoints.length === 2 ? "" : "s"}`;
 
-    const padding = { top: 30, right: 30, bottom: 40, left: 60 };
+    const padding = mini ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 30, right: 30, bottom: 40, left: 60 };
     const plotWidth = width - padding.left - padding.right;
     const plotHeight = height - padding.top - padding.bottom;
 
@@ -375,6 +384,7 @@ function drawEquityChart() {
     const getY = (val) => padding.top + plotHeight - ((val - minVal) / range) * plotHeight;
 
     const goldColor = cssVar("--gold-primary");
+    if (!mini) {
     ctx.strokeStyle = cssVar("--chart-grid");
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -384,6 +394,7 @@ function drawEquityChart() {
         ctx.lineTo(width - padding.right, y);
     }
     ctx.stroke();
+    }
 
     const zeroY = getY(0);
     ctx.strokeStyle = cssVar("--border-gold");
@@ -394,33 +405,54 @@ function drawEquityChart() {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
-    gradient.addColorStop(0, "rgba(212, 175, 55, 0.35)");
-    gradient.addColorStop(1, "rgba(212, 175, 55, 0.0)");
+    // Colours follow the result: rising = green, falling = red, flat (break-even) = blue
+    const UP = cssVar("--profit-green") || "#10b981";
+    const DOWN = cssVar("--loss-red") || "#f05252";
+    const FLAT = cssVar("--be-blue") || "#60a5fa";
+    const dirColor = (from, to) => (to - from > 0.0005 ? UP : (to - from < -0.0005 ? DOWN : FLAT));
+    const rgba = (hex, a) => {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+        if (!m) return hex;
+        const v = parseInt(m[1], 16);
+        return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`;
+    };
 
-    ctx.beginPath();
-    ctx.moveTo(getX(0), getY(dataPoints[0].value));
-    for (let i = 1; i < dataPoints.length; i++) ctx.lineTo(getX(i), getY(dataPoints[i].value));
-    ctx.lineTo(getX(dataPoints.length - 1), zeroY);
-    ctx.lineTo(getX(0), zeroY);
-    ctx.closePath();
-    ctx.fillStyle = gradient;
-    ctx.fill();
-
-    ctx.strokeStyle = goldColor;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(getX(0), getY(dataPoints[0].value));
-    for (let i = 1; i < dataPoints.length; i++) ctx.lineTo(getX(i), getY(dataPoints[i].value));
-    ctx.stroke();
-
-    dataPoints.forEach((pt, idx) => {
-        ctx.fillStyle = goldColor;
+    // Soft area under each segment, tinted with that segment's colour
+    for (let i = 1; i < dataPoints.length; i++) {
+        const c = dirColor(dataPoints[i - 1].value, dataPoints[i].value);
+        const g = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+        g.addColorStop(0, rgba(c, 0.22));
+        g.addColorStop(1, rgba(c, 0.0));
         ctx.beginPath();
-        ctx.arc(getX(idx), getY(pt.value), 3.5, 0, Math.PI * 2);
+        ctx.moveTo(getX(i - 1), getY(dataPoints[i - 1].value));
+        ctx.lineTo(getX(i), getY(dataPoints[i].value));
+        ctx.lineTo(getX(i), zeroY);
+        ctx.lineTo(getX(i - 1), zeroY);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+    }
+
+    // Line: one coloured segment per day
+    ctx.lineWidth = mini ? 2 : 2.5;
+    ctx.lineCap = "round";
+    for (let i = 1; i < dataPoints.length; i++) {
+        ctx.strokeStyle = dirColor(dataPoints[i - 1].value, dataPoints[i].value);
+        ctx.beginPath();
+        ctx.moveTo(getX(i - 1), getY(dataPoints[i - 1].value));
+        ctx.lineTo(getX(i), getY(dataPoints[i].value));
+        ctx.stroke();
+    }
+
+    // Points: coloured by that day's move (the starting point is neutral)
+    dataPoints.forEach((pt, idx) => {
+        ctx.fillStyle = idx === 0 ? goldColor : dirColor(dataPoints[idx - 1].value, pt.value);
+        ctx.beginPath();
+        ctx.arc(getX(idx), getY(pt.value), mini ? 2.5 : 3.5, 0, Math.PI * 2);
         ctx.fill();
     });
 
+    if (mini) return;
     ctx.fillStyle = cssVar("--chart-axis");
     ctx.font = "11px -apple-system, sans-serif";
     ctx.textAlign = "right";

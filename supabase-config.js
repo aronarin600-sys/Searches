@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * SPACFX Supabase & Application Configuration
+ * Eshow Trades Supabase & Application Configuration
  * ==============================================================================
  * 
  * For beginners:
@@ -14,6 +14,17 @@
  * Never put your "service_role" secret key here! Only use the "anon" public key.
  * Database Row Level Security (RLS) protects your data even though this code runs in the browser.
  */
+
+// Security: refuse to run inside another website's frame (stops "clickjacking",
+// where a fake site shows this page invisibly and tricks people into clicking).
+(function () {
+    if (window.top === window.self) return;
+    try {
+        if (window.top.location.origin === window.location.origin) return; // our own pages
+    } catch (e) { /* different site: fall through */ }
+    document.documentElement.style.display = "none";
+    try { window.top.location.href = window.location.href; } catch (e) { /* stays hidden */ }
+})();
 
 const SPACFX_DEFAULT_CONFIG = {
     // Your exact Supabase Project URL (ref: yhysgcialvapzajfmpkl):

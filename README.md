@@ -1,6 +1,6 @@
-# SPACFX — Gold Market Mastery & Daily Performance System
+# Eshow Trades — Gold Market Mastery & Daily Performance System
 
-Welcome to your SPACFX website and daily performance tracking system! This project has been built using clean, accessible web technologies, paired with Supabase for persistent, secure database storage and administrator authentication.
+Welcome to your Eshow Trades website and daily performance tracking system! This project has been built using clean, accessible web technologies, paired with Supabase for persistent, secure database storage and administrator authentication.
 
 ---
 
@@ -18,7 +18,7 @@ Your project is built with:
 
 1. **Brand Identity & Structure Preserved:**
    - Kept the homepage structure, navigation, hero section, about section, official contact channels, and social links.
-   - Upgraded to the **premium black-and-gold SPACFX aesthetic** with gold gradients, dark surface cards, and responsive layouts.
+   - Upgraded to the **premium black-and-gold Eshow Trades aesthetic** with gold gradients, dark surface cards, and responsive layouts.
 
 2. **Daily Performance Tracker:**
    - Fields: Trading Date, Daily Net Realized P/L, Trading Status (Profit, Loss, Break-even, No Trading), Trades count (optional), Market Notes (optional), and Publication Status (Draft/Published).
@@ -98,7 +98,7 @@ You can preview the site immediately without installing any web servers:
 
 ## 6. Site Pages, Official Links & Public USD Visibility
 
-* **Pages:** `index.html` (Home), `about.html` (Our Philosophy / About SPACFX), `performance.html` (Daily Performance Tracker, plus the Performance Dashboard behind a "View Performance Dashboard" button). Shared styles live in `styles.css`; shared behaviour (navigation, theme, animations) in `site.js`.
+* **Pages:** `index.html` (Home), `about.html` (Our Philosophy / About Eshow Trades), `performance.html` (Daily Performance Tracker, plus the Performance Dashboard behind a "View Performance Dashboard" button). Shared styles live in `styles.css`; shared behaviour (navigation, theme, animations) in `site.js`.
 * **Contact & social icons (Home page):** paste each official `https://` link into `OFFICIAL_LINKS` at the top of `index.html`. An icon appears only when its link is filled in.
 * **Public USD P&L on the Daily Performance page:**
   1. Run section 10 of [supabase_schema.sql](supabase_schema.sql) **after** adding your login to `admin_users` (step 9e). From then on, only allowlisted admins can read or edit `daily_performance` directly.
