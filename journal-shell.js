@@ -42,7 +42,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- 1) icon row ----------
-  var rail = '<div class="jlogo" aria-hidden="true">ET</div>' +
+  var rail = '<div class="jlogo" aria-hidden="true">' + ic("candlestick-chart") + "</div>" +
     RAIL.map(function (r) { return '<a class="jrail-btn" href="#' + r[0] + '" data-v="' + r[0] + '" data-rail="' + r[0] + '" data-tip="' + r[1] + '" aria-label="' + r[1] + '">' + ic(r[2]) + "</a>"; }).join("") +
     '<div class="jrail-bottom">' +
       '<a class="jrail-btn" href="index.html" data-tip="Back to website" aria-label="Back to website">' + ic("house") + "</a>" +
@@ -56,7 +56,7 @@
   var menu = '<div class="jmenu-top"><div><div class="jbrand">ESHOW TRADES</div><div class="jbrand-sub">TRADING JOURNAL</div></div>' +
       '<button class="jcollapse" type="button" id="jCollapse" aria-label="Hide menu" data-tip="Hide menu">' + ic("chevrons-left") + "</button></div>" +
     '<div class="jadd" id="sideTools" hidden>' +
-      '<button class="jadd-btn" type="button" id="jAddBtn" aria-haspopup="true" aria-expanded="false">+ Add Trade ' + ic("chevron-down", "jchev") + "</button>" +
+      '<button class="jadd-btn" type="button" id="jAddBtn" aria-haspopup="true" aria-expanded="false">' + ic("circle-plus", "jadd-ic") + "<span>Add Trade</span>" + ic("chevron-down", "jchev") + "</button>" +
       '<div class="jpop jadd-menu" id="jAddMenu" hidden role="menu">' +
         '<button type="button" role="menuitem" id="importBtn">' + ic("download") + "Import MT5 Report</button>" +
         '<button type="button" role="menuitem" id="addBtn">' + ic("pencil") + "Add trade manually</button>" +
