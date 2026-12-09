@@ -18,8 +18,7 @@ body { background: var(--sh-page); overflow: hidden; }
 
 /* ---------- 1) left icon row ---------- */
 .jrail { width: 56px; flex-shrink: 0; height: 100vh; background: var(--sh-rail); padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; position: relative; z-index: 30; }
-.jlogo { width: 36px; height: 36px; border-radius: 10px; background: var(--sh-accent); color: var(--sh-on-accent); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-.jlogo svg { width: 20px; height: 20px; }
+.jlogo { width: 36px; height: 36px; border-radius: 10px; background: var(--sh-accent); color: var(--sh-on-accent); font-weight: 800; font-size: 15px; letter-spacing: .3px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
 .jrail-btn { position: relative; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--sh-rail-ic); background: transparent; border: none; cursor: pointer; text-decoration: none; flex-shrink: 0; }
 .jrail-btn svg { width: 18px; height: 18px; }
 .jrail-btn:hover { background: var(--sh-hover); color: var(--sh-rail-ic-hover); }
@@ -28,6 +27,10 @@ body { background: var(--sh-page); overflow: hidden; }
 .jrail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .jbadge { position: absolute; top: 6px; right: 6px; width: 14px; height: 14px; border-radius: 50%; background: #EF4444; border: 2px solid var(--sh-rail); box-sizing: border-box; }
 .javatar { width: 34px; height: 34px; border-radius: 50%; background: var(--sh-accent); color: var(--sh-on-accent); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+.javatar { overflow: hidden; flex-shrink: 0; }
+.javatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jname { max-width: 52px; margin-top: 4px; font-size: 10px; font-weight: 600; color: var(--sh-rail-ic-hover); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jname:empty { display: none; }
 /* hover tooltips with the name */
 [data-tip] { position: relative; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: #111827; color: #F9FAFB; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 6px 9px; border-radius: 6px; pointer-events: none; z-index: 80; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }

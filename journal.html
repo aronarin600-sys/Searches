@@ -229,6 +229,12 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .sw i{display:flex;height:30px}.sw i b{flex:1}.sw span{display:block;padding:4px 0}
 .sw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .fgrid input[type=color]{height:38px;padding:3px;cursor:pointer}
+.stprof{display:flex;gap:16px;align-items:center}
+.stprof-r{flex:1;min-width:0}
+.stphoto{width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.stphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.stphoto-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.stphoto-btns label.mbtn{display:inline-flex;align-items:center;margin:0;font-size:12.5px;color:var(--text);cursor:pointer}
 .dl{position:relative}
 .dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(20,18,45,.16);padding:6px;z-index:60;width:260px}
 .dlmenu[hidden]{display:none}
@@ -537,16 +543,28 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 <div class="overlay" id="setModal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="modal">
     <h3 id="stTitle">Name &amp; Colours</h3>
-    <div class="sub">Your name appears in the journal and on every download. Colours apply only to this journal.</div>
+    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the layout backgrounds of this journal.</div>
     <form class="body" id="setForm" novalidate>
       <div class="fgrid">
-        <div class="full"><label for="sName">Your name (shown on the journal and downloads)</label><input type="text" id="sName" maxlength="60" placeholder="e.g. Your full name"></div>
-        <div class="full"><label>Colour theme</label><div class="swatches" id="swatches"></div></div>
-        <div><label for="cSide">Sidebar colour</label><input type="color" id="cSide"></div>
-        <div><label for="cAccent">Accent colour (buttons, highlights)</label><input type="color" id="cAccent"></div>
+        <div class="full stprof">
+          <div class="stphoto" id="stPhoto" aria-hidden="true">T</div>
+          <div class="stprof-r">
+            <label for="sName">Your name (shown under your picture and on downloads)</label>
+            <input type="text" id="sName" maxlength="60" placeholder="e.g. Your full name">
+            <div class="stphoto-btns">
+              <label class="mbtn" for="sPhotoFile" tabindex="0">Upload picture</label>
+              <input type="file" id="sPhotoFile" accept="image/png,image/jpeg,image/webp" hidden>
+              <button class="mbtn" type="button" id="sPhotoRemove">Remove picture</button>
+            </div>
+          </div>
+        </div>
+        <div class="full"><label>Layout theme</label><div class="swatches" id="swatches"></div></div>
+        <div><label for="cSide">Left menu background</label><input type="color" id="cSide"></div>
+        <div><label for="cRail">Icon bar background</label><input type="color" id="cRail"></div>
         <div><label for="cBg">Page background</label><input type="color" id="cBg"></div>
-        <div><label for="cCard">Panels (cards, calendar, recent trades)</label><input type="color" id="cCard"></div>
-        <div class="full"><button class="mbtn" type="button" id="cReset">Reset to default</button> <span style="color:var(--muted);font-size:11.5px;margin-left:6px">Dark panels switch the text to light automatically.</span></div>
+        <div><label for="cCard">Cards background (Your Score, charts, calendar, trades)</label><input type="color" id="cCard"></div>
+        <div class="full"><label for="cAccent">Highlight colour (buttons, active menu item)</label><input type="color" id="cAccent"></div>
+        <div class="full"><button class="mbtn" type="button" id="cReset">Reset to default</button></div>
       </div>
       <div class="ferr" id="stErr"></div>
     </form>
@@ -1378,15 +1396,15 @@ $id("acFlows").addEventListener("click", async (e) => {
 
 /* ---------- NAME & COLOURS (saved per admin login; a copy in this browser) ---------- */
 let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
+// Layout themes: dark layouts with black cards; each has its own menu / icon bar / highlight colour
 const THEMES = {
-  eshow: { name: "Eshow", side: "#0e4434", accent: "#10b981", bg: "#000000", card: "#0a0a0a" },
-  violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8", bg: "#f4f5fa", card: "#ffffff" },
-  midnight: { name: "Midnight", side: "#0f172a", accent: "#3b82f6", bg: "#f1f5f9", card: "#ffffff" },
-  emerald: { name: "Emerald", side: "#052e2b", accent: "#059669", bg: "#f1f7f4", card: "#ffffff" },
-  gold: { name: "Gold", side: "#1c1710", accent: "#b8902a", bg: "#f7f5ef", card: "#fffdf8" },
-  rose: { name: "Rose", side: "#3b0d1f", accent: "#e11d48", bg: "#fbf3f5", card: "#ffffff" },
-  graphite: { name: "Graphite", side: "#18181b", accent: "#52525b", bg: "#f4f4f5", card: "#ffffff" },
-  night: { name: "Night", side: "#0b0d12", accent: "#d4af37", bg: "#0f1218", card: "#171b24" }
+  eshow: { name: "Eshow", rail: "#06201a", side: "#0e4434", accent: "#10b981", bg: "#000000", card: "#0a0a0a" },
+  violet: { name: "Violet", rail: "#140f33", side: "#2a1f5e", accent: "#8b5cf6", bg: "#000000", card: "#0b0a12" },
+  ocean: { name: "Ocean", rail: "#071628", side: "#0f2a4a", accent: "#3b82f6", bg: "#000000", card: "#090c13" },
+  gold: { name: "Gold", rail: "#1a1405", side: "#3a2d0c", accent: "#d4af37", bg: "#000000", card: "#0d0b06" },
+  rose: { name: "Rose", rail: "#220710", side: "#4a1026", accent: "#f43f5e", bg: "#000000", card: "#110608" },
+  graphite: { name: "Graphite", rail: "#0e0e10", side: "#27272a", accent: "#a1a1aa", bg: "#000000", card: "#0a0a0a" },
+  light: { name: "Light", rail: "#06201a", side: "#0e4434", accent: "#10b981", bg: "#f4f5fa", card: "#ffffff" }
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 function mixHex(a, b, p) {
@@ -1398,7 +1416,9 @@ const isDark = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.sl
 function cleanTheme(t) {
   const d = THEMES.eshow, o = t && typeof t === "object" ? t : {};
   const pick = (k) => HEX.test(o[k]) ? o[k] : d[k];
-  return { side: pick("side"), accent: pick("accent"), bg: pick("bg"), card: pick("card") };
+  const side = pick("side");
+  // older saved themes have no icon-bar colour: use a darker shade of the menu colour
+  return { side, rail: HEX.test(o.rail) ? o.rail : (HEX.test(o.side) ? mixHex(side, "#000000", 0.55) : d.rail), accent: pick("accent"), bg: pick("bg"), card: pick("card") };
 }
 function applyTheme(t) {
   t = cleanTheme(t);
@@ -1417,8 +1437,9 @@ function applyTheme(t) {
   // icon row, menu panel and top bar follow the same theme (text colours adjust to stay readable)
   const sideDark = isDark(t.side), pageDark = isDark(t.bg);
   const pageText = pageDark ? "#ffffff" : "#0f172a";
-  set("--sh-rail", mixHex(t.side, "#000000", 0.55));
-  set("--sh-rail-ic", mixHex(t.side, sideDark ? "#ffffff" : "#000000", 0.5)); set("--sh-rail-ic-hover", mixHex(t.side, sideDark ? "#ffffff" : "#000000", 0.82));
+  const railDark = isDark(t.rail);
+  set("--sh-rail", t.rail);
+  set("--sh-rail-ic", mixHex(t.rail, railDark ? "#ffffff" : "#000000", 0.55)); set("--sh-rail-ic-hover", mixHex(t.rail, railDark ? "#ffffff" : "#000000", 0.85));
   set("--sh-menu1", t.side); set("--sh-menu2", mixHex(t.side, "#000000", 0.18));
   set("--sh-menu-text", mixHex(t.side, sideDark ? "#ffffff" : "#000000", 0.75)); set("--sh-menu-strong", sideDark ? "#ffffff" : "#0f172a");
   set("--sh-menu-sub", sideDark ? mixHex(t.accent, "#ffffff", 0.45) : t.accent);
@@ -1433,27 +1454,55 @@ function applyTheme(t) {
   set("--sh-ctl", ctl); set("--sh-ctl-line", mixHex(t.bg, pageText, 0.15)); set("--sh-ctl-text", pageDark ? "#e5e7eb" : "#1f2937"); set("--sh-ctl-hover", mixHex(ctl, pageText, 0.07));
 }
 
+// your picture (a small square photo kept with your journal settings) + name under it
+const PHOTO_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function applyName() {
   const n = (PROFILE.name || "").trim();
   $id("userName").textContent = n || "Trader";
-  $id("userInitial").textContent = (n || "T").charAt(0).toUpperCase();
+  const av = $id("userAvatar");
+  if (PROFILE.photo && PHOTO_OK.test(PROFILE.photo)) { av.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = PROFILE.photo; av.appendChild(im); }
+  else av.textContent = (n || "T").charAt(0).toUpperCase();
+  av.title = n || "Private journal";
+  $id("railName").textContent = n ? n.split(/\s+/)[0] : "";
 }
 const ACC = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#6e56f8";
 const CV = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "null"); if (c) { PROFILE = { name: String(c.name || "").slice(0, 60), theme: c.theme || null }; applyTheme(PROFILE.theme); applyName(); } } catch (e) { /* optional */ }
+try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "null"); if (c) { PROFILE = { name: String(c.name || "").slice(0, 60), theme: c.theme || null, photo: PHOTO_OK.test(c.photo || "") ? c.photo : null }; applyTheme(PROFILE.theme); applyName(); } } catch (e) { /* optional */ }
 const cacheProfile = () => { try { localStorage.setItem("ESHOW_JOURNAL_PROFILE", JSON.stringify(PROFILE)); } catch (e) { /* optional */ } };
 
-let stBefore = null;
-function pickerTheme() { return { side: $id("cSide").value, accent: $id("cAccent").value, bg: $id("cBg").value, card: $id("cCard").value }; }
-function setPickers(t) { $id("cSide").value = t.side; $id("cAccent").value = t.accent; $id("cBg").value = t.bg; $id("cCard").value = t.card; }
-function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", p.side === t.side && p.accent === t.accent && p.bg === t.bg && p.card === t.card); }); }
-$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.side}"></b><b style="background:${t.accent}"></b><b style="background:${t.bg}"></b><b style="background:${t.card}"></b></i><span>${t.name}</span></button>`; }).join("");
+let stBefore = null, stPhoto = null;
+const PICK = { rail: "cRail", side: "cSide", accent: "cAccent", bg: "cBg", card: "cCard" };
+function pickerTheme() { const t = {}; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
+function setPickers(t) { Object.keys(PICK).forEach((k) => { $id(PICK[k]).value = t[k]; }); }
+function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", Object.keys(PICK).every((k) => p[k] === t[k])); }); }
+function showStPhoto() { const el = $id("stPhoto"); if (stPhoto) { el.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = stPhoto; el.appendChild(im); } else el.textContent = ($id("sName").value.trim() || "T").charAt(0).toUpperCase(); $id("sPhotoRemove").hidden = !stPhoto; }
+$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.rail}"></b><b style="background:${t.side}"></b><b style="background:${t.card}"></b><b style="background:${t.accent}"></b></i><span>${t.name}</span></button>`; }).join("");
 $id("swatches").addEventListener("click", (e) => { const b = e.target.closest(".sw"); if (!b) return; setPickers(THEMES[b.dataset.theme]); applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
-["cSide", "cAccent", "cBg", "cCard"].forEach((id) => $id(id).addEventListener("input", () => { applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); }));
+Object.values(PICK).forEach((id) => $id(id).addEventListener("input", () => { applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); }));
 $id("cReset").addEventListener("click", () => { setPickers(THEMES.eshow); applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
+$id("sName").addEventListener("input", () => { if (!stPhoto) showStPhoto(); });
+// picture: shrunk to a 160 × 160 square before saving, so it stays small
+$id("sPhotoFile").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { $id("stErr").textContent = "Please choose a PNG, JPG or WebP picture."; return; }
+  if (f.size > 8 * 1024 * 1024) { $id("stErr").textContent = "That picture is too large (over 8 MB)."; return; }
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const S = 160, c = document.createElement("canvas"); c.width = S; c.height = S;
+    const s = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - s) / 2, sy = (im.naturalHeight - s) / 2;
+    c.getContext("2d").drawImage(im, sx, sy, s, s, 0, 0, S, S);
+    stPhoto = c.toDataURL("image/jpeg", 0.85); URL.revokeObjectURL(url);
+    $id("stErr").textContent = ""; showStPhoto();
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); $id("stErr").textContent = "That picture could not be read."; };
+  im.src = url;
+});
+$id("sPhotoFile").previousElementSibling.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $id("sPhotoFile").click(); } });
+$id("sPhotoRemove").addEventListener("click", () => { stPhoto = null; showStPhoto(); });
 $id("setBtn").addEventListener("click", () => {
-  stBefore = cleanTheme(PROFILE.theme);
-  $id("sName").value = PROFILE.name || ""; setPickers(stBefore);
+  stBefore = cleanTheme(PROFILE.theme); stPhoto = PROFILE.photo || null;
+  $id("sName").value = PROFILE.name || ""; setPickers(stBefore); showStPhoto();
   $id("stErr").textContent = ""; markSwatch(); openModal("setModal");
 });
 // Cancel / Escape / clicking outside: undo the live colour preview
@@ -1461,12 +1510,14 @@ const stObserver = new MutationObserver(() => { if ($id("setModal").hidden && st
 stObserver.observe($id("setModal"), { attributes: true, attributeFilter: ["hidden"] });
 $id("setForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  PROFILE = { name: $id("sName").value.trim().slice(0, 60), theme: pickerTheme() };
+  PROFILE = { name: $id("sName").value.trim().slice(0, 60), theme: pickerTheme(), photo: stPhoto };
   stBefore = null; cacheProfile(); applyTheme(PROFILE.theme); applyName(); render();
   const btn = $id("stSave"); btn.disabled = true;
   try {
     if (!ME) throw new Error("not signed in");
-    const { error } = await supabase.from("journal_profile").upsert([{ user_id: ME, display_name: PROFILE.name || null, theme: PROFILE.theme, updated_at: new Date().toISOString() }], { onConflict: "user_id" });
+    // the picture is kept inside the saved settings (no extra database setup needed)
+    const saved = Object.assign({}, PROFILE.theme, PROFILE.photo ? { photo: PROFILE.photo } : {});
+    const { error } = await supabase.from("journal_profile").upsert([{ user_id: ME, display_name: PROFILE.name || null, theme: saved, updated_at: new Date().toISOString() }], { onConflict: "user_id" });
     if (error) throw error;
     toast("Saved.");
   } catch (ex) {
@@ -1822,7 +1873,7 @@ async function load() {
   // your saved name + colours (falls back to this browser's copy until the SQL is run)
   try {
     const p = await supabase.from("journal_profile").select("display_name, theme").eq("user_id", ME).maybeSingle();
-    if (!p.error && p.data) { PROFILE = { name: p.data.display_name || "", theme: p.data.theme || null }; cacheProfile(); }
+    if (!p.error && p.data) { const th = p.data.theme || null; PROFILE = { name: p.data.display_name || "", theme: th, photo: th && PHOTO_OK.test(th.photo || "") ? th.photo : null }; cacheProfile(); }
   } catch (e) { /* optional */ }
   applyTheme(PROFILE.theme); applyName();
   // is the website sync set up? (supabase_journal_sync.sql adds these columns)

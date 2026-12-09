@@ -42,14 +42,14 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- 1) icon row ----------
-  var rail = '<div class="jlogo" aria-hidden="true">' + ic("candlestick-chart") + "</div>" +
+  var rail = '<div class="jlogo" aria-hidden="true">ET</div>' +
     RAIL.map(function (r) { return '<a class="jrail-btn" href="#' + r[0] + '" data-v="' + r[0] + '" data-rail="' + r[0] + '" data-tip="' + r[1] + '" aria-label="' + r[1] + '">' + ic(r[2]) + "</a>"; }).join("") +
     '<div class="jrail-bottom">' +
       '<a class="jrail-btn" href="index.html" data-tip="Back to website" aria-label="Back to website">' + ic("house") + "</a>" +
       '<button class="jrail-btn" type="button" id="acctBtn" data-tip="Accounts" aria-label="Accounts">' + ic("settings") + "</button>" +
       '<button class="jrail-btn" type="button" id="setBtn" data-tip="Name &amp; Colours" aria-label="Name and colours">' + ic("palette") + "</button>" +
       '<button class="jrail-btn" type="button" id="bellBtn" data-tip="Notifications" aria-label="Notifications">' + ic("bell") + '<span class="jbadge" aria-hidden="true"></span></button>' +
-      '<div class="javatar" id="userInitial" title="Private journal">T</div><span id="userName" hidden>Trader</span>' +
+      '<div class="javatar" id="userAvatar" title="Private journal">T</div><div class="jname" id="railName"></div><span id="userName" hidden>Trader</span>' +
     "</div>";
 
   // ---------- 2) menu panel ----------
