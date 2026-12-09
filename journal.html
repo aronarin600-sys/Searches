@@ -15,7 +15,7 @@
   --bg:#f4f5fa;--card:#fff;--line:#e8e9f1;--text:#1d2033;--muted:#8b8fa7;
   --green:#21a86b;--greenbg:#dff4ea;--greenbd:#9fdcc0;
   --red:#ef4d56;--redbg:#fde4e5;--redbd:#f5aeb2;--blue:#6e56f8;
-  --accent-soft:color-mix(in srgb, var(--accent) 12%, #fff);--accent-line:color-mix(in srgb, var(--accent) 35%, #fff);
+  --accent-soft:#eeeafe;--accent-line:#c9c0ff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
@@ -234,6 +234,29 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
 .dlmenu button{display:block;width:100%;text-align:left;border:none;background:none;border-radius:7px;padding:9px 10px;font:inherit;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer}
 .dlmenu button:hover,.dlmenu button:focus-visible{background:var(--accent-soft)}
 .dlmenu small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+/* ---------- JOURNAL PHOTO (built off-screen, always the desktop layout) ---------- */
+.dlmenu button.dlmain{background:var(--accent-soft)}
+.xshot{position:fixed;left:-13000px;top:0;width:1240px;padding:22px;background:var(--bg);color:var(--text);z-index:-1}
+.xshot .xhead{display:flex;align-items:center;gap:22px;background:linear-gradient(135deg,var(--side1),var(--side2));color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:12px}
+.xshot .xlogo{font-weight:800;letter-spacing:2px;font-size:20px;text-transform:uppercase}
+.xshot .xsub{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.65);text-transform:uppercase;margin-top:3px}
+.xshot .xwho{border-left:1px solid rgba(255,255,255,.22);padding-left:22px}
+.xshot .xwho b{display:block;font-size:17px}.xshot .xwho span{display:block;font-size:12.5px;color:rgba(255,255,255,.82);margin-top:3px}
+.xshot .xmeta{margin-left:auto;text-align:right;font-size:11.5px;color:rgba(255,255,255,.78);display:grid;gap:3px}
+.xshot .xfoot{text-align:center;color:var(--muted);font-size:11px;margin-top:4px}
+.xshot .widgets{grid-template-columns:repeat(5,1fr)}
+.xshot .widgets .card:first-child{grid-column:auto}
+.xshot .row3{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.35fr)}
+.xshot .row4{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}
+.xshot .calbody{grid-template-columns:minmax(0,1fr) 150px}
+.xshot .weeks{grid-template-columns:none;padding-top:30px}
+.xshot .wk{height:92px}
+.xshot .day{height:92px;padding:6px}
+.xshot .day .v{font-size:14px}
+.xshot .day .t,.xshot .day .s{display:block}
+.xshot .val{font-size:22px}
+.xshot .row4{margin-bottom:8px}
+.xshot .day.today-cell{box-shadow:none;border:2px solid var(--accent2)}
 .printhead{display:none}
 @media print{
   @page{margin:12mm}
@@ -297,9 +320,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
         <div class="dl" id="dlWrap" hidden>
           <button class="mbtn" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false">&#11015; Download</button>
           <div class="dlmenu" id="dlMenu" hidden role="menu">
+            <button type="button" role="menuitem" data-dl="image" class="dlmain">&#128247; Journal photo (PNG)<small>One picture of your dashboard with your name &amp; account</small></button>
             <button type="button" role="menuitem" data-dl="trades">Trades<small>Spreadsheet (CSV) · every trade with notes</small></button>
             <button type="button" role="menuitem" data-dl="days">Daily summary<small>Spreadsheet (CSV) · one row per day</small></button>
-            <button type="button" role="menuitem" data-dl="pdf">Report (PDF)<small>Dashboard + stats · Print → Save as PDF</small></button>
           </div>
         </div>
         <span class="btn">Last trade: <span id="lastup">–</span></span>
@@ -307,8 +330,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
     </div>
 
     <div class="wrap">
-      <!-- shown only when printing / saving as PDF -->
-      <div class="printhead" id="printHead"></div>
       <div class="loading" id="loading">Loading the journal…</div>
 
       <!-- private: shown to anyone who is not signed in as an admin -->
@@ -1283,6 +1304,7 @@ function applyTheme(t) {
   const r = document.documentElement.style;
   r.setProperty("--side1", t.side); r.setProperty("--side2", mixHex(t.side, "#ffffff", 0.08));
   r.setProperty("--accent", t.accent); r.setProperty("--accent2", mixHex(t.accent, "#ffffff", 0.25)); r.setProperty("--blue", t.accent);
+  r.setProperty("--accent-soft", mixHex(t.accent, "#ffffff", 0.88)); r.setProperty("--accent-line", mixHex(t.accent, "#ffffff", 0.62));
   r.setProperty("--bg", t.bg);
 }
 function applyName() {
@@ -1355,13 +1377,75 @@ function downloadDays() {
   dk.forEach((k) => { const o = D[k], l = o.list.filter((t) => t.pnl < 0).length; rows.push([k, o.n, o.w, l, o.n - o.w - l, r2(o.w / o.n * 100), o.pnl, o.pct === null || o.pct === undefined ? "" : r2(o.pct), o.rN ? r2(o.r) : ""]); });
   saveFile(`EshowTrades-Journal-${fileSlug(PROFILE.name)}-Daily-${todayIso()}.csv`, csvRows(rows));
 }
-function downloadPdf() {
-  $id("printHead").innerHTML = `<h1>Trading Journal — ${esc(PROFILE.name || "Trader")}</h1><div>${esc(scopeLabel())} · ${esc(periodLabel())} · Results in ${unit === "pct" ? "% of balance" : "US$"} · Generated ${esc(fmtD(todayIso()))} · Eshow Trades</div>`;
-  const old = document.title;
-  document.title = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${todayIso()}`;   // default PDF file name
-  const restore = () => { document.title = old; window.removeEventListener("afterprint", restore); };
-  window.addEventListener("afterprint", restore);
-  setTimeout(() => { window.print(); setTimeout(restore, 1000); }, 50);
+/* ---------- JOURNAL PHOTO (one PNG of the dashboard, same look as on screen) ---------- */
+const H2C_URL = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+const H2C_SRI = "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"; // browser refuses the file if it was changed
+function loadH2C() {
+  if (window.html2canvas) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = H2C_URL; s.integrity = H2C_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("Could not load the picture tool. Check your internet connection."));
+    document.head.appendChild(s);
+  });
+}
+// the picture tool can't draw inline charts, so each chart becomes an image first
+function svgsToImages(root) {
+  root.querySelectorAll("svg").forEach((svg) => {
+    const r = svg.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    const copy = svg.cloneNode(true);
+    copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    copy.setAttribute("width", w); copy.setAttribute("height", h);
+    const live = svg.querySelectorAll("text"), out = copy.querySelectorAll("text");
+    out.forEach((t, i) => { const cs = getComputedStyle(live[i]); t.setAttribute("fill", cs.fill); t.setAttribute("font-size", cs.fontSize); t.setAttribute("font-family", cs.fontFamily.replace(/"/g, "'")); t.setAttribute("font-weight", cs.fontWeight); });
+    copy.querySelectorAll("style").forEach((x) => x.remove());
+    const img = new Image();
+    img.width = w; img.height = h; img.alt = "";
+    img.style.cssText = `width:${w}px;height:${h}px;display:${getComputedStyle(svg).display === "inline" ? "inline-block" : "block"};margin:0 auto`;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    svg.replaceWith(img);
+  });
+  return Promise.all(Array.from(root.querySelectorAll("img")).map((im) => im.complete ? Promise.resolve() : new Promise((ok) => { im.onload = im.onerror = ok; })));
+}
+async function downloadImage() {
+  toast("Preparing image…");
+  let box = null;
+  try {
+    await loadH2C();
+    const acc = sel === "all" ? null : acctById(sel);
+    const accLine = acc ? [acc.name, acc.account_number ? "MT5 #" + acc.account_number : "", acc.broker || ""].filter(Boolean).join("  ·  ") : `All accounts (${ACCOUNTS.length})`;
+    box = document.createElement("div");
+    box.className = "xshot";
+    box.innerHTML = `<div class="xhead">
+        <div><div class="xlogo">Eshow Trades</div><div class="xsub">Trading Journal</div></div>
+        <div class="xwho"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
+        <div class="xmeta"><span>${esc(periodLabel())}</span><span>Results in ${unit === "pct" ? "% of balance" : "US$"}</span><span>Generated ${esc(fmtD(todayIso()))}</span></div>
+      </div>`;
+    const dash = $id("v-dash");
+    [dash.querySelector(".widgets"), dash.querySelector(".row3"), dash.querySelector(".row4")].forEach((el) => box.appendChild(el.cloneNode(true)));
+    box.insertAdjacentHTML("beforeend", `<div class="xfoot">Eshow Trades · Private trading journal · Times in MT5 server time</div>`);
+    // picture-only tidy-up: no buttons or links
+    box.querySelectorAll(".more, .calnav button, .editbtn, .rtabs a:not(.on)").forEach((x) => x.remove());
+    box.querySelectorAll("tr.clickable").forEach((x) => x.classList.remove("clickable"));
+    document.body.appendChild(box);
+    await svgsToImages(box);
+    box.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));   // no duplicate ids on the page
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f4f5fa";
+    const canvas = await window.html2canvas(box, { scale: 1.5, backgroundColor: bg, logging: false, useCORS: false, windowWidth: 1240 });
+    const name = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${todayIso()}.png`;
+    await new Promise((resolve, reject) => canvas.toBlob((blob) => {
+      if (!blob) { reject(new Error("The picture could not be created.")); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      resolve();
+    }, "image/png"));
+    toast("Image downloaded.");
+  } catch (ex) {
+    toast("Could not create the image: " + (ex.message || ex));
+  } finally { if (box) box.remove(); }
 }
 $id("dlBtn").addEventListener("click", (e) => { e.stopPropagation(); const m = $id("dlMenu"); m.hidden = !m.hidden; $id("dlBtn").setAttribute("aria-expanded", String(!m.hidden)); });
 document.addEventListener("click", (e) => { if (!e.target.closest("#dlWrap")) { $id("dlMenu").hidden = true; $id("dlBtn").setAttribute("aria-expanded", "false"); } });
@@ -1369,7 +1453,7 @@ $id("dlMenu").addEventListener("click", (e) => {
   const b = e.target.closest("[data-dl]"); if (!b) return;
   $id("dlMenu").hidden = true;
   if (!TR.length) { toast("There are no trades to download yet."); return; }
-  ({ trades: downloadTrades, days: downloadDays, pdf: downloadPdf })[b.dataset.dl]();
+  ({ image: downloadImage, trades: downloadTrades, days: downloadDays })[b.dataset.dl]();
 });
 
 /* ---------- WEBSITE SYNC: journal → public Performance Tracker ----------
