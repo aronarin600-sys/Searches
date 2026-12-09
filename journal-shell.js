@@ -145,11 +145,7 @@
   $("sideNav").addEventListener("click", function () { if (window.innerWidth <= 900) app.classList.remove("jopen"); });
 
   // $ / % pill → the journal's existing buttons
-  $("unitPill").addEventListener("click", function () {
-    var other = document.querySelector('#unitSeg button:not(.on)');
-    if (other && !other.disabled) other.click();
-    else if (other && other.disabled) say(other.title || "Set a starting capital in Accounts to see %");
-  });
+  $("unitPill").addEventListener("click", function () { document.dispatchEvent(new CustomEvent("jshell:toggleunit")); });
 
   // filters + date range → tell the journal
   var send = function () {
