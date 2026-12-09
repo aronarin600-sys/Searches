@@ -563,7 +563,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div><label for="cRail">Icon bar background</label><input type="color" id="cRail"></div>
         <div><label for="cBg">Page background</label><input type="color" id="cBg"></div>
         <div><label for="cCard">Cards background (Your Score, charts, calendar, trades)</label><input type="color" id="cCard"></div>
-        <div class="full"><label for="cAccent">Highlight colour (buttons, active menu item)</label><input type="color" id="cAccent"></div>
         <div class="full"><button class="mbtn" type="button" id="cReset">Reset to default</button></div>
       </div>
       <div class="ferr" id="stErr"></div>
@@ -1396,15 +1395,16 @@ $id("acFlows").addEventListener("click", async (e) => {
 
 /* ---------- NAME & COLOURS (saved per admin login; a copy in this browser) ---------- */
 let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
-// Layout themes: dark layouts with black cards; each has its own menu / icon bar / highlight colour
+// Layout themes change BACKGROUNDS only (icon bar, left menu, page, cards).
+// Text, icons, charts, Your Score and the green buttons always keep the original colours.
+const FIXED_ACCENT = "#10b981";
 const THEMES = {
-  eshow: { name: "Eshow", rail: "#06201a", side: "#0e4434", accent: "#10b981", bg: "#000000", card: "#0a0a0a" },
-  violet: { name: "Violet", rail: "#140f33", side: "#2a1f5e", accent: "#8b5cf6", bg: "#000000", card: "#0b0a12" },
-  ocean: { name: "Ocean", rail: "#071628", side: "#0f2a4a", accent: "#3b82f6", bg: "#000000", card: "#090c13" },
-  gold: { name: "Gold", rail: "#1a1405", side: "#3a2d0c", accent: "#d4af37", bg: "#000000", card: "#0d0b06" },
-  rose: { name: "Rose", rail: "#220710", side: "#4a1026", accent: "#f43f5e", bg: "#000000", card: "#110608" },
-  graphite: { name: "Graphite", rail: "#0e0e10", side: "#27272a", accent: "#a1a1aa", bg: "#000000", card: "#0a0a0a" },
-  light: { name: "Light", rail: "#06201a", side: "#0e4434", accent: "#10b981", bg: "#f4f5fa", card: "#ffffff" }
+  eshow: { name: "Eshow", rail: "#06201a", side: "#0e4434", bg: "#000000", card: "#0a0a0a" },
+  violet: { name: "Violet", rail: "#140f33", side: "#2a1f5e", bg: "#000000", card: "#0b0a12" },
+  ocean: { name: "Ocean", rail: "#071628", side: "#0f2a4a", bg: "#000000", card: "#090c13" },
+  gold: { name: "Gold", rail: "#1a1405", side: "#3a2d0c", bg: "#000000", card: "#0d0b06" },
+  rose: { name: "Rose", rail: "#220710", side: "#4a1026", bg: "#000000", card: "#110608" },
+  graphite: { name: "Graphite", rail: "#0e0e10", side: "#27272a", bg: "#000000", card: "#0a0a0a" }
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 function mixHex(a, b, p) {
@@ -1418,12 +1418,12 @@ function cleanTheme(t) {
   const pick = (k) => HEX.test(o[k]) ? o[k] : d[k];
   const side = pick("side");
   // older saved themes have no icon-bar colour: use a darker shade of the menu colour
-  return { side, rail: HEX.test(o.rail) ? o.rail : (HEX.test(o.side) ? mixHex(side, "#000000", 0.55) : d.rail), accent: pick("accent"), bg: pick("bg"), card: pick("card") };
+  return { side, rail: HEX.test(o.rail) ? o.rail : (HEX.test(o.side) ? mixHex(side, "#000000", 0.55) : d.rail), accent: FIXED_ACCENT, bg: pick("bg"), card: pick("card") };
 }
 function applyTheme(t) {
   t = cleanTheme(t);
   const r = document.documentElement.style, set = (k, v) => r.setProperty(k, v);
-  const dark = isDark(t.card);                     // dark panels → light text, automatically
+  const dark = isDark(t.card);                     // (text only switches if you choose a light card, so it stays readable)
   const text = dark ? "#eef0f6" : "#1d2033";
   set("--side1", t.side); set("--side2", mixHex(t.side, "#ffffff", 0.08));
   set("--accent", t.accent); set("--accent2", mixHex(t.accent, "#ffffff", 0.25)); set("--blue", t.accent);
@@ -1434,24 +1434,19 @@ function applyTheme(t) {
   set("--greenbg", mixHex(t.card, "#21a86b", dark ? 0.22 : 0.15)); set("--greenbd", mixHex(t.card, "#21a86b", 0.45));
   set("--redbg", mixHex(t.card, "#ef4d56", dark ? 0.22 : 0.13)); set("--redbd", mixHex(t.card, "#ef4d56", 0.42));
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  // icon row, menu panel and top bar follow the same theme (text colours adjust to stay readable)
-  const sideDark = isDark(t.side), pageDark = isDark(t.bg);
-  const pageText = pageDark ? "#ffffff" : "#0f172a";
-  const railDark = isDark(t.rail);
+  // icon bar, left menu, top bar: only their backgrounds follow your choice; text and icons keep the original colours
+  const pageDark = isDark(t.bg), pageText = pageDark ? "#ffffff" : "#0f172a";
   set("--sh-rail", t.rail);
-  set("--sh-rail-ic", mixHex(t.rail, railDark ? "#ffffff" : "#000000", 0.55)); set("--sh-rail-ic-hover", mixHex(t.rail, railDark ? "#ffffff" : "#000000", 0.85));
+  set("--sh-rail-ic", "#7FA9A5"); set("--sh-rail-ic-hover", "#C7E9E1");
   set("--sh-menu1", t.side); set("--sh-menu2", mixHex(t.side, "#000000", 0.18));
-  set("--sh-menu-text", mixHex(t.side, sideDark ? "#ffffff" : "#000000", 0.75)); set("--sh-menu-strong", sideDark ? "#ffffff" : "#0f172a");
-  set("--sh-menu-sub", sideDark ? mixHex(t.accent, "#ffffff", 0.45) : t.accent);
-  set("--sh-active", mixHex(t.side, t.accent, 0.3)); set("--sh-active-ic", sideDark ? mixHex(t.accent, "#ffffff", 0.45) : mixHex(t.accent, "#000000", 0.2));
-  set("--sh-divider", mixHex(t.side, sideDark ? "#ffffff" : "#000000", 0.14)); set("--sh-hover", sideDark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.06)");
-  set("--sh-accent", t.accent); set("--sh-accent-hover", mixHex(t.accent, "#000000", 0.12));
-  set("--sh-accent-text", pageDark ? mixHex(t.accent, "#ffffff", 0.25) : mixHex(t.accent, "#000000", 0.15));
-  set("--sh-on-accent", isDark(t.accent) ? "#ffffff" : "#04130e"); set("--sh-accent-dim", mixHex(t.bg, t.accent, 0.25));
-  set("--sh-page", t.bg); set("--sh-page-text", pageText); set("--sh-page-muted", pageDark ? "#9ca3af" : "#64748b");
+  set("--sh-menu-text", "#BFE3D8"); set("--sh-menu-strong", "#FFFFFF"); set("--sh-menu-sub", "#6EE7B7");
+  set("--sh-active", mixHex(t.side, "#ffffff", 0.12)); set("--sh-active-ic", "#6EE7B7");
+  set("--sh-divider", mixHex(t.side, "#ffffff", 0.14)); set("--sh-hover", "rgba(255,255,255,.07)");
+  set("--sh-accent", "#10B981"); set("--sh-accent-hover", "#0EA371"); set("--sh-accent-text", "#34D399"); set("--sh-on-accent", "#04130E"); set("--sh-accent-dim", "#064E3B");
+  set("--sh-page", t.bg); set("--sh-page-text", pageText); set("--sh-page-muted", pageDark ? "#9CA3AF" : "#64748b");
   set("--sh-line", mixHex(t.bg, pageText, 0.13));
   const ctl = pageDark ? mixHex(t.bg, "#ffffff", 0.04) : "#ffffff";
-  set("--sh-ctl", ctl); set("--sh-ctl-line", mixHex(t.bg, pageText, 0.15)); set("--sh-ctl-text", pageDark ? "#e5e7eb" : "#1f2937"); set("--sh-ctl-hover", mixHex(ctl, pageText, 0.07));
+  set("--sh-ctl", ctl); set("--sh-ctl-line", mixHex(t.bg, pageText, 0.15)); set("--sh-ctl-text", pageDark ? "#E5E7EB" : "#1f2937"); set("--sh-ctl-hover", mixHex(ctl, pageText, 0.07));
 }
 
 // your picture (a small square photo kept with your journal settings) + name under it
@@ -1471,12 +1466,12 @@ try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "nul
 const cacheProfile = () => { try { localStorage.setItem("ESHOW_JOURNAL_PROFILE", JSON.stringify(PROFILE)); } catch (e) { /* optional */ } };
 
 let stBefore = null, stPhoto = null;
-const PICK = { rail: "cRail", side: "cSide", accent: "cAccent", bg: "cBg", card: "cCard" };
+const PICK = { rail: "cRail", side: "cSide", bg: "cBg", card: "cCard" };
 function pickerTheme() { const t = {}; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
 function setPickers(t) { Object.keys(PICK).forEach((k) => { $id(PICK[k]).value = t[k]; }); }
 function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", Object.keys(PICK).every((k) => p[k] === t[k])); }); }
 function showStPhoto() { const el = $id("stPhoto"); if (stPhoto) { el.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = stPhoto; el.appendChild(im); } else el.textContent = ($id("sName").value.trim() || "T").charAt(0).toUpperCase(); $id("sPhotoRemove").hidden = !stPhoto; }
-$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.rail}"></b><b style="background:${t.side}"></b><b style="background:${t.card}"></b><b style="background:${t.accent}"></b></i><span>${t.name}</span></button>`; }).join("");
+$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.rail}"></b><b style="background:${t.side}"></b><b style="background:${t.card}"></b></i><span>${t.name}</span></button>`; }).join("");
 $id("swatches").addEventListener("click", (e) => { const b = e.target.closest(".sw"); if (!b) return; setPickers(THEMES[b.dataset.theme]); applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
 Object.values(PICK).forEach((id) => $id(id).addEventListener("input", () => { applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); }));
 $id("cReset").addEventListener("click", () => { setPickers(THEMES.eshow); applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
