@@ -295,6 +295,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .zshot .zwk b{font-size:18px;font-weight:700;margin:3px 0 4px}
 .zshot .zwk em{font-style:normal;font-size:11.5px;color:#475569;background:#EEF2F6;border-radius:999px;padding:1px 8px;align-self:flex-start}
 .zshot .zfoot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:#94A3B8}
+.zshot.zcalonly{height:1080px;grid-template-rows:76px 904px}
 .printhead{display:none}
 @media print{
   @page{margin:12mm}
@@ -322,52 +323,21 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
   .acrow{flex-wrap:wrap}.acrow .st{margin-left:0;text-align:left}
 }
 </style>
+<link rel="stylesheet" href="journal-shell.css">
 </head>
 <body>
-<div class="app">
+<div class="app jshell">
 
-  <!-- SIDEBAR -->
-  <aside class="side">
-    <a class="logo" href="index.html">Eshow Trades</a>
-    <div class="logo-sub">Trading Journal</div>
-    <div class="tools2" id="sideTools" hidden>
-      <button class="add" id="importBtn" type="button">&#8679; &nbsp;Import MT5 Report</button>
-      <button class="add ghost" id="addBtn" type="button">+ &nbsp;Add Trade</button>
-      <button class="add ghost" id="acctBtn" type="button">&#9881; &nbsp;Accounts</button>
-      <button class="add ghost" id="setBtn" type="button">&#127912; &nbsp;Name &amp; Colours</button>
-    </div>
-    <nav class="nav" aria-label="Journal sections" id="sideNav" hidden>
-      <a class="on" data-v="dash" href="#dash"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a>
-      <a data-v="journal" href="#journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Daily Journal</a>
-      <a data-v="trades" href="#trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Trades</a>
-      <a data-v="reports" href="#reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Reports</a>
-    </nav>
-    <a class="back" href="index.html">&#8592; Back to website</a>
-    <div class="user"><i aria-hidden="true" id="userInitial">T</i><span><span id="userName">Trader</span><small>Private journal</small></span></div>
-  </aside>
+  <!-- icon row, menu panel and top bar are drawn by journal-shell.js (shared by every journal page) -->
+  <aside class="jrail" id="jsRail" aria-label="Sections"></aside>
+  <aside class="jmenu" id="jsMenu" aria-label="Journal menu"></aside>
 
   <main class="main">
-    <div class="topbar">
-      <h1 id="title">Dashboard</h1>
-      <div class="tools">
-        <span class="pill" title="Times are your MT5 server time, exactly as in the report">&#9673; MT5 · server time</span>
-        <select class="acctsel" id="acctSel" aria-label="Trading account" hidden></select>
-        <div class="seg" id="unitSeg" role="group" aria-label="Show results in">
-          <button type="button" data-unit="usd">$</button><button type="button" data-unit="pct">%</button>
-        </div>
-        <div class="dl" id="dlWrap" hidden>
-          <button class="mbtn" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false">&#11015; Download</button>
-          <div class="dlmenu" id="dlMenu" hidden role="menu">
-            <button type="button" role="menuitem" data-dl="image" class="dlmain">&#128247; Journal photo (PNG)<small>One picture of your dashboard with your name &amp; account</small></button>
-            <button type="button" role="menuitem" data-dl="trades">Trades<small>Spreadsheet (CSV) · every trade with notes</small></button>
-            <button type="button" role="menuitem" data-dl="days">Daily summary<small>Spreadsheet (CSV) · one row per day</small></button>
-          </div>
-        </div>
-        <span class="btn">Last trade: <span id="lastup">–</span></span>
-      </div>
-    </div>
+    <div class="jtop" id="jsTopbar"></div>
 
     <div class="wrap">
+      <!-- "Coming soon" pages (Notebook, Strategies, Backtesting, …) -->
+      <div class="jsoon-wrap" id="v-soon"></div>
       <div class="loading" id="loading">Loading the journal…</div>
 
       <!-- private: shown to anyone who is not signed in as an admin -->
@@ -400,7 +370,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
       <div id="content" hidden>
         <!-- ===== DASHBOARD VIEW ===== -->
         <div class="view on" id="v-dash">
-          <div class="hello"><h2 id="greet"></h2><span id="sync"></span></div>
+          <div class="hello jrow4"><h2 id="greet"></h2><div class="jrow4-r"><span id="sync"></span><button class="jview" type="button" id="viewDayBtn"><i data-lucide="rocket" aria-hidden="true"></i>View my day</button></div></div>
           <div class="widgets" id="widgets"></div>
 
           <div class="row3">
@@ -459,6 +429,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
     </div>
   </main>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
+<script src="journal-shell.js"></script>
 
 <!-- ===== IMPORT MT5 REPORT ===== -->
 <div class="overlay" id="importModal" hidden role="dialog" aria-modal="true" aria-labelledby="impTitle">
@@ -626,15 +599,76 @@ let ACCOUNTS = [], AFLOWS = [], ALL = [], sel = "all";
 const acctById = (id) => ACCOUNTS.find((a) => a.id === id);
 const acctLabel = (a) => a ? a.name + (a.account_number ? " · #" + a.account_number : "") : "–";
 try { const s = localStorage.getItem("ESHOW_JOURNAL_ACCT"); if (s) sel = s; } catch (e) { /* optional */ }
+/* ---------- filters + date range (top bar) ---------- */
+let FILTER = { sym: "", side: "", res: "", range: "all", from: "", to: "" };
+const RANGE_LABEL = { today: "Today", week: "This week", month: "This month", lastmonth: "Last month", year: "This year", all: "", custom: "Custom" };
+function rangeBounds() {
+  const t = new Date(), d0 = (y, m, d) => ymd(new Date(y, m, d));
+  const y = t.getFullYear(), m = t.getMonth();
+  switch (FILTER.range) {
+    case "today": return [ymd(t), ymd(t)];
+    case "week": { const s = new Date(y, m, t.getDate() - t.getDay()); return [ymd(s), ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6))]; }
+    case "month": return [d0(y, m, 1), d0(y, m + 1, 0)];
+    case "lastmonth": return [d0(y, m - 1, 1), d0(y, m, 0)];
+    case "year": return [d0(y, 0, 1), d0(y, 11, 31)];
+    case "custom": return [FILTER.from || "0000-01-01", FILTER.to || "9999-12-31"];
+    default: return null;
+  }
+}
+function passes(t) {
+  if (FILTER.sym && t.sym !== FILTER.sym) return false;
+  if (FILTER.side && t.side !== FILTER.side) return false;
+  if (FILTER.res === "win" && !(t.pnl > 0)) return false;
+  if (FILTER.res === "loss" && !(t.pnl < 0)) return false;
+  if (FILTER.res === "be" && t.pnl !== 0) return false;
+  const b = rangeBounds();
+  return !b || (t.date >= b[0] && t.date <= b[1]);
+}
+document.addEventListener("jshell:filters", (e) => {
+  FILTER = Object.assign({}, FILTER, e.detail || {});
+  applyScope();
+  if (TR.length) { const last = TR[TR.length - 1]; cur = new Date(+last.date.slice(0, 4), +last.date.slice(5, 7) - 1, 1); }
+  render();
+});
+
 function applyScope() {
   if (sel !== "all" && !acctById(sel)) sel = "all";
   const scope = sel === "all" ? ACCOUNTS : [acctById(sel)];
-  TR = sel === "all" ? ALL.slice() : ALL.filter((t) => t.acc === sel);
-  sortTR();
+  const scoped = (sel === "all" ? ALL.slice() : ALL.filter((t) => t.acc === sel))
+    .sort((a, b) => (a.close < b.close ? -1 : a.close > b.close ? 1 : 0));
+  computeTradePct(scoped, scope);                 // % always from the full history, before any filter
+  TR = scoped.filter(passes);                     // then the filters / date range decide what is shown
   const ids = new Set(scope.map((a) => a.id));
   CAP = scope.length && scope.every((a) => Number(a.starting_capital) > 0) ? sum(scope.map((a) => Number(a.starting_capital))) : null;
   FLOWS = AFLOWS.filter((f) => ids.has(f.account_id)).map((f) => ({ date: String(f.flow_date).slice(0, 10), amount: Number(f.amount) || 0 }));
   fillAcctSelects();
+  if (window.JShell) {
+    window.JShell.setSymbols(Array.from(new Set(scoped.map((t) => t.sym))).sort());
+    const n = ["sym", "side", "res"].filter((k) => FILTER[k]).length;
+    const rl = FILTER.range === "custom" ? `${FILTER.from ? fmtD(FILTER.from) : "…"} – ${FILTER.to ? fmtD(FILTER.to) : "…"}` : RANGE_LABEL[FILTER.range];
+    window.JShell.setLabels(n, rl);
+  }
+}
+// Each trade: its P&L ÷ ITS OWN account's balance just before it × 100
+// (balance = that account's starting capital + its deposits/withdrawals up to that date + its earlier trades).
+function computeTradePct(trades, scope) {
+  scope = scope.filter(Boolean);
+  pctReady = scope.length > 0 && scope.every((a) => Number(a.starting_capital) > 0);
+  trades.forEach((t) => { t.pct = null; t.bal = null; });
+  if (!pctReady) return;
+  const flowsTo = (accId, date) => sum(AFLOWS.filter((f) => f.account_id === accId && String(f.flow_date).slice(0, 10) <= date).map((f) => Number(f.amount) || 0));
+  const realised = {}; scope.forEach((a) => { realised[a.id] = 0; });
+  const days = Array.from(new Set(trades.map((t) => t.date)));
+  const byDay = {}; trades.forEach((t) => { (byDay[t.date] = byDay[t.date] || []).push(t); });
+  days.forEach((k) => {
+    const bal = {};
+    scope.forEach((a) => { bal[a.id] = Number(a.starting_capital) + flowsTo(a.id, k) + realised[a.id]; });
+    byDay[k].forEach((t) => {
+      if (bal[t.acc] === undefined) return;
+      t.bal = bal[t.acc]; t.pct = t.bal > 0 ? t.pnl / t.bal * 100 : 0;
+      bal[t.acc] += t.pnl; realised[t.acc] += t.pnl;
+    });
+  });
 }
 function fillAcctSelects() {
   const opts = ACCOUNTS.map((a) => `<option value="${esc(a.id)}">${esc(acctLabel(a))}</option>`).join("");
@@ -662,28 +696,9 @@ const dayV = (k) => unit === "pct" ? (D[k].pct || 0) : D[k].pnl;    // a day in 
 const aggDays = (keys) => unit === "pct"
   ? (keys.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1) - 1) * 100
   : r2(sum(keys.map((k) => D[k].pnl)));
+// Each day: the sum of that day's trade %s (trade %s are worked out in applyScope)
 function computePct() {
-  // Each trade: its P&L ÷ ITS OWN account's balance just before it × 100
-  //   (balance = that account's starting capital + its deposits/withdrawals up to that date + its earlier trades).
-  // Each day: the sum of that day's trade %s (so a day never shrinks because another account is large).
-  const scope = sel === "all" ? ACCOUNTS : [acctById(sel)].filter(Boolean);
-  pctReady = scope.length > 0 && scope.every((a) => Number(a.starting_capital) > 0);
-  TR.forEach((t) => { t.pct = null; t.bal = null; }); dk.forEach((k) => { D[k].pct = null; });
-  if (!pctReady) return;
-  const flowsTo = (accId, date) => sum(AFLOWS.filter((f) => f.account_id === accId && String(f.flow_date).slice(0, 10) <= date).map((f) => Number(f.amount) || 0));
-  const realised = {}; scope.forEach((a) => { realised[a.id] = 0; });
-  dk.forEach((k) => {
-    const bal = {};
-    scope.forEach((a) => { bal[a.id] = Number(a.starting_capital) + flowsTo(a.id, k) + realised[a.id]; });
-    let dayPct = 0;
-    D[k].list.forEach((t) => {
-      if (bal[t.acc] === undefined) return;
-      t.bal = bal[t.acc]; t.pct = t.bal > 0 ? t.pnl / t.bal * 100 : 0;
-      dayPct += t.pct;
-      bal[t.acc] += t.pnl; realised[t.acc] += t.pnl;
-    });
-    D[k].pct = dayPct;
-  });
+  dk.forEach((k) => { D[k].pct = pctReady ? sum(D[k].list.map((t) => t.pct || 0)) : null; });
 }
 let D = {}, dk = [], dv = [];
 let cur = new Date();
@@ -892,7 +907,7 @@ function journal() {
   $id("journalList").innerHTML = [...dk].reverse().map((k) => {
     const o = D[k];
     const rows = o.list.map((t) => `<tr class="clickable" data-edit="${esc(t.id)}"><td>${t.close.slice(11, 16)}</td><td><b>${esc(t.sym)}</b></td><td>${sideTag(t.side)}</td><td>${holdTxt(t.mins)}</td><td>${rTxt(t.r)}</td><td style="text-align:right" class="${cls(t.pnl)}"><b>${fmtU(tv(t))}</b></td><td style="text-align:right;width:56px"><button class="editbtn" type="button" data-edit="${esc(t.id)}">Edit</button></td></tr>${t.notes ? `<tr><td colspan="7" class="tnote">&#9998; ${esc(t.notes)}</td></tr>` : ""}`).join("");
-    return `<div class="card"><div class="wrow" style="margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14px">${parseD(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</b>
+    return `<div class="card" data-day="${k}"><div class="wrow" style="margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14px">${parseD(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</b>
     <span class="${cls(o.pnl)}" style="font-weight:700">Net P&amp;L ${fmtU(dayV(k))}${unit === "pct" ? ` <span style="color:var(--muted);font-weight:500;font-size:12px">(${money(o.pnl)})</span>` : (o.pct !== null && o.pct !== undefined ? ` <span style="color:var(--muted);font-weight:500;font-size:12px">(${pctS(o.pct)})</span>` : "")}</span></div>
     <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Total trades: ${o.n} &nbsp;·&nbsp; Winners: ${o.w} &nbsp;·&nbsp; Losers: ${o.list.filter((t) => t.pnl < 0).length} &nbsp;·&nbsp; Win rate: ${(o.w / o.n * 100).toFixed(0)}%${o.rN ? " &nbsp;·&nbsp; " + o.r.toFixed(2) + "R" : ""}</div>
     <div style="overflow-x:auto"><table><tbody>${rows}</tbody></table></div></div>`;
@@ -948,6 +963,7 @@ function syncUnitSwitch() {
       b.title = pctReady ? "Show results as % of your account balance" : "Set a starting capital for " + (sel === "all" ? "every account" : "this account") + " (⚙ Accounts) to see %";
     }
   });
+  if (window.JShell) window.JShell.setUnit(unit, pctReady);
 }
 document.querySelectorAll("#unitSeg button").forEach((b) => b.addEventListener("click", () => {
   if (b.disabled || unit === b.dataset.unit) return;
@@ -958,15 +974,27 @@ document.querySelectorAll("#unitSeg button").forEach((b) => b.addEventListener("
 try { const u = localStorage.getItem("ESHOW_JOURNAL_UNIT"); if (u === "pct" || u === "usd") unit = u; } catch (e) { /* optional */ }
 
 /* ---------- views (sidebar) ---------- */
-const titles = { dash: "Dashboard", journal: "Daily Journal", trades: "Trades", reports: "Reports" };
+// Dashboard, Day View, Trade View, Reports + the "Coming soon" pages (icon row + menu panel)
 function show(v) {
-  if (!titles[v]) v = "dash";
-  document.querySelectorAll(".nav a").forEach((x) => x.classList.toggle("on", x.dataset.v === v));
-  document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
-  $id("title").textContent = titles[v];
+  const S = window.JShell;
+  if (!S || !S.titles[v]) v = "dash";
+  const soon = S && S.isSoon(v);
+  document.body.classList.toggle("jsoon-mode", !!soon);
+  if (soon) $id("v-soon").innerHTML = S.soonHtml(v), S.icons();
+  else document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
+  if (S) S.setActive(v);
+  const w = document.querySelector(".wrap"); if (w) w.scrollTop = 0;
 }
-document.querySelectorAll(".nav a").forEach((n) => n.addEventListener("click", (e) => { e.preventDefault(); show(n.dataset.v); history.replaceState(null, "", "#" + n.dataset.v); window.scrollTo(0, 0); }));
-$id("viewmore").addEventListener("click", (e) => { e.preventDefault(); show("trades"); history.replaceState(null, "", "#trades"); window.scrollTo(0, 0); });
+const go = (v) => { show(v); history.replaceState(null, "", "#" + v); };
+document.querySelectorAll("[data-v]").forEach((n) => n.addEventListener("click", (e) => { e.preventDefault(); go(n.dataset.v); }));
+$id("viewmore").addEventListener("click", (e) => { e.preventDefault(); go("trades"); });
+window.__jToast = (m) => toast(m);
+// "View my day" → Day View, opened at today
+$id("viewDayBtn").addEventListener("click", () => {
+  go("journal");
+  const card = document.querySelector(`#journalList [data-day="${ymd(new Date())}"]`);
+  if (card) card.scrollIntoView({ block: "start" }); else toast("No trades recorded today yet.");
+});
 
 /* ---------- dialogs ---------- */
 let lastFocus = null;
@@ -1621,7 +1649,7 @@ async function downloadImage() {
         <div class="zbrand"><div class="zlogo">ET</div><div><div class="zname">ESHOW TRADES</div><div class="ztag">TRADING JOURNAL</div></div></div>
         <div class="zdiv"></div>
         <div class="zacc"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
-        <div class="zright"><b>${esc(periodLabel())}</b><span>Results in ${unit === "pct" ? "% of balance" : "US$"} · Generated ${esc(fmtD(todayIso()))}</span></div>
+        <div class="zright"><b>Downloaded ${esc(fmtD(todayIso()))}</b></div>
       </div>
       <div class="zrow1">
         <div class="zc"><div class="zl">Net P&amp;L <span class="zpill">${P.length} trade${P.length === 1 ? "" : "s"}</span></div><div class="zbig" style="color:${colr(total)}">${fmtU(total)}</div><div class="zsub">${subLine ? esc(subLine) + " · " : ""}${nDays} trading day${nDays === 1 ? "" : "s"}</div></div>
@@ -1639,11 +1667,68 @@ async function downloadImage() {
         <div class="zc"><div class="zt" style="margin-bottom:10px">Recent trades</div><table class="ztab"><thead><tr><th>Close date</th><th>Symbol</th><th>Side</th><th class="zr">Net P&amp;L</th></tr></thead><tbody>${recentRows}</tbody></table></div>
         <div class="zc"><div class="zcalh"><b>${esc(cur.toLocaleString("en-US", { month: "long", year: "numeric" }))}</b><span>Monthly: <b style="color:${colr(mt)}">${fmtU(mt)}</b> · ${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</span></div><div class="zcal">${cal}</div></div>
       </div>
-      <div class="zfoot">Eshow Trades · Private trading journal · Times in MT5 server time · Past results do not guarantee future results</div>`;
+      <div class="zfoot">Eshow Trades · Private trading journal</div>`;
     document.body.appendChild(box);
     await svgsToImages(box);
     const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1500 });
     const name = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${todayIso()}.png`;
+    await new Promise((resolve, reject) => canvas.toBlob((blob) => {
+      if (!blob) { reject(new Error("The picture could not be created.")); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      resolve();
+    }, "image/png"));
+    toast("Image downloaded.");
+  } catch (ex) {
+    toast("Could not create the image: " + (ex.message || ex));
+  } finally { if (box) box.remove(); }
+}
+/* ---------- CALENDAR ONLY PHOTO (same header, the month calendar with week results) ---------- */
+async function downloadCalendarImage() {
+  if (!TR.length) { toast("There are no trades to put in the picture yet."); return; }
+  toast("Preparing image…");
+  let box = null;
+  try {
+    await loadH2C();
+    const G = "#10B981", R = "#EF4444", MUTED = "#64748B";
+    const acc = sel === "all" ? null : acctById(sel);
+    const accLine = acc ? [acc.name, acc.account_number ? "MT5 #" + acc.account_number : "", acc.broker || ""].filter(Boolean).join(" · ") : `All accounts (${ACCOUNTS.length})`;
+    const colr = (v) => (v > 0 ? G : v < 0 ? R : "#0F172A");
+    const dark = (v) => (v > 0 ? "#047857" : v < 0 ? "#B91C1C" : MUTED);
+    const yy = cur.getFullYear(), mm = cur.getMonth(), first = new Date(yy, mm, 1).getDay(), nd = new Date(yy, mm + 1, 0).getDate();
+    const key = (d) => `${yy}-${String(mm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7))), mt = aggDays(mKeys);
+    const weeks = Math.ceil((first + nd) / 7);
+    const cellH = Math.floor((904 - 36 - 34 - 30 - weeks * 8) / weeks);
+    let cal = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Week"].map((d) => `<div class="zdn">${d}</div>`).join("");
+    for (let w = 0; w < weeks; w++) {
+      const wkKeys = [];
+      for (let c = 0; c < 7; c++) {
+        const d = w * 7 + c - first + 1;
+        if (d < 1 || d > nd) { cal += `<div class="zd zx" style="height:${cellH}px"></div>`; continue; }
+        const o = D[key(d)];
+        if (o) wkKeys.push(key(d));
+        const cl = o ? (o.pnl > 0 ? "zwin" : o.pnl < 0 ? "zloss" : "zbe") : "";
+        cal += `<div class="zd ${cl}" style="height:${cellH}px"><i>${d}</i>${o ? `<b style="color:${dark(o.pnl)}">${fmtU(dayV(key(d)))}</b><small>${o.n} trade${o.n === 1 ? "" : "s"}</small>` : ""}</div>`;
+      }
+      const wv = aggDays(wkKeys);
+      cal += `<div class="zwk" style="height:${cellH}px"><span>Week ${w + 1}</span><b style="color:${wkKeys.length ? colr(wv) : "#0F172A"}">${fmtU(wv)}</b><em>${wkKeys.length} day${wkKeys.length === 1 ? "" : "s"}</em></div>`;
+    }
+    box = document.createElement("div");
+    box.className = "zshot zcalonly";
+    box.innerHTML = `
+      <div class="zhead">
+        <div class="zbrand"><div class="zlogo">ET</div><div><div class="zname">ESHOW TRADES</div><div class="ztag">TRADING JOURNAL</div></div></div>
+        <div class="zdiv"></div>
+        <div class="zacc"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
+        <div class="zright"><b>Downloaded ${esc(fmtD(todayIso()))}</b></div>
+      </div>
+      <div class="zc"><div class="zcalh"><b>${esc(cur.toLocaleString("en-US", { month: "long", year: "numeric" }))}</b><span>Monthly: <b style="color:${colr(mt)}">${fmtU(mt)}</b> · ${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</span></div><div class="zcal">${cal}</div></div>
+      <div class="zfoot">Eshow Trades · Private trading journal</div>`;
+    document.body.appendChild(box);
+    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1080 });
+    const name = `EshowTrades-Calendar-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${key(1).slice(0, 7)}.png`;
     await new Promise((resolve, reject) => canvas.toBlob((blob) => {
       if (!blob) { reject(new Error("The picture could not be created.")); return; }
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
@@ -1662,7 +1747,7 @@ $id("dlMenu").addEventListener("click", (e) => {
   const b = e.target.closest("[data-dl]"); if (!b) return;
   $id("dlMenu").hidden = true;
   if (!TR.length) { toast("There are no trades to download yet."); return; }
-  ({ image: downloadImage, trades: downloadTrades, days: downloadDays })[b.dataset.dl]();
+  ({ image: downloadImage, calendar: downloadCalendarImage, trades: downloadTrades, days: downloadDays })[b.dataset.dl]();
 });
 
 /* ---------- WEBSITE SYNC: journal → public Performance Tracker ----------

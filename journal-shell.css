@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Eshow Trades — journal shell: icon row, menu panel, top bar, Coming soon
+   (shared by every journal page; the dashboard itself keeps its own styles)
+   ========================================================================== */
+html, body { height: 100%; }
+body { background: #000; overflow: hidden; }
+.app.jshell { display: flex; flex-direction: row !important; height: 100vh; min-height: 0; overflow: hidden; }
+
+/* ---------- 1) left icon row ---------- */
+.jrail { width: 56px; flex-shrink: 0; height: 100vh; background: #06201A; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; position: relative; z-index: 30; }
+.jlogo { width: 36px; height: 36px; border-radius: 10px; background: #10B981; color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; letter-spacing: .3px; }
+.jrail-btn { position: relative; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #7FA9A5; background: transparent; border: none; cursor: pointer; text-decoration: none; flex-shrink: 0; }
+.jrail-btn svg { width: 18px; height: 18px; }
+.jrail-btn:hover { background: rgba(255, 255, 255, .06); color: #C7E9E1; }
+.jrail-btn.on { background: #1A5C47; color: #6EE7B7; }
+.jrail-btn:focus-visible, .jshell a:focus-visible, .jshell button:focus-visible, .jshell select:focus-visible { outline: 2px solid #34D399; outline-offset: 2px; }
+.jrail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.jbadge { position: absolute; top: 6px; right: 6px; width: 14px; height: 14px; border-radius: 50%; background: #EF4444; border: 2px solid #06201A; box-sizing: border-box; }
+.javatar { width: 34px; height: 34px; border-radius: 50%; background: #10B981; color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+/* hover tooltips with the name */
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: #111827; color: #F9FAFB; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 6px 9px; border-radius: 6px; pointer-events: none; z-index: 80; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+.jtools [data-tip]:hover::after, .jtools [data-tip]:focus-visible::after { left: 50%; top: calc(100% + 8px); transform: translateX(-50%); }
+
+/* ---------- 2) left menu panel ---------- */
+.jmenu { width: 224px; flex-shrink: 0; height: 100vh; background: linear-gradient(#0E4434, #0B3328); padding: 16px 12px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; }
+.app.jcollapsed .jmenu { display: none; }
+.jmenu-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.jbrand { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; }
+.jbrand-sub { color: #6EE7B7; font-size: 10px; letter-spacing: 2.5px; margin-top: 3px; white-space: nowrap; }
+.jcollapse { width: 28px; height: 28px; border-radius: 7px; border: none; background: rgba(255, 255, 255, .06); color: #A7D7CB; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.jcollapse svg { width: 16px; height: 16px; }
+.jcollapse:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.jadd { position: relative; margin-top: 22px; }
+.jadd[hidden] { display: none; }
+.jadd-btn { width: 100%; height: 40px; border-radius: 8px; border: none; background: #10B981; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.jadd-btn:hover { background: #0EA371; }
+.jchev { width: 14px !important; height: 14px !important; flex-shrink: 0; opacity: .85; }
+.jnav { margin-top: 18px; display: flex; flex-direction: column; gap: 4px; }
+.jnav[hidden] { display: none; }
+.jnav a { height: 40px; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; gap: 0; color: #BFE3D8; text-decoration: none; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.jnav a svg { width: 18px; height: 18px; flex-shrink: 0; margin-right: 12px; }
+.jnav a span { overflow: hidden; text-overflow: ellipsis; padding-right: 2px; }
+.jnav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.jnav a.on { background: #1A5C47; color: #fff; font-weight: 600; }
+.jsoon { margin-left: auto; font-style: normal; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #0EA5E9; color: #fff; flex-shrink: 0; }
+.jdivider { height: 1px; background: #256650; margin: 12px 4px; }
+
+/* small pop-up menus */
+.jpop { position: absolute; z-index: 70; background: #0A0A0A; border: 1px solid #262626; border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); padding: 6px; }
+.jpop[hidden] { display: none; }
+.jadd-menu { left: 0; right: 0; top: calc(100% + 6px); }
+.jadd-menu button { width: 100%; display: flex; align-items: center; gap: 10px; border: none; background: none; color: #E5E7EB; font: inherit; font-size: 13.5px; padding: 9px 10px; border-radius: 7px; cursor: pointer; text-align: left; white-space: nowrap; }
+.jadd-menu button svg { width: 16px; height: 16px; flex-shrink: 0; color: #34D399; }
+.jadd-menu button:hover { background: #171717; }
+
+/* ---------- 3) top bar ---------- */
+.app.jshell > .main { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; background: #000; }
+.jtop { height: 64px; flex-shrink: 0; background: #000; border-bottom: 1px solid #1F2937; padding: 0 24px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; }
+.jtop h1 { font-size: 20px; font-weight: 700; color: #fff; margin: 0; white-space: nowrap; }
+.jtools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.jctl { height: 40px; border-radius: 8px; border: 1px solid #262626; background: #0A0A0A; color: #E5E7EB; font: inherit; font-size: 13.5px; display: flex; align-items: center; gap: 8px; padding: 0 12px; cursor: pointer; box-sizing: border-box; white-space: nowrap; }
+.jctl svg { width: 16px; height: 16px; flex-shrink: 0; }
+.jctl:hover { border-color: #3A3A3A; }
+.jpillunit { width: 68px; border-radius: 20px; padding: 0 8px 0 8px; justify-content: space-between; }
+.jpillunit b { width: 22px; height: 22px; border-radius: 50%; background: #064E3B; color: #34D399; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.jpillunit.jdim b { opacity: .55; }
+.jgroup { display: flex; }
+.jgroup .jdrop { position: relative; }
+.jgroup .jg { width: 150px; border-radius: 0; margin-left: -1px; }
+.jgroup .jdrop:first-child .jg { border-radius: 8px 0 0 8px; margin-left: 0; }
+.jgroup .jdrop:last-child .jg { border-radius: 0 8px 8px 0; }
+.jg span { overflow: hidden; text-overflow: ellipsis; }
+.jg .jchev { margin-left: auto; }
+.jacct { display: flex; align-items: center; }
+.jacct select.jg { appearance: none; -webkit-appearance: none; padding-left: 33px; padding-right: 24px; font-size: 13px; }
+.jacct-ic { position: absolute; left: 11px; top: 12px; width: 16px; height: 16px; color: #E5E7EB; pointer-events: none; z-index: 1; }
+.jacct-chev { position: absolute; right: 9px; top: 13px; pointer-events: none; color: #E5E7EB; }
+.jacct-empty { width: 150px; height: 40px; margin-left: -1px; border: 1px solid #262626; border-radius: 0 8px 8px 0; background: #0A0A0A; color: #9CA3AF; font-size: 13.5px; display: flex; align-items: center; padding-left: 36px; box-sizing: border-box; }
+.jacct select:not([hidden]) ~ .jacct-empty { display: none; }
+.jacct select option { background: #0A0A0A; color: #E5E7EB; }
+.jfilter, .jrange { top: calc(100% + 6px); left: 0; width: 230px; padding: 12px; display: grid; gap: 10px; }
+.jfilter label, .jcustom label { display: grid; gap: 4px; font-size: 12px; color: #9CA3AF; }
+.jfilter select, .jcustom input { height: 34px; border-radius: 7px; border: 1px solid #262626; background: #000; color: #E5E7EB; font: inherit; font-size: 13px; padding: 0 8px; color-scheme: dark; }
+.jradio { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #E5E7EB; cursor: pointer; }
+.jradio input { accent-color: #10B981; }
+.jcustom { display: grid; gap: 8px; }
+.jcustom[hidden] { display: none; }
+.jpop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.jok { height: 32px; border: none; border-radius: 7px; background: #10B981; color: #04130E; font: inherit; font-size: 13px; font-weight: 700; padding: 0 14px; cursor: pointer; }
+.jlink { height: 32px; border: none; background: none; color: #9CA3AF; font: inherit; font-size: 13px; cursor: pointer; }
+.jsq { width: 40px; padding: 0; justify-content: center; }
+.jsq svg { width: 18px; height: 18px; }
+.jdl { position: relative; }
+.jdl .dlmenu { right: 0; top: calc(100% + 6px); }
+.jai { height: 40px; border-radius: 8px; border: 1.5px solid #10B981; background: transparent; color: #34D399; font: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.jai svg { width: 16px; height: 16px; flex-shrink: 0; }
+.jai:hover { background: rgba(16, 185, 129, .08); }
+
+/* ---------- content area ---------- */
+.app.jshell .wrap { flex: 1; min-height: 0; overflow-y: auto; background: #000; padding: 0 24px 24px; }
+
+/* ---------- 4) row under the top bar (dashboard only) ---------- */
+.jrow4 { padding: 12px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px !important; }
+.jrow4 h2 { font-size: 17px !important; font-weight: 700; color: #fff; margin: 0; }
+.jrow4-r { display: flex; align-items: center; gap: 14px; }
+.jrow4-r #sync { font-size: 12.5px !important; color: #10B981 !important; white-space: nowrap; }
+.jview { height: 36px; border-radius: 8px; border: none; background: #10B981; color: #04130E; font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.jview svg { width: 16px; height: 16px; flex-shrink: 0; }
+.jview:hover { background: #0EA371; }
+
+/* ---------- 5) Coming soon pages ---------- */
+.jsoon-wrap { min-height: calc(100vh - 140px); display: flex; align-items: center; justify-content: center; }
+.jsoon-card { background: #0A0A0A; border: 1px solid #262626; border-radius: 14px; padding: 40px; max-width: 480px; width: 100%; text-align: center; box-sizing: border-box; }
+.jsoon-ic { width: 48px !important; height: 48px !important; color: #10B981; }
+.jsoon-card h2 { font-size: 20px; font-weight: 700; color: #fff; margin: 14px 0 6px; }
+.jsoon-card p { font-size: 14px; color: #9CA3AF; margin: 0; }
+
+/* ---------- smaller screens: icon row stays, menu panel tucks away ---------- */
+@media (max-width: 900px) {
+  .app.jshell:not(.jopen) .jmenu { display: none; }
+  .jtop { height: auto; min-height: 64px; flex-wrap: wrap; padding: 10px 16px; }
+  .jtools { flex-wrap: wrap; justify-content: flex-end; }
+  .jgroup .jg, .jacct-empty { width: 120px; }
+  .app.jshell .wrap { padding: 0 14px 18px; }
+  .jrow4 { flex-wrap: wrap; }
+}
+
+/* Coming soon pages replace the journal content while they are open */
+#v-soon { display: none; }
+.jsoon-mode #v-soon { display: flex; }
+.jsoon-mode #content, .jsoon-mode #emptyState, .jsoon-mode #noAcctState, .jsoon-mode #setupState, .jsoon-mode #loading { display: none !important; }
+/* small screens: tap the Journal icon to show / hide the menu panel */
+@media (max-width: 900px) { .app.jshell.jopen .jmenu { display: flex; position: fixed; left: 56px; top: 0; z-index: 60; box-shadow: 12px 0 40px rgba(0, 0, 0, .5); } }
