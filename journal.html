@@ -237,37 +237,57 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .dlmenu small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
 /* ---------- JOURNAL PHOTO (built off-screen, always the desktop layout) ---------- */
 .dlmenu button.dlmain{background:var(--accent-soft)}
-.xshot{position:fixed;left:-13000px;top:0;width:1600px;height:900px;padding:24px 28px;background:var(--bg);color:var(--text);z-index:-1;display:flex;flex-direction:column;gap:14px;overflow:hidden}
-.xshot .xhead{display:flex;align-items:center;gap:22px;background:linear-gradient(135deg,var(--side1),var(--side2));color:#fff;border-radius:14px;padding:16px 22px;flex-shrink:0}
-.xshot .xlogo{font-weight:800;letter-spacing:2px;font-size:19px;text-transform:uppercase}
-.xshot .xsub{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.65);text-transform:uppercase;margin-top:3px}
-.xshot .xwho{border-left:1px solid rgba(255,255,255,.22);padding-left:22px}
-.xshot .xwho b{display:block;font-size:17px}.xshot .xwho span{display:block;font-size:12.5px;color:rgba(255,255,255,.82);margin-top:3px}
-.xshot .xmeta{margin-left:auto;text-align:right;font-size:11.5px;color:rgba(255,255,255,.78);display:grid;gap:4px}
-.xshot .xbody{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) 430px;gap:14px}
-.xshot .xcol{display:flex;flex-direction:column;gap:14px;min-height:0}
-.xshot .card{padding:14px 16px}
-.xshot .xhero span{display:block;color:var(--muted);font-size:12px;font-weight:600}
-.xshot .xhero b{display:block;font-size:34px;font-weight:800;margin:6px 0 4px;letter-spacing:-.5px}
-.xshot .xhero small{color:var(--text3);font-size:11.5px}
-.xshot .xtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
-.xshot .xt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
-.xshot .xt span{color:var(--muted);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.xshot .xt b{font-size:17px;font-weight:700;margin-top:3px}
-.xshot .xchart{padding:12px 16px 8px}.xshot .xchart .wt{margin-bottom:6px}
-.xshot .xcalh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.xshot .xcalh b{font-size:14px}.xshot .xcalh span{font-size:12px;font-weight:700}
-.xshot .xcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.xshot .xdn{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding:3px 0;background:var(--card2);border-radius:5px}
-.xshot .xd{height:48px;border:1px solid var(--line);border-radius:6px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;background:var(--card)}
-.xshot .xd i{position:absolute;top:3px;right:5px;font-style:normal;font-size:9.5px;color:var(--text3)}
-.xshot .xd b{font-size:11px;font-weight:700}
-.xshot .xd.x{border-color:transparent;background:transparent}
-.xshot .xd.w{background:var(--greenbg);border-color:var(--greenbd)}.xshot .xd.l{background:var(--redbg);border-color:var(--redbd)}.xshot .xd.b{background:var(--accent-soft);border-color:var(--accent-line)}
-.xshot .xlast{flex:1;min-height:0}
-.xshot .xlast td{padding:7px 4px;font-size:11.5px;border-bottom:1px solid var(--line2)}
-.xshot .xlast td:last-child{text-align:right}
-.xshot .xfoot{text-align:center;color:var(--muted);font-size:10.5px;flex-shrink:0}
+/* journal photo: 1920 × 1080 dashboard, fixed palette (exported at 2× = 3840 × 2160) */
+.zshot{position:fixed;left:-14000px;top:0;width:1920px;height:1080px;padding:28px 32px 0;background:#F4F6F8;color:#0F172A;z-index:-1;font-family:Inter,"Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:76px 124px 330px 418px;row-gap:16px;align-content:start;overflow:hidden;box-sizing:border-box}
+.zshot .zhead{display:flex;align-items:center;gap:20px;margin-bottom:4px}
+.zshot .zbrand{display:flex;align-items:center;gap:14px}
+.zshot .zlogo{width:46px;height:46px;border-radius:12px;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;letter-spacing:.5px}
+.zshot .zname{font-size:22px;font-weight:800;letter-spacing:1.5px;line-height:1.1}
+.zshot .ztag{font-size:12px;color:#64748B;letter-spacing:2px;margin-top:3px}
+.zshot .zdiv{width:1px;height:44px;background:#E5E7EB}
+.zshot .zacc b{display:block;font-size:16px;font-weight:700}
+.zshot .zacc span{display:block;font-size:13px;color:#64748B;margin-top:3px}
+.zshot .zright{margin-left:auto;text-align:right}
+.zshot .zright b{display:block;font-size:14px;font-weight:600}
+.zshot .zright span{display:block;font-size:12px;color:#64748B;margin-top:3px}
+.zshot .zc{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 16px rgba(15,23,42,.05);min-width:0;overflow:hidden;box-sizing:border-box}
+.zshot .zl{font-size:13px;font-weight:600;color:#64748B;display:flex;align-items:center;gap:8px}
+.zshot .zpill{font-size:11px;font-weight:700;color:#0F766E;background:#CCFBF1;border-radius:999px;padding:2px 8px}
+.zshot .zrow1{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.zshot .zbig{font-size:32px;font-weight:800;margin:8px 0 4px;letter-spacing:-.5px}
+.zshot .zsub{font-size:12px;color:#64748B}
+.zshot .zsplit{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.zshot .zsplit .zval{margin-top:14px}
+.zshot .zval{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.zshot .zg{text-align:center}
+.zshot .zcnt{display:flex;justify-content:center;gap:14px;font-size:12px;font-weight:700;margin-top:2px}
+.zshot .zbar{width:150px;height:9px;border-radius:5px;background:#EF4444;overflow:hidden;margin:10px 0 6px}
+.zshot .zbar i{display:block;height:100%;background:#10B981}
+.zshot .zbarl{width:150px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.zshot .zrow2{display:grid;grid-template-columns:430px minmax(0,1fr) minmax(0,1fr);gap:16px}
+.zshot .zrow2 .zl{margin-bottom:4px}
+.zshot .zscore{display:flex;justify-content:space-between;align-items:baseline;margin-top:-4px}
+.zshot .zscore span{font-size:13px;color:#64748B;font-weight:600}.zshot .zscore b{font-size:22px;font-weight:800;color:#0F766E}
+.zshot .zprog{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#EF4444,#F59E0B,#10B981);margin-top:8px}
+.zshot .zprog i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #0F172A;box-sizing:border-box}
+.zshot .zrow3{display:grid;grid-template-columns:600px minmax(0,1fr);gap:16px}
+.zshot .ztab{width:100%;border-collapse:collapse}
+.zshot .ztab th{font-size:11.5px;font-weight:600;color:#64748B;text-align:left;padding:8px 6px;background:#F8FAFC;border-bottom:1px solid #E5E7EB}
+.zshot .ztab td{font-size:13px;padding:8px 6px;border-bottom:1px solid #F1F5F9}
+.zshot .ztab .zr{text-align:right;font-weight:700}
+.zshot .zside{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;letter-spacing:.4px}
+.zshot .zbuy{background:#D1FAE5;color:#047857}.zshot .zsell{background:#FEE2E2;color:#B91C1C}
+.zshot .zcalh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.zshot .zcalh>b{font-size:16px;font-weight:700}.zshot .zcalh span{font-size:13px;color:#64748B}
+.zshot .zcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.zshot .zdn{text-align:center;font-size:11.5px;font-weight:700;color:#64748B;padding:4px 0}
+.zshot .zd{border:1px solid #E5E7EB;border-radius:8px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;box-sizing:border-box}
+.zshot .zd i{position:absolute;top:4px;right:7px;font-style:normal;font-size:11px;color:#64748B}
+.zshot .zd b{font-size:13px;font-weight:800;margin-top:6px}
+.zshot .zd small{font-size:10.5px;color:#64748B}
+.zshot .zd.zx{border-color:transparent;background:transparent}
+.zshot .zd.zwin{background:#D1FAE5;border-color:#6EE7B7}.zshot .zd.zloss{background:#FEE2E2;border-color:#FCA5A5}.zshot .zd.zbe{background:#F1F5F9;border-color:#CBD5E1}
+.zshot .zfoot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:#94A3B8}
 .printhead{display:none}
 @media print{
   @page{margin:12mm}
@@ -576,8 +596,9 @@ const sum = (a) => a.reduce((s, x) => s + x, 0), avg = (a) => a.length ? sum(a) 
 const cls = (n) => n > 0 ? "pos" : n < 0 ? "neg" : "";
 const r2 = (x) => Math.round(x * 100) / 100;
 const numOrNull = (v) => { if (v === null || v === undefined || v === "") return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
-const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const short = (n) => { const a = Math.abs(n), s = n < 0 ? "-$" : "$"; return a >= 1000 ? s + (a / 1000).toFixed(2).replace(/\.?0+$/, "") + "K" : s + (+a.toFixed(2)).toLocaleString(); };
+const r2z = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return v === 0 ? 0 : v; };   // rounds to cents and never shows "-0"
+const money = (n) => { n = r2z(n); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+const short = (n) => { n = r2z(n); const a = Math.abs(n), s = n < 0 ? "-$" : "$"; return a >= 1000 ? s + (a / 1000).toFixed(2).replace(/\.?0+$/, "") + "K" : s + (+a.toFixed(2)).toLocaleString(); };
 const parseD = (s) => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
 const fmtD = (s) => `${s.slice(5, 7)}/${s.slice(8, 10)}/${s.slice(0, 4)}`;
 const fmtDT = (s) => `${fmtD(s)} ${s.slice(11, 16)}`;
@@ -626,25 +647,35 @@ $id("acctSel").addEventListener("change", (e) => {
   if (TR.length) { const last = TR[TR.length - 1]; cur = new Date(+last.date.slice(0, 4), +last.date.slice(5, 7) - 1, 1); }
   render();
 });
-const pctS = (n) => (n > 0 ? "+" : n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+const pctS = (n) => { n = r2z(n); return (n > 0 ? "+" : n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%"; };
 const fmtU = (n) => unit === "pct" ? pctS(n) : money(n);
-const shortU = (n) => unit === "pct" ? (n > 0 ? "+" : n < 0 ? "-" : "") + (+Math.abs(n).toFixed(2)) + "%" : short(n);
+const shortU = (n) => { if (unit !== "pct") return short(n); n = r2z(n); return (n > 0 ? "+" : n < 0 ? "-" : "") + (+Math.abs(n).toFixed(2)) + "%"; };
 const tv = (t) => unit === "pct" ? (t.pct || 0) : t.pnl;            // a trade in the active unit
 const dayV = (k) => unit === "pct" ? (D[k].pct || 0) : D[k].pnl;    // a day in the active unit
 const aggDays = (keys) => unit === "pct"
   ? (keys.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1) - 1) * 100
   : r2(sum(keys.map((k) => D[k].pnl)));
 function computePct() {
-  pctReady = CAP > 0;
-  if (!pctReady) { TR.forEach((t) => { t.pct = null; }); dk.forEach((k) => { D[k].pct = null; }); return; }
-  const flowsTo = (date) => sum(FLOWS.filter((f) => f.date <= date).map((f) => f.amount));
-  let realised = 0;
+  // Each trade: its P&L ÷ ITS OWN account's balance just before it × 100
+  //   (balance = that account's starting capital + its deposits/withdrawals up to that date + its earlier trades).
+  // Each day: the sum of that day's trade %s (so a day never shrinks because another account is large).
+  const scope = sel === "all" ? ACCOUNTS : [acctById(sel)].filter(Boolean);
+  pctReady = scope.length > 0 && scope.every((a) => Number(a.starting_capital) > 0);
+  TR.forEach((t) => { t.pct = null; t.bal = null; }); dk.forEach((k) => { D[k].pct = null; });
+  if (!pctReady) return;
+  const flowsTo = (accId, date) => sum(AFLOWS.filter((f) => f.account_id === accId && String(f.flow_date).slice(0, 10) <= date).map((f) => Number(f.amount) || 0));
+  const realised = {}; scope.forEach((a) => { realised[a.id] = 0; });
   dk.forEach((k) => {
-    const start = CAP + flowsTo(k) + realised;
-    let bal = start;
-    D[k].pct = start > 0 ? D[k].pnl / start * 100 : 0;
-    D[k].list.forEach((t) => { t.pct = bal > 0 ? t.pnl / bal * 100 : 0; bal += t.pnl; });
-    realised += D[k].pnl;
+    const bal = {};
+    scope.forEach((a) => { bal[a.id] = Number(a.starting_capital) + flowsTo(a.id, k) + realised[a.id]; });
+    let dayPct = 0;
+    D[k].list.forEach((t) => {
+      if (bal[t.acc] === undefined) return;
+      t.bal = bal[t.acc]; t.pct = t.bal > 0 ? t.pnl / t.bal * 100 : 0;
+      dayPct += t.pct;
+      bal[t.acc] += t.pnl; realised[t.acc] += t.pnl;
+    });
+    D[k].pct = dayPct;
   });
 }
 let D = {}, dk = [], dv = [];
@@ -733,6 +764,22 @@ function render() {
 }
 
 /* ---------- charts ---------- */
+// Y-axis: exactly `count` evenly spaced, rounded ticks (1, 2 or 5 × 10ⁿ) that always include 0
+function niceTicks(lo, hi, count) {
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  if (hi - lo < 1e-9) hi = lo + 1;
+  const raw = (hi - lo) / (count - 1), mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  // 2.5 steps only when they still show cleanly with 2 decimals (no duplicate labels)
+  const steps = [1, 2, 2.5, 5, 10, 20, 25, 50].map((m) => m * mag).filter((st) => Math.abs(Math.round(st * 100) - st * 100) < 1e-6 || st >= 1);
+  let s = steps[steps.length - 1], a = 0, b = 0;
+  for (const st of steps) { a = Math.floor(lo / st + 0.015) * st; b = Math.ceil(hi / st - 0.015) * st; if (Math.round((b - a) / st) + 1 <= count) { s = st; break; } }
+  a = Math.floor(lo / s + 0.015) * s; b = Math.ceil(hi / s - 0.015) * s;   // a value a hair past a tick does not add a whole step
+  let k = Math.round((b - a) / s) + 1;
+  // pad to exactly `count`: add the extra step on the side where the data sits closest to the edge
+  while (k < count) { if (lo < 0 && (lo - a) <= (b - hi)) a -= s; else b += s; k++; }
+  const out = []; for (let i = 0; i < count; i++) { const v = +(a + i * s).toFixed(10); out.push(Math.abs(v) < s * 1e-6 ? 0 : v); }
+  return out;
+}
 function chart(mode, target) { $id(target).innerHTML = chartSvg(mode, target, 560, 330, 17); }
 // draws a chart at any size (the journal photo uses its own sizes); fs = label size
 function chartSvg(mode, target, Wd, H, fs) {
@@ -740,9 +787,10 @@ function chartSvg(mode, target, Wd, H, fs) {
   let pts, c = 0, g1 = 1;
   if (mode === "cum") pts = unit === "pct" ? dv.map((v) => { g1 *= 1 + v / 100; return (g1 - 1) * 100; }) : dv.map((v) => (c = r2(c + v)));
   else pts = dv.slice();
-  const mx = Math.max(...pts, 0), mn = Math.min(...pts, 0), rg = (mx - mn) || 1;
+  const ticks = niceTicks(Math.min(...pts, 0), Math.max(...pts, 0), 5);
+  const mn = ticks[0], mx = ticks[ticks.length - 1], rg = (mx - mn) || 1;
   const n = pts.length, x = (i) => pl + (n < 2 ? (Wd - pl - pr) / 2 : i * (Wd - pl - pr) / (n - 1)), y = (v) => pt + (mx - v) * (H - pt - pb) / rg, y0 = y(0);
-  let g = ""; for (let i = 0; i <= 4; i++) { const v = mn + rg * i / 4; g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="${CV("--line2")}"/><text ${ts} x="${pl - 6}" y="${y(v) + fs * 0.3}" text-anchor="end">${unit === "pct" ? shortU(v) : short(Math.round(v))}</text>`; }
+  let g = ""; for (let i = 0; i < ticks.length; i++) { const v = ticks[i]; g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="${CV("--line2")}"/><text ${ts} x="${pl - 6}" y="${y(v) + fs * 0.3}" text-anchor="end">${shortU(v)}</text>`; }
   g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="${CV("--line")}"/>`;
   const step = Math.max(1, Math.ceil(n / 4));
   dk.forEach((d, i) => { if ((i % step === 0 && n - 1 - i >= step) || i === n - 1) g += `<text ${ts} x="${x(i)}" y="${H - 6}" text-anchor="${i === n - 1 && n > 1 ? "end" : i === 0 && n > 1 ? "start" : "middle"}">${d.slice(5, 7)}/${d.slice(8)}/${d.slice(2, 4)}</text>`; });
@@ -933,7 +981,7 @@ function openEdit(t) {
   editing = t || null;
   F("fAcc").value = t && t.acc ? t.acc : (sel !== "all" ? sel : ACCOUNTS[0].id);
   $id("edTitle").textContent = t ? "Edit Trade" : "Add Trade";
-  $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") : "Times are your MT5 server time.";
+  $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your MT5 server time.";
   F("fOpen").value = t ? toLocalInput(t.open) : ""; F("fClose").value = t ? toLocalInput(t.close) : "";
   F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
   F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
@@ -1442,66 +1490,137 @@ async function downloadImage() {
   let box = null;
   try {
     await loadH2C();
+    const G = "#10B981", R = "#EF4444", TEAL = "#0F766E", MUTED = "#64748B";
+    const DASH = "—";
     const acc = sel === "all" ? null : acctById(sel);
-    const accLine = acc ? [acc.name, acc.account_number ? "MT5 #" + acc.account_number : "", acc.broker || ""].filter(Boolean).join("  ·  ") : `All accounts (${ACCOUNTS.length})`;
-    // ---- numbers, in the unit you are viewing ($ or %) ----
-    const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0), BE = P.length - W.length - L.length;
+    const accLine = acc ? [acc.name, acc.account_number ? "MT5 #" + acc.account_number : "", acc.broker || ""].filter(Boolean).join(" · ") : `All accounts (${ACCOUNTS.length})`;
+    const f2 = (n) => (Number.isFinite(n) ? n.toFixed(2) : DASH);
+    const pc2 = (n) => (Number.isFinite(n) ? n.toFixed(2) + "%" : DASH);
+    const ok = (n) => Number.isFinite(n) && n < 99;
+
+    // ---------- numbers ----------
+    const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0);
     const total = aggDays(dk), V = dk.map(dayV);
-    const dW = V.filter((x) => x > 0).length, dL = V.filter((x) => x < 0).length;
-    const grossW = sum(W), grossL = Math.abs(sum(L)), PF = grossL ? grossW / grossL : (grossW ? 99 : 0);
-    const ratio = (() => { const a = avg(W), b = Math.abs(avg(L)); return b ? a / b : (a ? 99 : 0); })();
-    const TV = TR.map(tv), Rs = TR.filter((t) => t.r !== null).map((t) => t.r);
-    const other = unit === "pct" ? money(sum(P)) : (pctReady ? pctS(((dk.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1)) - 1) * 100) : "");
-    const tile = (label, value, c) => `<div class="xt"><span>${label}</span><b class="${c || ""}">${value}</b></div>`;
-    // ---- compact month calendar (the month shown in your calendar) ----
+    const nDays = dk.length, dW = V.filter((x) => x > 0).length, dL = V.filter((x) => x < 0).length;
+    const tradeWin = P.length ? W.length / P.length * 100 : NaN, dayWin = nDays ? dW / nDays * 100 : NaN;
+    const grossW = sum(W), grossL = Math.abs(sum(L));
+    const PF = grossL ? grossW / grossL : NaN;                         // "—" when there are no losses
+    const VW = TR.filter((t) => t.pnl > 0).map(tv), VL = TR.filter((t) => t.pnl < 0).map(tv);
+    const avgW = VW.length ? avg(VW) : NaN, avgL = VL.length ? Math.abs(avg(VL)) : NaN;
+    const ratio = (W.length && L.length) ? avg(W) / Math.abs(avg(L)) : NaN;
+    const netUsd = r2(sum(P));
+    const subLine = unit === "pct" ? money(netUsd) : (pctReady ? pctS(((dk.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1)) - 1) * 100) : "");
+    // equity path (in $) for drawdown / recovery factor
+    let eq = 0, peak = 0, ddUsd = 0; dk.forEach((k) => { eq += D[k].pnl; peak = Math.max(peak, eq); ddUsd = Math.max(ddUsd, peak - eq); });
+    let ddPct = NaN;
+    if (pctReady) { let g = 1, pk = 1, m = 0; dk.forEach((k) => { g *= 1 + (D[k].pct || 0) / 100; pk = Math.max(pk, g); m = Math.max(m, (pk - g) / pk * 100); }); ddPct = m; }
+    const recovery = ddUsd > 0 ? netUsd / ddUsd : (netUsd > 0 ? 99 : 0);
+    const winDays = dk.filter((k) => D[k].pnl > 0).map((k) => D[k].pnl);
+    const consistency = winDays.length >= 2 ? 1 - Math.max(...winDays) / sum(winDays) : 0;   // no single day carries the results
+    const clamp = (v) => Math.max(0, Math.min(1, v || 0));
+    const axes = [
+      ["Win %", clamp((tradeWin || 0) / 70)],
+      ["Profit factor", clamp(grossL ? PF / 2.6 : (grossW ? 1 : 0))],
+      ["Avg win/loss", clamp(Number.isFinite(ratio) ? ratio / 2.6 : (W.length ? 1 : 0))],
+      ["Recovery factor", clamp(recovery / 3)],
+      ["Max drawdown", clamp(1 - (Number.isFinite(ddPct) ? ddPct : (grossW ? ddUsd / grossW * 100 : 100)) / 20)],
+      ["Consistency", clamp(consistency / 0.7)]
+    ];
+    const score = sum(axes.map((a) => a[1])) / axes.length * 100;
+
+    // ---------- small graphics ----------
+    const gauge = (frac) => { const r = 46, len = Math.PI * r, g = len * clamp(frac);
+      return `<svg width="110" height="62" viewBox="0 0 110 62"><path d="M9 57 A46 46 0 0 1 101 57" fill="none" stroke="#FECACA" stroke-width="10" stroke-linecap="round"/>${g > 0 ? `<path d="M9 57 A46 46 0 0 1 101 57" fill="none" stroke="${G}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${g} ${len}"/>` : ""}</svg>`; };
+    const donut = (frac) => { const r = 30.5, C = 2 * Math.PI * r;
+      return `<svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="${r}" fill="none" stroke="#FECACA" stroke-width="9"/><circle cx="35" cy="35" r="${r}" fill="none" stroke="${G}" stroke-width="9" stroke-dasharray="${C * clamp(frac)} ${C}" transform="rotate(-90 35 35)"/></svg>`; };
+    const radar = () => {
+      const cx = 195, cy = 112, Rr = 80, n = axes.length;
+      const pt = (i, k) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [cx + Math.cos(a) * Rr * k, cy + Math.sin(a) * Rr * k]; };
+      let s = "";
+      [1, 0.75, 0.5, 0.25].forEach((k) => { s += `<polygon points="${axes.map((_, i) => pt(i, k).join(",")).join(" ")}" fill="${k === 1 ? "#F8FAFC" : "none"}" stroke="#E2E8F0"/>`; });
+      axes.forEach((_, i) => { const [x, y] = pt(i, 1); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E2E8F0"/>`; });
+      const shape = axes.map((a, i) => pt(i, Math.max(a[1], 0.04)).join(",")).join(" ");
+      s += `<polygon points="${shape}" fill="${TEAL}" fill-opacity=".2" stroke="${TEAL}" stroke-width="2"/>`;
+      axes.forEach((a, i) => { const [x, y] = pt(i, Math.max(a[1], 0.04)); s += `<circle cx="${x}" cy="${y}" r="3.5" fill="${TEAL}"/>`; });
+      axes.forEach((a, i) => { const [x, y] = pt(i, 1.2); const anchor = Math.abs(x - cx) < 5 ? "middle" : x > cx ? "start" : "end"; s += `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" style="font-size:11px;fill:${MUTED};font-family:Inter,'Segoe UI',Arial,sans-serif">${a[0]}</text>`; });
+      return `<svg width="390" height="218" viewBox="0 0 390 218">${s}</svg>`;
+    };
+    // charts: dashed grid, 5 clean y-ticks, green above 0 / red below 0
+    const xChart = (mode, Wd, H) => {
+      let pts, c = 0, gg = 1;
+      if (mode === "cum") pts = unit === "pct" ? dv.map((v) => { gg *= 1 + v / 100; return (gg - 1) * 100; }) : dv.map((v) => (c = r2(c + v)));
+      else pts = dv.slice();
+      const ticks = niceTicks(Math.min(...pts, 0), Math.max(...pts, 0), 5);
+      const lo = ticks[0], hi = ticks[4], pl = 82, pr = 12, pt = 10, pb = 26;
+      const n = pts.length, slot = (Wd - pl - pr) / Math.max(n, 1);
+      const x = mode === "cum" ? (i) => pl + (n < 2 ? (Wd - pl - pr) / 2 : i * (Wd - pl - pr) / (n - 1)) : (i) => pl + slot * (i + 0.5);
+      const y = (v) => pt + (hi - v) * (H - pt - pb) / ((hi - lo) || 1), y0 = y(0);
+      const T = `style="font-size:11px;fill:${MUTED};font-family:Inter,'Segoe UI',Arial,sans-serif"`;
+      let s = "";
+      ticks.forEach((v) => { s += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E5E7EB" stroke-dasharray="4 4"/><text ${T} x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${fmtU(v)}</text>`; });
+      const step = Math.max(1, Math.ceil(n / 5));
+      dk.forEach((d, i) => { if ((i % step === 0 && n - 1 - i >= step / 2) || i === n - 1) s += `<text ${T} x="${x(i)}" y="${H - 6}" text-anchor="${mode === "cum" && i === n - 1 && n > 1 ? "end" : mode === "cum" && i === 0 && n > 1 ? "start" : "middle"}">${d.slice(5, 7)}/${d.slice(8)}</text>`; });
+      if (mode === "cum") {
+        const line = pts.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("");
+        const area = line + `L${x(n - 1)},${y0}L${x(0)},${y0}Z`;
+        s += `<defs><clipPath id="xca"><rect width="${Wd}" height="${y0}"/></clipPath><clipPath id="xcb"><rect y="${y0}" width="${Wd}" height="${H}"/></clipPath>
+          <linearGradient id="xgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".35"/><stop offset="1" stop-color="${G}" stop-opacity=".03"/></linearGradient>
+          <linearGradient id="xgr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${R}" stop-opacity=".35"/><stop offset="1" stop-color="${R}" stop-opacity=".03"/></linearGradient></defs>
+          <path d="${area}" fill="url(#xgg)" clip-path="url(#xca)"/><path d="${area}" fill="url(#xgr)" clip-path="url(#xcb)"/>
+          <path d="${line}" fill="none" stroke="${G}" stroke-width="2.2" clip-path="url(#xca)"/><path d="${line}" fill="none" stroke="${R}" stroke-width="2.2" clip-path="url(#xcb)"/>
+          <line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="#94A3B8"/>`;
+        if (n === 1) s += `<circle cx="${x(0)}" cy="${y(pts[0])}" r="4" fill="${pts[0] >= 0 ? G : R}"/>`;
+      } else {
+        const bw = slot * 0.6;
+        pts.forEach((v, i) => { const top = Math.min(y(v), y0), h = Math.max(1, Math.abs(y(v) - y0)); s += `<rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v >= 0 ? G : R}"/>`; });
+        s += `<line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="#94A3B8"/>`;
+      }
+      return `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}">${s}</svg>`;
+    };
+
+    // ---------- calendar (the month shown in your journal) ----------
     const yy = cur.getFullYear(), mm = cur.getMonth(), first = new Date(yy, mm, 1).getDay(), nd = new Date(yy, mm + 1, 0).getDate();
     const key = (d) => `${yy}-${String(mm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7))), mt = aggDays(mKeys);
-    let cal = ["S", "M", "T", "W", "T", "F", "S"].map((d) => `<div class="xdn">${d}</div>`).join("");
-    for (let i = 0; i < first; i++) cal += `<div class="xd x"></div>`;
+    const weeks = Math.ceil((first + nd) / 7), cellH = weeks > 5 ? 44 : 50;
+    let cal = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="zdn">${d}</div>`).join("");
+    for (let i = 0; i < first; i++) cal += `<div class="zd zx" style="height:${cellH}px"></div>`;
     for (let d = 1; d <= nd; d++) {
-      const o = D[key(d)], c = o ? (o.pnl > 0 ? "w" : o.pnl < 0 ? "l" : "b") : "";
-      cal += `<div class="xd ${c}"><i>${d}</i>${o ? `<b class="${cls(o.pnl)}">${shortU(dayV(key(d)))}</b>` : ""}</div>`;
+      const o = D[key(d)], c = o ? (o.pnl > 0 ? "zwin" : o.pnl < 0 ? "zloss" : "zbe") : "";
+      cal += `<div class="zd ${c}" style="height:${cellH}px"><i>${d}</i>${o ? `<b style="color:${o.pnl > 0 ? "#047857" : o.pnl < 0 ? "#B91C1C" : MUTED}">${fmtU(dayV(key(d)))}</b><small>${o.n} trade${o.n === 1 ? "" : "s"}</small>` : ""}</div>`;
     }
-    const latest = [...TR].reverse().slice(0, 6).map((t) => `<tr><td>${fmtD(t.date)}</td><td>${esc(t.sym)}</td><td>${sideTag(t.side)}</td><td class="${cls(t.pnl)}"><b>${fmtU(tv(t))}</b></td></tr>`).join("");
+    const recentRows = [...TR].reverse().slice(0, 9).map((t) => `<tr><td>${fmtD(t.date)}</td><td>${esc(t.sym)}</td><td><span class="zside ${t.side === "Buy" ? "zbuy" : "zsell"}">${t.side === "Buy" ? "BUY" : "SELL"}</span></td><td class="zr" style="color:${t.pnl > 0 ? G : t.pnl < 0 ? R : MUTED}">${fmtU(tv(t))}</td></tr>`).join("");
+    const colr = (v) => (v > 0 ? G : v < 0 ? R : "#0F172A");
+
     box = document.createElement("div");
-    box.className = "xshot";
+    box.className = "zshot";
     box.innerHTML = `
-      <div class="xhead">
-        <div><div class="xlogo">Eshow Trades</div><div class="xsub">Trading Journal</div></div>
-        <div class="xwho"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
-        <div class="xmeta"><span>${esc(periodLabel())}</span><span>Results in ${unit === "pct" ? "% of balance" : "US$"} · Generated ${esc(fmtD(todayIso()))}</span></div>
+      <div class="zhead">
+        <div class="zbrand"><div class="zlogo">ET</div><div><div class="zname">ESHOW TRADES</div><div class="ztag">TRADING JOURNAL</div></div></div>
+        <div class="zdiv"></div>
+        <div class="zacc"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
+        <div class="zright"><b>${esc(periodLabel())}</b><span>Results in ${unit === "pct" ? "% of balance" : "US$"} · Generated ${esc(fmtD(todayIso()))}</span></div>
       </div>
-      <div class="xbody">
-        <div class="xcol">
-          <div class="card xhero"><span>${unit === "pct" ? "Total return" : "Net P&amp;L"}</span><b class="${cls(total)}">${fmtU(total)}</b><small>${other ? esc(other) + " · " : ""}${P.length} trades · ${dk.length} trading day${dk.length === 1 ? "" : "s"}</small></div>
-          <div class="xtiles">
-            ${tile("Trade win %", (P.length ? W.length / P.length * 100 : 0).toFixed(1) + "%")}
-            ${tile("Day win %", (dk.length ? dW / dk.length * 100 : 0).toFixed(1) + "%")}
-            ${tile("Profit factor", PF >= 99 ? "∞" : PF.toFixed(2))}
-            ${tile("Avg win / loss", ratio >= 99 ? "∞" : ratio.toFixed(2))}
-            ${tile("Wins · Losses · BE", `${W.length} · ${L.length} · ${BE}`)}
-            ${tile("Days won · lost", `${dW} · ${dL}`)}
-            ${tile("Best day", fmtU(Math.max(...V, 0)), "pos")}
-            ${tile("Worst day", fmtU(Math.min(...V, 0)), Math.min(...V, 0) < 0 ? "neg" : "")}
-            ${tile("Average trade", fmtU(avg(TV)), cls(avg(TV)))}
-            ${tile("Total R", Rs.length ? (sum(Rs) > 0 ? "+" : "") + sum(Rs).toFixed(2) + "R" : "–", cls(sum(Rs)))}
-          </div>
-        </div>
-        <div class="xcol">
-          <div class="card xchart"><div class="wt">${unit === "pct" ? "Cumulative return (compounded)" : "Cumulative P&amp;L"}</div>${chartSvg("cum", "xc1", 724, 345, 12)}</div>
-          <div class="card xchart"><div class="wt">${unit === "pct" ? "Daily return" : "Daily P&amp;L"}</div>${chartSvg("daily", "xc2", 724, 282, 12)}</div>
-        </div>
-        <div class="xcol">
-          <div class="card"><div class="xcalh"><b>${esc(cur.toLocaleString("en-US", { month: "long", year: "numeric" }))}</b><span class="${cls(mt)}">${fmtU(mt)} · ${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</span></div><div class="xcal">${cal}</div></div>
-          <div class="card xlast"><div class="wt">Latest trades</div><table><tbody>${latest}</tbody></table></div>
-        </div>
+      <div class="zrow1">
+        <div class="zc"><div class="zl">Net P&amp;L <span class="zpill">${P.length} trade${P.length === 1 ? "" : "s"}</span></div><div class="zbig" style="color:${colr(total)}">${fmtU(total)}</div><div class="zsub">${subLine ? esc(subLine) + " · " : ""}${nDays} trading day${nDays === 1 ? "" : "s"}</div></div>
+        <div class="zc zsplit"><div><div class="zl">Trade win %</div><div class="zval">${pc2(tradeWin)}</div></div><div class="zg">${gauge((tradeWin || 0) / 100)}<div class="zcnt"><span style="color:${G}">${W.length}</span><span style="color:${R}">${L.length}</span></div></div></div>
+        <div class="zc zsplit"><div><div class="zl">Profit factor</div><div class="zval">${ok(PF) ? f2(PF) : DASH}</div></div>${donut(grossW + grossL ? grossW / (grossW + grossL) : 0)}</div>
+        <div class="zc zsplit"><div><div class="zl">Day win %</div><div class="zval">${pc2(dayWin)}</div></div><div class="zg">${gauge((dayWin || 0) / 100)}<div class="zcnt"><span style="color:${G}">${dW}</span><span style="color:${R}">${dL}</span></div></div></div>
+        <div class="zc"><div class="zl">Avg win / loss</div><div class="zval">${ok(ratio) ? f2(ratio) : DASH}</div><div class="zbar"><i style="width:${Number.isFinite(avgW) && Number.isFinite(avgL) ? avgW / (avgW + avgL) * 100 : (Number.isFinite(avgW) ? 100 : 0)}%"></i></div><div class="zbarl"><span style="color:${G}">${Number.isFinite(avgW) ? fmtU(avgW) : DASH}</span><span style="color:${R}">${Number.isFinite(avgL) ? fmtU(-avgL) : DASH}</span></div></div>
       </div>
-      <div class="xfoot">Eshow Trades · Private trading journal · Times in MT5 server time · Past results do not guarantee future results</div>`;
+      <div class="zrow2">
+        <div class="zc"><div class="zl">Eshow score</div>${radar()}<div class="zscore"><span>Your score</span><b>${score.toFixed(2)}</b></div><div class="zprog"><i style="left:${clamp(score / 100) * 100}%"></i></div></div>
+        <div class="zc"><div class="zl">Daily net cumulative P&amp;L</div>${xChart("cum", 661, 262)}</div>
+        <div class="zc"><div class="zl">Net daily P&amp;L</div>${xChart("daily", 661, 262)}</div>
+      </div>
+      <div class="zrow3">
+        <div class="zc"><div class="zl" style="margin-bottom:8px">Recent trades</div><table class="ztab"><thead><tr><th>Close date</th><th>Symbol</th><th>Side</th><th class="zr">Net P&amp;L</th></tr></thead><tbody>${recentRows}</tbody></table></div>
+        <div class="zc"><div class="zcalh"><b>${esc(cur.toLocaleString("en-US", { month: "long", year: "numeric" }))}</b><span>Monthly: <b style="color:${colr(mt)}">${fmtU(mt)}</b> · ${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</span></div><div class="zcal">${cal}</div></div>
+      </div>
+      <div class="zfoot">Eshow Trades · Private trading journal · Times in MT5 server time · Past results do not guarantee future results</div>`;
     document.body.appendChild(box);
     await svgsToImages(box);
-    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f4f5fa";
-    const canvas = await window.html2canvas(box, { scale: 1.25, backgroundColor: bg, logging: false, useCORS: false, windowWidth: 1600, width: 1600, height: 900 });
+    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1080 });
     const name = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${todayIso()}.png`;
     await new Promise((resolve, reject) => canvas.toBlob((blob) => {
       if (!blob) { reject(new Error("The picture could not be created.")); return; }
