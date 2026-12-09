@@ -15,6 +15,7 @@
   --bg:#f4f5fa;--card:#fff;--line:#e8e9f1;--text:#1d2033;--muted:#8b8fa7;
   --green:#21a86b;--greenbg:#dff4ea;--greenbd:#9fdcc0;
   --red:#ef4d56;--redbg:#fde4e5;--redbd:#f5aeb2;--blue:#6e56f8;
+  --accent-soft:color-mix(in srgb, var(--accent) 12%, #fff);--accent-line:color-mix(in srgb, var(--accent) 35%, #fff);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
@@ -46,7 +47,7 @@ a{color:inherit}
 .pill{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;color:#4b4f66;background:#fff;display:flex;gap:6px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:none;background:#fff;color:#4b4f66;font:inherit;font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer}
-.seg button.on{background:#eeeafe;color:var(--accent)}
+.seg button.on{background:var(--accent-soft);color:var(--accent)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .seg[hidden]{display:none}
 .btn{background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600}
@@ -60,13 +61,13 @@ a{color:inherit}
 .widgets{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
 .wt{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:10px}
 .wt .q{width:13px;height:13px;border:1px solid #c3c5d4;border-radius:50%;font-size:9px;display:grid;place-items:center;color:#a5a8bb;cursor:help}
-.badge{background:#eeeafe;color:var(--accent);font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px}
+.badge{background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px}
 .val{font-size:22px;font-weight:700}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pos{color:var(--green)}.neg{color:var(--red)}
 .mini{display:flex;gap:6px;margin-top:2px;justify-content:center}
 .mini b{font-size:10px;font-weight:600;border-radius:10px;padding:1px 7px}
-.mini .g{background:var(--greenbg);color:var(--green)}.mini .n{background:#eeeafe;color:var(--accent)}.mini .r{background:var(--redbg);color:var(--red)}
+.mini .g{background:var(--greenbg);color:var(--green)}.mini .n{background:var(--accent-soft);color:var(--accent)}.mini .r{background:var(--redbg);color:var(--red)}
 .bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:#eee}
 .bar .g{background:var(--green)}.bar .r{background:var(--red)}
 .barl{display:flex;justify-content:space-between;font-size:11px;font-weight:600}
@@ -107,7 +108,7 @@ svg text{font-family:inherit;font-size:10px;fill:#9ea2b8}
 .day .s{color:#8d91a8}
 .day.w{background:var(--greenbg);border-color:var(--greenbd)}
 .day.l{background:var(--redbg);border-color:var(--redbd)}
-.day.b{background:#efedff;border-color:#c9c0ff}
+.day.b{background:#efedff;border-color:var(--accent-line)}
 .day.nt{background:#f3f3f7;border-color:#e4e4ec}
 .day.nt .t{color:#9a9db2}
 .day.x{background:#fafafc;border-color:#f0f0f5}
@@ -124,13 +125,13 @@ table{width:100%;border-collapse:collapse}
 th{font-size:11px;color:var(--muted);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 td{padding:9px 6px;border-bottom:1px solid #f2f2f7;font-size:12px}
 .tag{font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px;white-space:nowrap}
-.tag.win{background:var(--greenbg);color:var(--green)}.tag.loss{background:var(--redbg);color:var(--red)}.tag.be{background:#eeeafe;color:var(--accent)}
+.tag.win{background:var(--greenbg);color:var(--green)}.tag.loss{background:var(--redbg);color:var(--red)}.tag.be{background:var(--accent-soft);color:var(--accent)}
 
 /* ---------- REPORTS ---------- */
 .rep{display:grid;grid-template-columns:200px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .repnav{border-right:1px solid var(--line);padding:14px 10px;background:#fcfcfe}
 .repnav p{padding:8px 10px;border-radius:7px;color:#4b4f66;font-size:12.5px}
-.repnav p.on{background:#eeeafe;color:var(--accent);font-weight:600}
+.repnav p.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .repnav small{display:block;padding:10px 10px 4px;color:var(--muted);font-size:11px;font-weight:600}
 .repmain{padding:20px 24px}
 .top3{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 18px;gap:10px}
@@ -182,7 +183,7 @@ td{padding:9px 6px;border-bottom:1px solid #f2f2f7;font-size:12px}
 .mbtn.danger{color:var(--red);border-color:var(--redbd);margin-right:auto}
 .mbtn:disabled{opacity:.6;cursor:wait}
 .editbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;font:inherit;font-size:11px;font-weight:600;color:var(--accent);cursor:pointer}
-.editbtn:hover{background:#eeeafe}
+.editbtn:hover{background:var(--accent-soft)}
 tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
 .tnote{font-size:11.5px;color:#5d6178;padding:0 6px 10px !important;border-bottom:1px solid #f2f2f7}
 .overlay{position:fixed;inset:0;background:rgba(20,18,45,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
@@ -196,13 +197,13 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
 .fgrid .full{grid-column:1/-1}
 .fgrid label{display:block;font-size:11px;font-weight:600;color:#6b6f88;margin-bottom:4px}
 .fgrid input,.fgrid select,.fgrid textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--text);background:#fff}
-.fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{outline:2px solid #c9c0ff;border-color:var(--accent)}
+.fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{outline:2px solid var(--accent-line);border-color:var(--accent)}
 .fgrid textarea{min-height:80px;resize:vertical}
 .netline{font-size:12.5px;color:var(--muted)}.netline b{font-size:14px}
 .ferr{color:var(--red);font-size:12px;min-height:16px;padding-top:6px}
-.drop{display:block;border:2px dashed #c9c0ff;border-radius:12px;padding:26px 16px;text-align:center;color:#4b4f66;background:#faf9ff;cursor:pointer}
+.drop{display:block;border:2px dashed var(--accent-line);border-radius:12px;padding:26px 16px;text-align:center;color:#4b4f66;background:#faf9ff;cursor:pointer}
 .drop:focus,.drop:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-.drop.over{background:#eeeafe;border-color:var(--accent)}
+.drop.over{background:var(--accent-soft);border-color:var(--accent)}
 .drop b{display:block;font-size:14px;color:var(--text);margin-bottom:4px}
 .steps{font-size:12px;color:#5d6178;line-height:1.7;margin:12px 0 0;padding-left:18px}
 .preview{margin-top:12px;font-size:12.5px;line-height:1.7}
@@ -219,6 +220,34 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
 .detect{margin-top:10px;padding:10px 12px;border-radius:8px;background:#f4f2ff;color:#3b3f57;font-size:12.5px;line-height:1.6}
 .detect.warn{background:#fff6e6}
 .acctcol{font-size:11px;color:#6b6f88;white-space:nowrap}
+.chk{display:flex !important;gap:8px;align-items:flex-start;font-weight:400 !important;font-size:12.5px !important;color:#3b3f57 !important;line-height:1.5;cursor:pointer}
+.chk input{width:16px !important;height:16px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
+.pubtag{display:inline-block;font-size:10px;font-weight:700;color:var(--green);background:var(--greenbg);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:64px;border:2px solid var(--line);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:#fff;font:inherit;font-size:10.5px;color:#4b4f66}
+.sw i{display:flex;height:30px}.sw i b{flex:1}.sw span{display:block;padding:4px 0}
+.sw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.fgrid input[type=color]{height:38px;padding:3px;cursor:pointer}
+.dl{position:relative}
+.dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(20,18,45,.16);padding:6px;z-index:60;width:260px}
+.dlmenu[hidden]{display:none}
+.dlmenu button{display:block;width:100%;text-align:left;border:none;background:none;border-radius:7px;padding:9px 10px;font:inherit;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer}
+.dlmenu button:hover,.dlmenu button:focus-visible{background:var(--accent-soft)}
+.dlmenu small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+.printhead{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  .side,.topbar,.overlay,.toast,.more,.editbtn,.rtabs,.calnav button,#v-journal,#v-trades,.loading{display:none !important}
+  .app{display:block}.wrap{padding:0}
+  .printhead{display:block;border-bottom:2px solid var(--accent);padding:0 0 10px;margin-bottom:14px}
+  .printhead h1{font-size:20px}.printhead div{color:#4b4f66;font-size:12px;margin-top:3px}
+  .view{display:block !important}
+  #v-reports{break-before:page}
+  .card,.rep{break-inside:avoid;box-shadow:none}
+  .day{height:64px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2033;color:#fff;border-radius:10px;padding:10px 16px;font-size:12.5px;z-index:120;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
 .toast[hidden]{display:none}
 @media(max-width:760px){
@@ -244,6 +273,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
       <button class="add" id="importBtn" type="button">&#8679; &nbsp;Import MT5 Report</button>
       <button class="add ghost" id="addBtn" type="button">+ &nbsp;Add Trade</button>
       <button class="add ghost" id="acctBtn" type="button">&#9881; &nbsp;Accounts</button>
+      <button class="add ghost" id="setBtn" type="button">&#127912; &nbsp;Name &amp; Colours</button>
     </div>
     <nav class="nav" aria-label="Journal sections" id="sideNav" hidden>
       <a class="on" data-v="dash" href="#dash"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a>
@@ -252,7 +282,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
       <a data-v="reports" href="#reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Reports</a>
     </nav>
     <a class="back" href="index.html">&#8592; Back to website</a>
-    <div class="user"><i aria-hidden="true">E</i><span>Eshow Trades<small>Private journal</small></span></div>
+    <div class="user"><i aria-hidden="true" id="userInitial">T</i><span><span id="userName">Trader</span><small>Private journal</small></span></div>
   </aside>
 
   <main class="main">
@@ -264,11 +294,21 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
         <div class="seg" id="unitSeg" role="group" aria-label="Show results in">
           <button type="button" data-unit="usd">$</button><button type="button" data-unit="pct">%</button>
         </div>
+        <div class="dl" id="dlWrap" hidden>
+          <button class="mbtn" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false">&#11015; Download</button>
+          <div class="dlmenu" id="dlMenu" hidden role="menu">
+            <button type="button" role="menuitem" data-dl="trades">Trades<small>Spreadsheet (CSV) · every trade with notes</small></button>
+            <button type="button" role="menuitem" data-dl="days">Daily summary<small>Spreadsheet (CSV) · one row per day</small></button>
+            <button type="button" role="menuitem" data-dl="pdf">Report (PDF)<small>Dashboard + stats · Print → Save as PDF</small></button>
+          </div>
+        </div>
         <span class="btn">Last trade: <span id="lastup">–</span></span>
       </div>
     </div>
 
     <div class="wrap">
+      <!-- shown only when printing / saving as PDF -->
+      <div class="printhead" id="printHead"></div>
       <div class="loading" id="loading">Loading the journal…</div>
 
       <!-- private: shown to anyone who is not signed in as an admin -->
@@ -436,6 +476,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
           <div><label for="aBroker">Broker</label><input type="text" id="aBroker" maxlength="60" placeholder="e.g. IC Markets"></div>
           <div><label for="aNum">MT5 account number</label><input type="text" id="aNum" maxlength="40" inputmode="numeric" placeholder="Used to match imported reports"></div>
           <div class="full"><label for="aCap">Starting capital ($)</label><input type="number" id="aCap" min="0" step="0.01" placeholder="Needed for the % view, e.g. 10000"></div>
+          <div class="full"><label class="chk"><input type="checkbox" id="aPub"> <span><b>Publish to website</b> — this account's daily results also update the public Performance Tracker automatically (numbers only; your notes stay private).</span></label></div>
         </div>
         <div id="acFlowsWrap" hidden>
           <div class="fgrid" style="margin-top:14px"><div class="full"><label>Deposits / withdrawals</label></div></div>
@@ -456,6 +497,29 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f8f8fc}
       <button class="mbtn" type="button" data-close id="acClose">Close</button>
       <button class="mbtn primary" type="button" id="acNew">+ New Account</button>
       <button class="mbtn primary" type="submit" form="acForm" id="acSave" hidden>Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NAME & COLOURS ===== -->
+<div class="overlay" id="setModal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="modal">
+    <h3 id="stTitle">Name &amp; Colours</h3>
+    <div class="sub">Your name appears in the journal and on every download. Colours apply only to this journal.</div>
+    <form class="body" id="setForm" novalidate>
+      <div class="fgrid">
+        <div class="full"><label for="sName">Your name (shown on the journal and downloads)</label><input type="text" id="sName" maxlength="60" placeholder="e.g. Your full name"></div>
+        <div class="full"><label>Colour theme</label><div class="swatches" id="swatches"></div></div>
+        <div><label for="cSide">Sidebar colour</label><input type="color" id="cSide"></div>
+        <div><label for="cAccent">Accent colour (buttons, highlights)</label><input type="color" id="cAccent"></div>
+        <div><label for="cBg">Page background</label><input type="color" id="cBg"></div>
+        <div style="align-self:end"><button class="mbtn" type="button" id="cReset">Reset to default</button></div>
+      </div>
+      <div class="ferr" id="stErr"></div>
+    </form>
+    <div class="foot">
+      <button class="mbtn" type="button" data-close>Cancel</button>
+      <button class="mbtn primary" type="submit" form="setForm" id="stSave">Save</button>
     </div>
   </div>
 </div>
@@ -577,7 +641,7 @@ function norm(row) {
 /* ---------- gauges ---------- */
 function semi(w, b, l) {
   const tot = w + b + l || 1, R = 34, C = Math.PI * R; let off = 0, out = "";
-  [[w, "#21a86b"], [b, "#6e56f8"], [l, "#ef4d56"]].forEach(([v, c]) => { const len = C * v / tot; if (len > 0) out += `<path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`; off += len; });
+  [[w, "#21a86b"], [b, ACC()], [l, "#ef4d56"]].forEach(([v, c]) => { const len = C * v / tot; if (len > 0) out += `<path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`; off += len; });
   return `<svg width="80" height="46" viewBox="0 0 80 46" aria-hidden="true"><path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="#eceef4" stroke-width="8"/>${out}</svg>`;
 }
 function ring(g, r) {
@@ -613,7 +677,7 @@ function render() {
   $id("lastup").textContent = parseD(last.date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   $id("sync").textContent = "Last trade closed: " + fmtDT(last.close);
   const hr = new Date().getHours();
-  $id("greet").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "!";
+  $id("greet").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + (PROFILE.name ? ", " + PROFILE.name : "") + "!";
 
   $id("widgets").innerHTML = `
    <div class="card">${wt(unit === "pct" ? "Total return" : "Net P&amp;L", unit === "pct" ? "Daily % results compounded (after commission and swap)" : "All trades, after commission and swap", `<span class="badge">${P.length}</span>`)}<div class="val ${cls(total)}">${fmtU(total)}</div>${unit === "pct" ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${money(sum(P))}</div>` : (pctReady ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${pctS(((dk.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1)) - 1) * 100)}</div>` : "")}</div>
@@ -675,9 +739,9 @@ function score(winP, PF, ratio) {
   [0, 1, 2].forEach((i) => { const [x, y] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e3e1f3"/>`; });
   const vals = [a1, a2, a3].map((v) => Math.max(v, .05));
   const shape = [0, 1, 2].map((i) => pt(i, vals[i]).join(",")).join(" ");
-  const dots = [0, 1, 2].map((i) => { const [x, y] = pt(i, vals[i]); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#6e56f8"/>`; }).join("");
+  const dots = [0, 1, 2].map((i) => { const [x, y] = pt(i, vals[i]); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${ACC()}"/>`; }).join("");
   $id("score").innerHTML = `<svg viewBox="0 0 220 180" width="100%" style="max-height:200px" role="img" aria-label="Score ${s.toFixed(0)} out of 100">${g}
-   <polygon points="${shape}" fill="rgba(110,86,248,.22)" stroke="#6e56f8" stroke-width="2"/>${dots}
+   <polygon points="${shape}" fill="${ACC()}" fill-opacity=".22" stroke="${ACC()}" stroke-width="2"/>${dots}
    <text x="${cx}" y="16" text-anchor="middle" style="font-size:10px">Win %</text>
    <text x="200" y="172" text-anchor="end" style="font-size:10px">Profit factor</text>
    <text x="20" y="172" style="font-size:10px">Avg win/loss</text></svg>
@@ -704,7 +768,7 @@ function cal() {
   $id("mlabel").textContent = cur.toLocaleString("en-US", { month: "long", year: "numeric" });
   const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7)));
   const mt = aggDays(mKeys);
-  $id("mstats").innerHTML = `Monthly stats: <b style="background:${mt < 0 ? "var(--redbg)" : "var(--greenbg)"};color:${mt < 0 ? "var(--red)" : "var(--green)"}">${shortU(mt)}</b><b style="background:#eeeafe;color:var(--accent)">${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</b>`;
+  $id("mstats").innerHTML = `Monthly stats: <b style="background:${mt < 0 ? "var(--redbg)" : "var(--greenbg)"};color:${mt < 0 ? "var(--red)" : "var(--green)"}">${shortU(mt)}</b><b style="background:var(--accent-soft);color:var(--accent)">${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</b>`;
   let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="dn">${d}</div>`).join("");
   for (let i = first; i > 0; i--) h += `<div class="day x"><span class="n">${prevNd - i + 1}</span></div>`;
   const wk = [];
@@ -881,10 +945,12 @@ $id("edForm").addEventListener("submit", async (e) => {
     if (res.error) throw res.error;
     if (!res.data || !res.data.length) throw new Error("Not saved. Please sign in again as admin.");
     const saved = norm(res.data[0]);
+    const oldDate = editing ? editing.date : null;
     if (editing) ALL = ALL.map((t) => t.id === saved.id ? saved : t); else ALL.push(saved);
     applyScope(); render();
     closeModal("editModal");
     toast(editing ? "Trade updated." : "Trade added.");
+    autoSync([oldDate, saved.date], !!editing);
   } catch (ex) {
     err.textContent = "Could not save: " + (ex.message || ex);
   } finally { btn.disabled = false; }
@@ -896,8 +962,10 @@ $id("edDelete").addEventListener("click", async () => {
   try {
     const { error } = await supabase.from("journal_trades").delete().eq("id", editing.id);
     if (error) throw error;
+    const delDate = editing.date;
     ALL = ALL.filter((t) => t.id !== editing.id); applyScope(); render();
     closeModal("editModal"); toast("Trade deleted.");
+    autoSync([delDate], true);
   } catch (ex) { $id("edErr").textContent = "Could not delete: " + (ex.message || ex); }
   finally { btn.disabled = false; }
 });
@@ -1059,6 +1127,7 @@ $id("impGo").addEventListener("click", async () => {
     render();
     closeModal("importModal");
     toast(`Imported ${added.length} trade${added.length === 1 ? "" : "s"}.`);
+    autoSync(added.map(norm).map((t) => t.date));
   } catch (ex) { $id("impErr").textContent = "Import failed: " + (ex.message || ex); }
   finally { btn.disabled = false; }
 });
@@ -1084,7 +1153,7 @@ function acListView() {
   $id("acList").innerHTML = ACCOUNTS.length ? ACCOUNTS.map((a) => {
     const n = ALL.filter((t) => t.acc === a.id).length;
     const net = r2(sum(ALL.filter((t) => t.acc === a.id).map((t) => t.pnl)));
-    return `<div class="acrow"><div><div class="nm">${esc(a.name)}</div><small>${esc([a.broker, a.account_number ? "#" + a.account_number : ""].filter(Boolean).join(" · ") || "No broker / number")}</small></div>
+    return `<div class="acrow"><div><div class="nm">${esc(a.name)}${a.publish_to_site ? '<span class="pubtag" title="Daily results are published to the website">WEBSITE</span>' : ""}</div><small>${esc([a.broker, a.account_number ? "#" + a.account_number : ""].filter(Boolean).join(" · ") || "No broker / number")}</small></div>
       <div class="st">${n} trade${n === 1 ? "" : "s"} · <b class="${cls(net)}">${money(net)}</b><small>Capital: ${Number(a.starting_capital) > 0 ? money(Number(a.starting_capital)) : "not set"}</small></div>
       <button class="editbtn" type="button" data-acc-edit="${esc(a.id)}">Edit</button></div>`;
   }).join("") : `<div class="acempty">No accounts yet. Create your first one.</div>`;
@@ -1096,6 +1165,8 @@ function acFormView(a) {
   $id("acList").hidden = true; $id("acForm").hidden = false;
   $id("aName").value = a ? a.name : ""; $id("aBroker").value = a ? (a.broker || "") : "";
   $id("aNum").value = a ? (a.account_number || "") : ""; $id("aCap").value = a && a.starting_capital ? a.starting_capital : "";
+  $id("aPub").checked = !!(a && a.publish_to_site);
+  $id("aPub").closest(".full").hidden = !SYNC_READY;
   $id("acErr").textContent = "";
   $id("acFlowsWrap").hidden = !a; $id("acDelete").hidden = !a;
   $id("acBack").hidden = !ACCOUNTS.length; $id("acSave").hidden = false; $id("acNew").hidden = true; $id("acClose").hidden = !!ACCOUNTS.length;
@@ -1126,6 +1197,8 @@ $id("acForm").addEventListener("submit", async (e) => {
   const num = $id("aNum").value.trim() || null;
   if (num && ACCOUNTS.some((a) => a.account_number === num && (!acEditing || a.id !== acEditing.id))) { err.textContent = "Another account already uses this MT5 number."; return; }
   const rec = { name, broker: $id("aBroker").value.trim() || null, account_number: num, starting_capital: cap };
+  if (SYNC_READY) rec.publish_to_site = $id("aPub").checked;
+  const pubChanged = SYNC_READY && (acEditing ? !!acEditing.publish_to_site !== rec.publish_to_site : rec.publish_to_site);
   const btn = $id("acSave"); btn.disabled = true;
   try {
     if (acEditing) {
@@ -1133,6 +1206,7 @@ $id("acForm").addEventListener("submit", async (e) => {
       if (error) throw error; if (!data || !data[0]) throw new Error("Not saved. Please sign in again as admin.");
       ACCOUNTS = ACCOUNTS.map((a) => a.id === data[0].id ? data[0] : a);
       applyScope(); render(); acListView(); toast("Account saved.");
+      if (pubChanged) autoSync(ALL.filter((t) => t.acc === data[0].id).map((t) => t.date), true);
     } else {
       const a = await createAccount(rec);
       if (a) { if (ACCOUNTS.length === 1) { sel = a.id; applyScope(); render(); } acFormView(a); toast("Account created. You can add deposits/withdrawals below."); }
@@ -1149,7 +1223,10 @@ $id("acDelete").addEventListener("click", async () => {
     const { error } = await supabase.from("journal_accounts").delete().eq("id", acEditing.id);
     if (error) throw error;
     const id = acEditing.id;
+    const wasPublished = !!acEditing.publish_to_site;
+    const gone = ALL.filter((t) => t.acc === id).map((t) => t.date);
     ACCOUNTS = ACCOUNTS.filter((a) => a.id !== id); ALL = ALL.filter((t) => t.acc !== id); AFLOWS = AFLOWS.filter((f) => f.account_id !== id);
+    if (wasPublished) autoSync(gone, true);
     if (sel === id) sel = "all";
     applyScope(); render();
     if (ACCOUNTS.length) acListView(); else closeModal("acctModal");
@@ -1181,6 +1258,157 @@ $id("acFlows").addEventListener("click", async (e) => {
   } catch (ex) { $id("acErr").textContent = "Could not remove: " + (ex.message || ex); }
 });
 
+/* ---------- NAME & COLOURS (saved per admin login; a copy in this browser) ---------- */
+let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
+const THEMES = {
+  violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8", bg: "#f4f5fa" },
+  midnight: { name: "Midnight", side: "#0f172a", accent: "#3b82f6", bg: "#f1f5f9" },
+  emerald: { name: "Emerald", side: "#052e2b", accent: "#059669", bg: "#f1f7f4" },
+  gold: { name: "Gold", side: "#1c1710", accent: "#b8902a", bg: "#f7f5ef" },
+  rose: { name: "Rose", side: "#3b0d1f", accent: "#e11d48", bg: "#fbf3f5" },
+  graphite: { name: "Graphite", side: "#18181b", accent: "#52525b", bg: "#f4f4f5" }
+};
+const HEX = /^#[0-9a-f]{6}$/i;
+function mixHex(a, b, p) {
+  const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  const x = h(a), y = h(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, "0")).join("");
+}
+function cleanTheme(t) {
+  const d = THEMES.violet;
+  return t && typeof t === "object" ? { side: HEX.test(t.side) ? t.side : d.side, accent: HEX.test(t.accent) ? t.accent : d.accent, bg: HEX.test(t.bg) ? t.bg : d.bg } : { side: d.side, accent: d.accent, bg: d.bg };
+}
+function applyTheme(t) {
+  t = cleanTheme(t);
+  const r = document.documentElement.style;
+  r.setProperty("--side1", t.side); r.setProperty("--side2", mixHex(t.side, "#ffffff", 0.08));
+  r.setProperty("--accent", t.accent); r.setProperty("--accent2", mixHex(t.accent, "#ffffff", 0.25)); r.setProperty("--blue", t.accent);
+  r.setProperty("--bg", t.bg);
+}
+function applyName() {
+  const n = (PROFILE.name || "").trim();
+  $id("userName").textContent = n || "Trader";
+  $id("userInitial").textContent = (n || "T").charAt(0).toUpperCase();
+}
+const ACC = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#6e56f8";
+try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "null"); if (c) { PROFILE = { name: String(c.name || "").slice(0, 60), theme: c.theme || null }; applyTheme(PROFILE.theme); applyName(); } } catch (e) { /* optional */ }
+const cacheProfile = () => { try { localStorage.setItem("ESHOW_JOURNAL_PROFILE", JSON.stringify(PROFILE)); } catch (e) { /* optional */ } };
+
+let stBefore = null;
+function pickerTheme() { return { side: $id("cSide").value, accent: $id("cAccent").value, bg: $id("cBg").value }; }
+function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", p.side === t.side && p.accent === t.accent && p.bg === t.bg); }); }
+$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.side}"></b><b style="background:${t.accent}"></b><b style="background:${t.bg}"></b></i><span>${t.name}</span></button>`; }).join("");
+$id("swatches").addEventListener("click", (e) => { const b = e.target.closest(".sw"); if (!b) return; const t = THEMES[b.dataset.theme]; $id("cSide").value = t.side; $id("cAccent").value = t.accent; $id("cBg").value = t.bg; applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
+["cSide", "cAccent", "cBg"].forEach((id) => $id(id).addEventListener("input", () => { applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); }));
+$id("cReset").addEventListener("click", () => { const t = THEMES.violet; $id("cSide").value = t.side; $id("cAccent").value = t.accent; $id("cBg").value = t.bg; applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
+$id("setBtn").addEventListener("click", () => {
+  stBefore = cleanTheme(PROFILE.theme);
+  $id("sName").value = PROFILE.name || ""; $id("cSide").value = stBefore.side; $id("cAccent").value = stBefore.accent; $id("cBg").value = stBefore.bg;
+  $id("stErr").textContent = ""; markSwatch(); openModal("setModal");
+});
+// Cancel / Escape / clicking outside: undo the live colour preview
+const stObserver = new MutationObserver(() => { if ($id("setModal").hidden && stBefore) { applyTheme(PROFILE.theme); stBefore = null; if (!$id("content").hidden) render(); } });
+stObserver.observe($id("setModal"), { attributes: true, attributeFilter: ["hidden"] });
+$id("setForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  PROFILE = { name: $id("sName").value.trim().slice(0, 60), theme: pickerTheme() };
+  stBefore = null; cacheProfile(); applyTheme(PROFILE.theme); applyName(); render();
+  const btn = $id("stSave"); btn.disabled = true;
+  try {
+    if (!ME) throw new Error("not signed in");
+    const { error } = await supabase.from("journal_profile").upsert([{ user_id: ME, display_name: PROFILE.name || null, theme: PROFILE.theme, updated_at: new Date().toISOString() }], { onConflict: "user_id" });
+    if (error) throw error;
+    toast("Saved.");
+  } catch (ex) {
+    toast("Saved in this browser. To keep it on every device, run supabase_journal_sync.sql in Supabase.");
+  } finally { btn.disabled = false; closeModal("setModal"); }
+});
+
+/* ---------- DOWNLOAD (CSV spreadsheets + PDF report) ---------- */
+const todayIso = () => ymd(new Date());
+const fileSlug = (s) => String(s || "").normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "Trader";
+const scopeLabel = () => sel === "all" ? "All accounts" : acctLabel(acctById(sel));
+const periodLabel = () => TR.length ? `${fmtD(TR[0].date)} – ${fmtD(TR[TR.length - 1].date)}` : "–";
+function csvCell(v) {
+  if (v === null || v === undefined) return "";
+  let s = String(v);
+  if (typeof v === "string" && /^[=+@\t\r]/.test(s)) s = "'" + s;       // never let a spreadsheet run a formula from your notes
+  return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+const csvRows = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+function saveFile(name, text) {
+  const blob = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function headRows() {
+  return [["Eshow Trades — Trading Journal"], ["Trader", PROFILE.name || "Trader"], ["Account", scopeLabel()], ["Period", periodLabel()], ["Exported", todayIso()], []];
+}
+function downloadTrades() {
+  const rows = headRows().concat([["Account", "MT5 Position", "Open Time", "Close Time", "Symbol", "Side", "Lots", "Open Price", "Close Price", "Stop Loss", "Take Profit", "Commission", "Swap", "Profit", "Net P&L", "% of Balance", "R-Multiple", "Hold (minutes)", "Notes"]]);
+  TR.forEach((t) => rows.push([(acctById(t.acc) || {}).name || "", t.pos || "", t.open, t.close, t.sym, t.side, t.vol, t.op, t.cp, t.sl, t.tp, t.com, t.swap, t.profit, t.pnl, t.pct === null || t.pct === undefined ? "" : r2(t.pct), t.r, Math.round(t.mins), t.notes || ""]));
+  saveFile(`EshowTrades-Journal-${fileSlug(PROFILE.name)}-Trades-${todayIso()}.csv`, csvRows(rows));
+}
+function downloadDays() {
+  const rows = headRows().concat([["Date", "Trades", "Winners", "Losers", "Break-even", "Win Rate %", "Net P&L", "% of Balance", "R-Multiple"]]);
+  dk.forEach((k) => { const o = D[k], l = o.list.filter((t) => t.pnl < 0).length; rows.push([k, o.n, o.w, l, o.n - o.w - l, r2(o.w / o.n * 100), o.pnl, o.pct === null || o.pct === undefined ? "" : r2(o.pct), o.rN ? r2(o.r) : ""]); });
+  saveFile(`EshowTrades-Journal-${fileSlug(PROFILE.name)}-Daily-${todayIso()}.csv`, csvRows(rows));
+}
+function downloadPdf() {
+  $id("printHead").innerHTML = `<h1>Trading Journal — ${esc(PROFILE.name || "Trader")}</h1><div>${esc(scopeLabel())} · ${esc(periodLabel())} · Results in ${unit === "pct" ? "% of balance" : "US$"} · Generated ${esc(fmtD(todayIso()))} · Eshow Trades</div>`;
+  const old = document.title;
+  document.title = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${todayIso()}`;   // default PDF file name
+  const restore = () => { document.title = old; window.removeEventListener("afterprint", restore); };
+  window.addEventListener("afterprint", restore);
+  setTimeout(() => { window.print(); setTimeout(restore, 1000); }, 50);
+}
+$id("dlBtn").addEventListener("click", (e) => { e.stopPropagation(); const m = $id("dlMenu"); m.hidden = !m.hidden; $id("dlBtn").setAttribute("aria-expanded", String(!m.hidden)); });
+document.addEventListener("click", (e) => { if (!e.target.closest("#dlWrap")) { $id("dlMenu").hidden = true; $id("dlBtn").setAttribute("aria-expanded", "false"); } });
+$id("dlMenu").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-dl]"); if (!b) return;
+  $id("dlMenu").hidden = true;
+  if (!TR.length) { toast("There are no trades to download yet."); return; }
+  ({ trades: downloadTrades, days: downloadDays, pdf: downloadPdf })[b.dataset.dl]();
+});
+
+/* ---------- WEBSITE SYNC: journal → public Performance Tracker ----------
+   For each changed date, the trades of every account marked "Publish to website"
+   are added up into one public daily record (numbers only, no notes). */
+const pipSize = (sym) => { const s = String(sym || "").toUpperCase(); if (/XAU|GOLD/.test(s)) return 0.1; if (/XAG|SILVER|JPY/.test(s)) return 0.01; if (/BTC|ETH|US30|NAS|SPX|US500|USTEC|GER|DAX|UK100|DJ/.test(s)) return 1; return 0.0001; };
+const tradePips = (t) => (t.op === null || t.cp === null) ? 0 : (t.side === "Buy" ? t.cp - t.op : t.op - t.cp) / pipSize(t.sym);
+async function syncPublic(dates, force) {
+  if (!SYNC_READY) return null;
+  const pubIds = new Set(ACCOUNTS.filter((a) => a.publish_to_site).map((a) => a.id));
+  if (!pubIds.size && !force) return null;
+  const ds = Array.from(new Set((dates || []).filter(Boolean)));
+  if (!ds.length) return null;
+  const { data: existing, error: e1 } = await supabase.from("daily_performance").select("id, trading_date, from_journal").in("trading_date", ds);
+  if (e1) throw e1;
+  const ex = new Map((existing || []).map((r) => [String(r.trading_date).slice(0, 10), r]));
+  const ups = [], dels = [];
+  ds.forEach((d) => {
+    const list = ALL.filter((t) => t.date === d && pubIds.has(t.acc));
+    if (!list.length) { const r = ex.get(d); if (r && r.from_journal) dels.push(r.id); return; }
+    const pnl = r2(sum(list.map((t) => t.pnl)));
+    const w = list.filter((t) => t.pnl > 0).length, l = list.filter((t) => t.pnl < 0).length;
+    const Rs = list.filter((t) => t.r !== null);
+    ups.push({ trading_date: d, daily_net_pnl: pnl, trading_status: pnl > 0 ? "Profit" : pnl < 0 ? "Loss" : "Break-even",
+      num_trades: list.length, winning_trades: w, losing_trades: l, be_trades: list.length - w - l, win_rate: r2(w / list.length * 100),
+      net_r: Rs.length ? r2(sum(Rs.map((t) => t.r))) : null, net_pips: Math.round(sum(list.map(tradePips)) * 10) / 10,
+      publication_status: "Published", from_journal: true });
+  });
+  if (ups.length) { const { error } = await supabase.from("daily_performance").upsert(ups, { onConflict: "trading_date" }); if (error) throw error; }
+  if (dels.length) { const { error } = await supabase.from("daily_performance").delete().in("id", dels); if (error) throw error; }
+  return { up: ups.length, del: dels.length };
+}
+async function autoSync(dates, force) {
+  try {
+    const r = await syncPublic(dates, force);
+    if (r && (r.up || r.del)) toast(`Website updated: ${r.up} day${r.up === 1 ? "" : "s"}${r.del ? `, ${r.del} removed` : ""}.`);
+  } catch (ex) { toast("Saved in your journal, but the website could not be updated: " + (ex.message || ex)); }
+}
+
 /* ---------- load ---------- */
 const sortTR = () => TR.sort((a, b) => (a.close < b.close ? -1 : a.close > b.close ? 1 : 0));
 async function load() {
@@ -1189,12 +1417,26 @@ async function load() {
   try {
     if (supabase) {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) { const r = await supabase.rpc("is_admin"); isAdmin = !r.error && r.data === true; }
+      if (session) { ME = session.user && session.user.id || null; const r = await supabase.rpc("is_admin"); isAdmin = !r.error && r.data === true; }
     }
   } catch (e) { isAdmin = false; }
   $id("loading").hidden = true;
   if (!isAdmin) { $id("privateState").hidden = false; return; }   // personal journal: admins only
-  $id("sideTools").hidden = false; $id("sideNav").hidden = false;
+  $id("sideTools").hidden = false; $id("sideNav").hidden = false; $id("dlWrap").hidden = false;
+  // your saved name + colours (falls back to this browser's copy until the SQL is run)
+  try {
+    const p = await supabase.from("journal_profile").select("display_name, theme").eq("user_id", ME).maybeSingle();
+    if (!p.error && p.data) { PROFILE = { name: p.data.display_name || "", theme: p.data.theme || null }; cacheProfile(); }
+  } catch (e) { /* optional */ }
+  applyTheme(PROFILE.theme); applyName();
+  // is the website sync set up? (supabase_journal_sync.sql adds these columns)
+  try {
+    const [c1, c2] = await Promise.all([
+      supabase.from("journal_accounts").select("publish_to_site").limit(1),
+      supabase.from("daily_performance").select("from_journal").limit(1)
+    ]);
+    SYNC_READY = !c1.error && !c2.error;
+  } catch (e) { SYNC_READY = false; }
   try {
     const [acc, flows] = await Promise.all([
       supabase.from("journal_accounts").select("*").order("created_at", { ascending: true }),
