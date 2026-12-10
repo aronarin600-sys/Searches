@@ -93,6 +93,8 @@
           "</div></div>" +
         '<div class="jdrop jacct">' + ic("wallet", "jacct-ic") + '<select class="acctsel jctl jg" id="acctSel" aria-label="Trading account" hidden></select><span class="jacct-empty" id="acctEmpty">All accounts</span>' + ic("chevron-down", "jchev jacct-chev") + "</div>" +
       "</div>" +
+      // dark / light dashboard switch
+      '<button class="jctl jsq" type="button" id="modeBtn" aria-label="Switch dark or light dashboard" data-tip="Dark / light">' + ic("sun", "jmode-dark") + ic("moon", "jmode-light") + "</button>" +
       // c) Download (same function as before)
       '<div class="dl jdl" id="dlWrap" hidden>' +
         '<button class="jctl jsq" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false" aria-label="Download" data-tip="Download">' + ic("download") + "</button>" +
@@ -146,6 +148,7 @@
 
   // $ / % pill → the journal's existing buttons
   $("unitPill").addEventListener("click", function () { document.dispatchEvent(new CustomEvent("jshell:toggleunit")); });
+  $("modeBtn").addEventListener("click", function () { document.dispatchEvent(new CustomEvent("jshell:togglemode")); });
 
   // filters + date range → tell the journal
   var send = function () {
