@@ -159,3 +159,19 @@ body { background: var(--sh-page); overflow: hidden; }
   @keyframes jaiShine { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
   @keyframes jaiTwinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(1.2) rotate(14deg); opacity: .8; } }
 }
+
+/* ---------- brand: logo symbol + wordmark ---------- */
+@font-face { font-family: "EshowBrand"; src: url("fonts/chakra-petch-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+.jlogo { background: transparent !important; width: 36px; height: 36px; padding: 0; border-radius: 0; text-decoration: none; }
+.jlogo img { width: 34px; height: 34px; display: block; }
+.jbrand { font-family: "EshowBrand", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 21px; letter-spacing: .5px; text-transform: none; line-height: 1; color: var(--sh-menu-strong); }
+.jbrand-sub { margin-top: 5px; }
+
+/* ---------- Add Trade: a real button (options open on click) ---------- */
+.jadd-btn.jadd-primary { background: var(--sh-accent); color: var(--sh-on-accent); font-weight: 700; justify-content: center; border-radius: 8px; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); }
+.jadd-btn.jadd-primary .jadd-ic { color: var(--sh-on-accent); margin-right: 8px; }
+.jadd-btn.jadd-primary span { padding-right: 0; }
+.jadd-btn.jadd-primary .jchev { margin: 0 0 0 8px; }
+.jadd-btn.jadd-primary:hover, .jadd-btn.jadd-primary[aria-expanded="true"] { background: var(--sh-accent-hover); color: var(--sh-on-accent); }
+.jadd { margin-top: 20px; }
+.jadd + .jnav { margin-top: 16px; }

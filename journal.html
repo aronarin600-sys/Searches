@@ -356,8 +356,15 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .autotag.off { opacity: .45; text-decoration: line-through; }
 .autohint { font-size: 11.5px; color: var(--text3); margin-top: -2px; min-height: 14px; }
 .autohint button { border: none; background: none; padding: 0; font: inherit; color: var(--text); text-decoration: underline; cursor: pointer; }
+/* Your Score rings + legend */
+.scwrap { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; padding: 6px 0 2px; }
+.scleg { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; min-width: 130px; }
+.scleg li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text2); }
+.scleg li i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.scleg li b { margin-left: auto; padding-left: 12px; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
 </style>
 <link rel="stylesheet" href="journal-shell.css">
+<link rel="icon" type="image/svg+xml" href="eshow-mark.svg">
 </head>
 <body>
 <div class="app jshell">
@@ -408,7 +415,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
           <div class="widgets" id="widgets"></div>
 
           <div class="row3">
-            <div class="card"><div class="wt">Your Score <span class="q" title="Win %, profit factor and average win/loss, each scored out of 100">i</span></div><div id="score"></div></div>
+            <div class="card"><div class="wt">Your Score <span class="q" title="Score out of 100 from win %, profit factor and average win/loss. Ring: wins (green), break-even (yellow), losses (red); inner ring: profit factor (purple).">i</span></div><div id="score"></div></div>
             <div class="card"><div class="wt">Daily net cumulative P&amp;L <span class="q" title="Running total after each trading day (net of commission and swap)">i</span></div><div id="chart"></div></div>
             <div class="card"><div class="wt">Net daily P&amp;L <span class="q" title="Result of each trading day (net of commission and swap)">i</span></div><div id="chart2"></div></div>
           </div>
@@ -572,7 +579,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 <div class="overlay" id="setModal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="modal">
     <h3 id="stTitle">Name &amp; Colours</h3>
-    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the layout backgrounds of this journal.</div>
+    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the left side (menu and icon bar) and the buttons. The dashboard always stays clean white.</div>
     <form class="body" id="setForm" novalidate>
       <div class="fgrid">
         <div class="full stprof">
@@ -590,8 +597,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div class="full"><label>Layout theme</label><div class="swatches" id="swatches"></div></div>
         <div><label for="cSide">Sidebar colour</label><input type="color" id="cSide"></div>
         <div><label for="cRail">Icon bar colour</label><input type="color" id="cRail"></div>
-        <div><label for="cBg">Page background</label><input type="color" id="cBg"></div>
-        <div><label for="cCard">Cards background (Your Score, charts, calendar, trades)</label><input type="color" id="cCard"></div>
         <div class="full"><label for="cAccent">Highlight colour (buttons, active menu item)</label><input type="color" id="cAccent"></div>
         <div class="full"><button class="mbtn" type="button" id="cReset">Reset to default</button></div>
       </div>
@@ -827,7 +832,7 @@ function render() {
      <div class="barl"><span class="pos">${fmtU(avgW)}</span><span class="neg">${fmtU(-avgL)}</span></div></div>`;
 
   chart("cum", "chart"); chart("daily", "chart2");
-  score(winP, PF, ratio);
+  score(winP, PF, ratio, W.length, L.length, BE.length);
   recent(currentTab);
   cal();
   journal();
@@ -884,23 +889,38 @@ function chartSvg(mode, target, Wd, H, fs) {
 }
 
 /* ---------- score (radar) ---------- */
-function score(winP, PF, ratio) {
+// Your Score: outer ring = trades (green wins · yellow break-even · red losses),
+// inner ring = profit factor (purple), score in the middle (same formula as before)
+function score(winP, PF, ratio, nW, nL, nB) {
   const a1 = Math.min(winP / 70, 1), a2 = Math.min(PF / 2.6, 1), a3 = Math.min(ratio / 2.6, 1);
   const s = (a1 + a2 + a3) / 3 * 100;
-  const cx = 110, cy = 88, R = 62, ang = [-90, 30, 150].map((d) => d * Math.PI / 180);
-  const pt = (i, k) => [cx + Math.cos(ang[i]) * R * k, cy + Math.sin(ang[i]) * R * k];
-  const poly = (k) => [0, 1, 2].map((i) => pt(i, k).join(",")).join(" ");
-  let g = ""; [1, .75, .5, .25].forEach((k) => g += `<polygon points="${poly(k)}" fill="${k === 1 ? CV("--card2") : "none"}" stroke="${CV("--line")}"/>`);
-  [0, 1, 2].forEach((i) => { const [x, y] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${CV("--line")}"/>`; });
-  const vals = [a1, a2, a3].map((v) => Math.max(v, .05));
-  const shape = [0, 1, 2].map((i) => pt(i, vals[i]).join(",")).join(" ");
-  const dots = [0, 1, 2].map((i) => { const [x, y] = pt(i, vals[i]); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${ACC()}"/>`; }).join("");
-  $id("score").innerHTML = `<svg viewBox="0 0 220 180" width="100%" style="max-height:200px" role="img" aria-label="Score ${s.toFixed(0)} out of 100">${g}
-   <polygon points="${shape}" fill="${ACC()}" fill-opacity=".22" stroke="${ACC()}" stroke-width="2"/>${dots}
-   <text x="${cx}" y="16" text-anchor="middle" style="font-size:10px">Win %</text>
-   <text x="200" y="172" text-anchor="end" style="font-size:10px">Profit factor</text>
-   <text x="20" y="172" style="font-size:10px">Avg win/loss</text></svg>
-   <div class="score-num">Your Score:<b>${s.toFixed(2)}</b></div>`;
+  const G = "#21a86b", RD = "#ef4d56", Y = "#f5b301", PU = "#7c5cfc", TRACK = "#eef0f4";
+  const cx = 88, cy = 88, r1 = 72, r2 = 51, C1 = 2 * Math.PI * r1, C2 = 2 * Math.PI * r2;
+  const total = nW + nL + nB;
+  let off = 0, segs = "";
+  [[nW, G], [nB, Y], [nL, RD]].forEach(([n, col]) => {
+    if (!n || !total) return;
+    const len = C1 * n / total, gap = total > n ? 2 : 0;
+    segs += `<circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${Math.max(len - gap, 0.1)} ${C1}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    off += len;
+  });
+  const pf = PF >= 99 ? 1 : Math.min(PF / 3, 1);
+  const pfTxt = PF >= 99 ? "∞" : PF.toFixed(2);
+  $id("score").innerHTML = `<div class="scwrap">
+    <svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label="Score ${s.toFixed(0)} out of 100: ${nW} wins, ${nL} losses, ${nB} break-even, profit factor ${pfTxt}">
+      <circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="${TRACK}" stroke-width="14"/>${segs}
+      <circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="${TRACK}" stroke-width="10"/>
+      <circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="${PU}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C2 * pf} ${C2}" transform="rotate(-90 ${cx} ${cy})"/>
+      <text x="${cx}" y="${cy + 4}" text-anchor="middle" style="font-size:30px;font-weight:800;fill:var(--text)">${s.toFixed(0)}</text>
+      <text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:11px;fill:var(--muted)">Score / 100</text>
+    </svg>
+    <ul class="scleg">
+      <li><i style="background:${G}"></i>Wins<b>${nW}</b></li>
+      <li><i style="background:${RD}"></i>Losses<b>${nL}</b></li>
+      <li><i style="background:${Y}"></i>Break-even<b>${nB}</b></li>
+      <li><i style="background:${PU}"></i>Profit factor<b>${pfTxt}</b></li>
+    </ul>
+  </div>`;
 }
 
 /* ---------- recent / best trades ---------- */
@@ -1482,14 +1502,16 @@ let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
 // Colour themes (as at the start): each theme colours the whole journal — menu, icon bar,
 // page, cards and the highlight colour of buttons. Text turns black on light colours
 // and light on dark colours, so it is always readable.
+// the dashboard itself is always a clean white area with black text
+const DASH_BG = "#f7f8fb";
 const THEMES = {
-  violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8", bg: "#f4f5fa", card: "#ffffff" },
-  midnight: { name: "Midnight", side: "#0f172a", accent: "#3b82f6", bg: "#f1f5f9", card: "#ffffff" },
-  emerald: { name: "Emerald", side: "#052e2b", accent: "#059669", bg: "#f1f7f4", card: "#ffffff" },
-  gold: { name: "Gold", side: "#1c1710", accent: "#b8902a", bg: "#f7f5ef", card: "#fffdf8" },
-  rose: { name: "Rose", side: "#3b0d1f", accent: "#e11d48", bg: "#fbf3f5", card: "#ffffff" },
-  graphite: { name: "Graphite", side: "#18181b", accent: "#52525b", bg: "#f4f4f5", card: "#ffffff" },
-  night: { name: "Night", side: "#0b0d12", accent: "#d4af37", bg: "#0f1218", card: "#171b24" }
+  violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8" },
+  eshow: { name: "Eshow", side: "#0b1220", accent: "#0a57ff" },
+  midnight: { name: "Midnight", side: "#0f172a", accent: "#3b82f6" },
+  emerald: { name: "Emerald", side: "#052e2b", accent: "#21a86b" },
+  gold: { name: "Gold", side: "#1c1710", accent: "#b8902a" },
+  rose: { name: "Rose", side: "#3b0d1f", accent: "#e11d48" },
+  graphite: { name: "Graphite", side: "#18181b", accent: "#52525b" }
 };
 Object.keys(THEMES).forEach((k) => { THEMES[k].rail = mixHex0(THEMES[k].side, "#000000", 0.45); });
 function mixHex0(a, b, p) { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, "0")).join(""); }
@@ -1500,7 +1522,9 @@ function cleanTheme(t) {
   const d = THEMES.violet, o = t && typeof t === "object" ? t : {};
   const pick = (k) => HEX.test(o[k]) ? o[k] : d[k];
   const side = pick("side");
-  return { side, rail: HEX.test(o.rail) ? o.rail : mixHex(side, "#000000", 0.45), accent: pick("accent"), bg: pick("bg"), card: pick("card") };
+  let accent = pick("accent");
+  if (/^#10b981$/i.test(accent)) accent = "#21a86b";   // the old bright green → the calmer original green
+  return { side, rail: HEX.test(o.rail) ? o.rail : mixHex(side, "#000000", 0.45), accent, bg: DASH_BG, card: "#ffffff" };
 }
 function applyTheme(t) {
   t = cleanTheme(t);
@@ -1552,12 +1576,12 @@ try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "nul
 const cacheProfile = () => { try { localStorage.setItem("ESHOW_JOURNAL_PROFILE", JSON.stringify(PROFILE)); } catch (e) { /* optional */ } };
 
 let stBefore = null, stPhoto = null;
-const PICK = { side: "cSide", rail: "cRail", accent: "cAccent", bg: "cBg", card: "cCard" };
+const PICK = { side: "cSide", rail: "cRail", accent: "cAccent" };
 function pickerTheme() { const t = {}; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
 function setPickers(t) { Object.keys(PICK).forEach((k) => { $id(PICK[k]).value = t[k]; }); }
 function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", Object.keys(PICK).every((k) => p[k] === t[k])); }); }
 function showStPhoto() { const el = $id("stPhoto"); if (stPhoto) { el.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = stPhoto; el.appendChild(im); } else el.textContent = ($id("sName").value.trim() || "T").charAt(0).toUpperCase(); $id("sPhotoRemove").hidden = !stPhoto; }
-$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.rail}"></b><b style="background:${t.side}"></b><b style="background:${t.accent}"></b><b style="background:${t.card}"></b></i><span>${t.name}</span></button>`; }).join("");
+$id("swatches").innerHTML = Object.keys(THEMES).map((k) => { const t = THEMES[k]; return `<button type="button" class="sw" data-theme="${k}" title="${t.name}"><i><b style="background:${t.rail}"></b><b style="background:${t.side}"></b><b style="background:${t.accent}"></b></i><span>${t.name}</span></button>`; }).join("");
 $id("swatches").addEventListener("click", (e) => { const b = e.target.closest(".sw"); if (!b) return; setPickers(THEMES[b.dataset.theme]); applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
 Object.values(PICK).forEach((id) => $id(id).addEventListener("input", () => { applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); }));
 $id("cReset").addEventListener("click", () => { setPickers(THEMES.violet); applyTheme(pickerTheme()); markSwatch(); if (!$id("content").hidden) render(); });
