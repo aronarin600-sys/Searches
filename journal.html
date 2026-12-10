@@ -1526,6 +1526,7 @@ let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
 // and light on dark colours, so it is always readable.
 // the dashboard itself is always a clean white area with black text
 const DASH_BG = "#f7f8fb";
+const DASH_ACCENT = "#6e56f8";   // fixed dashboard highlight colour (never follows the theme)
 const THEMES = {
   violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8" },
   eshow: { name: "Eshow", side: "#0b1220", accent: "#0a57ff" },
@@ -1554,11 +1555,13 @@ function applyTheme(t) {
   const dark = isDark(t.card);                     // dark cards → light text; light cards → black text
   const text = dark ? "#eef0f6" : "#1d2033";
   set("--side1", t.side); set("--side2", mixHex(t.side, "#ffffff", 0.08));
-  set("--accent", t.accent); set("--accent2", mixHex(t.accent, "#ffffff", 0.25)); set("--blue", t.accent);
+  // the dashboard (cards, charts, score, calendar, buttons on the right) always keeps the same fixed colours;
+  // the chosen theme colour is used only on the left side (icon bar, menu, Add Trade)
+  set("--accent", DASH_ACCENT); set("--accent2", mixHex(DASH_ACCENT, "#ffffff", 0.25)); set("--blue", DASH_ACCENT);
   set("--bg", t.bg); set("--card", t.card);
   set("--text", text); set("--text2", dark ? "#c9cddb" : "#4b4f66"); set("--text3", dark ? "#a3a8bb" : "#6b6f88"); set("--muted", dark ? "#9196ab" : "#8b8fa7");
   set("--card2", mixHex(t.card, text, dark ? 0.06 : 0.03)); set("--line", mixHex(t.card, text, dark ? 0.16 : 0.09)); set("--line2", mixHex(t.card, text, dark ? 0.1 : 0.05));
-  set("--accent-soft", mixHex(t.card, t.accent, dark ? 0.2 : 0.12)); set("--accent-line", mixHex(t.card, t.accent, 0.4));
+  set("--accent-soft", mixHex(t.card, DASH_ACCENT, dark ? 0.2 : 0.12)); set("--accent-line", mixHex(t.card, DASH_ACCENT, 0.4));
   set("--greenbg", mixHex(t.card, "#21a86b", dark ? 0.22 : 0.15)); set("--greenbd", mixHex(t.card, "#21a86b", 0.45));
   set("--redbg", mixHex(t.card, "#ef4d56", dark ? 0.22 : 0.13)); set("--redbd", mixHex(t.card, "#ef4d56", 0.42));
   document.documentElement.style.colorScheme = dark ? "dark" : "light";

@@ -11,6 +11,8 @@
   --sh-accent: #6e56f8; --sh-accent-hover: #614cda; --sh-accent-text: #6e56f8; --sh-on-accent: #FFFFFF; --sh-accent-dim: #e9e5fe;
   --sh-page: #f4f5fa; --sh-page-text: #0f172a; --sh-page-muted: #64748b; --sh-line: #dcdee5;
   --sh-ctl: #FFFFFF; --sh-ctl-line: #d7d9e1; --sh-ctl-text: #1f2937; --sh-ctl-hover: #f1f2f4;
+  /* fixed colours for the top bar and the dashboard area (the theme never changes these) */
+  --dash-accent: #6e56f8; --dash-accent-hover: #614cda; --dash-accent-dim: #e9e5fe; --dash-on-accent: #FFFFFF;
 }
 html, body { height: 100%; }
 body { background: var(--sh-page); overflow: hidden; }
@@ -79,7 +81,7 @@ body { background: var(--sh-page); overflow: hidden; }
 .jctl svg { width: 16px; height: 16px; flex-shrink: 0; }
 .jctl:hover { background: var(--sh-ctl-hover); }
 .jpillunit { width: 68px; border-radius: 20px; padding: 0 8px 0 8px; justify-content: space-between; }
-.jpillunit b { width: 22px; height: 22px; border-radius: 50%; background: var(--sh-accent-dim); color: var(--sh-accent-text); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.jpillunit b { width: 22px; height: 22px; border-radius: 50%; background: var(--dash-accent-dim); color: var(--dash-accent); font-size: 12px; display: flex; align-items: center; justify-content: center; }
 .jpillunit.jdim b { opacity: .55; }
 .jgroup { display: flex; }
 .jgroup .jdrop { position: relative; }
@@ -99,17 +101,17 @@ body { background: var(--sh-page); overflow: hidden; }
 .jfilter label, .jcustom label { display: grid; gap: 4px; font-size: 12px; color: var(--sh-page-muted); }
 .jfilter select, .jcustom input { height: 34px; border-radius: 7px; border: 1px solid var(--sh-ctl-line); background: var(--sh-page); color: var(--sh-ctl-text); font: inherit; font-size: 13px; padding: 0 8px; }
 .jradio { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--sh-ctl-text); cursor: pointer; }
-.jradio input { accent-color: var(--sh-accent); }
+.jradio input { accent-color: var(--dash-accent); }
 .jcustom { display: grid; gap: 8px; }
 .jcustom[hidden] { display: none; }
 .jpop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
-.jok { height: 32px; border: none; border-radius: 7px; background: var(--sh-accent); color: var(--sh-on-accent); font: inherit; font-size: 13px; font-weight: 700; padding: 0 14px; cursor: pointer; }
+.jok { height: 32px; border: none; border-radius: 7px; background: var(--dash-accent); color: var(--dash-on-accent); font: inherit; font-size: 13px; font-weight: 700; padding: 0 14px; cursor: pointer; }
 .jlink { height: 32px; border: none; background: none; color: var(--sh-page-muted); font: inherit; font-size: 13px; cursor: pointer; }
 .jsq { width: 40px; padding: 0; justify-content: center; }
 .jsq svg { width: 18px; height: 18px; }
 .jdl { position: relative; }
 .jdl .dlmenu { right: 0; top: calc(100% + 6px); }
-.jai { height: 40px; border-radius: 8px; border: 1.5px solid var(--sh-accent); background: transparent; color: var(--sh-accent-text); font: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.jai { height: 40px; border-radius: 8px; border: 1.5px solid var(--dash-accent); background: transparent; color: var(--dash-accent); font: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
 .jai svg { width: 16px; height: 16px; flex-shrink: 0; }
 .jai:hover { background: var(--sh-ctl-hover); }
 
@@ -121,15 +123,15 @@ body { background: var(--sh-page); overflow: hidden; }
 .jrow4 h2 { font-size: 17px !important; font-weight: 700; color: var(--sh-page-text); margin: 0; }
 .jrow4-r { display: flex; align-items: center; gap: 14px; }
 .jrow4-r #sync { font-size: 12.5px !important; color: var(--sh-page-muted) !important; white-space: nowrap; }
-.jview { height: 36px; border-radius: 8px; border: none; background: var(--sh-accent); color: var(--sh-on-accent); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.jview { height: 36px; border-radius: 8px; border: none; background: var(--dash-accent); color: var(--dash-on-accent); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
 .jview svg { width: 16px; height: 16px; flex-shrink: 0; }
-.jview:hover { background: var(--sh-accent-hover); }
+.jview:hover { background: var(--dash-accent-hover); }
 .app.jshell .note, .app.jshell .legal a { color: var(--sh-page-muted); }
 
 /* ---------- 5) Coming soon pages ---------- */
 .jsoon-wrap { min-height: calc(100vh - 140px); display: flex; align-items: center; justify-content: center; }
 .jsoon-card { background: var(--sh-ctl); border: 1px solid var(--sh-ctl-line); border-radius: 14px; padding: 40px; max-width: 480px; width: 100%; text-align: center; box-sizing: border-box; }
-.jsoon-ic { width: 48px !important; height: 48px !important; color: var(--sh-accent); }
+.jsoon-ic { width: 48px !important; height: 48px !important; color: var(--dash-accent); }
 .jsoon-card h2 { font-size: 20px; font-weight: 700; color: var(--sh-page-text); margin: 14px 0 6px; }
 .jsoon-card p { font-size: 14px; color: var(--sh-page-muted); margin: 0; }
 
