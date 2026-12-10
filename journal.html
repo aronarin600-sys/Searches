@@ -61,7 +61,7 @@ a{color:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .widgets{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
 .wt{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:10px}
-.wt .q{width:13px;height:13px;border:1px solid var(--line);border-radius:50%;font-size:9px;display:grid;place-items:center;color:var(--muted);cursor:help}
+.wt .q{width:13px;height:13px;border:1px solid #c3c5d4;border-radius:50%;font-size:9px;display:grid;place-items:center;color:#a5a8bb;cursor:help}
 .badge{background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px}
 .val{font-size:22px;font-weight:700}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -69,7 +69,7 @@ a{color:inherit}
 .mini{display:flex;gap:6px;margin-top:2px;justify-content:center}
 .mini b{font-size:10px;font-weight:600;border-radius:10px;padding:1px 7px}
 .mini .g{background:var(--greenbg);color:var(--green)}.mini .n{background:var(--accent-soft);color:var(--accent)}.mini .r{background:var(--redbg);color:var(--red)}
-.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:var(--line2)}
+.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:#eee}
 .bar .g{background:var(--green)}.bar .r{background:var(--red)}
 .barl{display:flex;justify-content:space-between;font-size:11px;font-weight:600}
 svg text{font-family:inherit;font-size:10px;fill:var(--muted)}
@@ -95,7 +95,7 @@ svg text{font-family:inherit;font-size:10px;fill:var(--muted)}
 /* ---------- CALENDAR ---------- */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
 .calnav{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
-.calnav button{border:1px solid var(--line);background:var(--card);border-radius:7px;width:28px;height:28px;cursor:pointer;color:var(--text2);font-size:15px}
+.calnav button{border:1px solid var(--line);background:var(--card);border-radius:7px;width:28px;height:28px;cursor:pointer;color:#555;font-size:15px}
 .calnav .today{width:auto;height:28px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:11px;font-weight:600;background:var(--card);cursor:pointer;font-family:inherit;color:var(--text)}
 .mstats{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .mstats b{font-size:11px;padding:2px 8px;border-radius:6px}
@@ -111,9 +111,9 @@ svg text{font-family:inherit;font-size:10px;fill:var(--muted)}
 .day.l{background:var(--redbg);border-color:var(--redbd)}
 .day.b{background:var(--accent-soft);border-color:var(--accent-line)}
 .day.nt{background:var(--card2);border-color:var(--line2)}
-.day.nt .t{color:var(--muted)}
+.day.nt .t{color:#9a9db2}
 .day.x{background:var(--card2);border-color:var(--line2)}
-.day.x .n{color:var(--muted);opacity:.6}
+.day.x .n{color:#c5c7d4}
 .day.today-cell{box-shadow:inset 0 0 0 2px var(--accent2)}
 .weeks{display:grid;gap:6px;padding-top:30px;align-content:start}
 .wk{height:92px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
@@ -219,7 +219,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .flowadd{display:grid;grid-template-columns:140px 130px 1fr auto;gap:8px;margin-top:8px}
 .flowadd input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;min-width:0}
 .detect{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--card2);color:var(--text2);font-size:12.5px;line-height:1.6}
-.detect.warn{background:var(--accent-soft)}
+.detect.warn{background:#fff6e6}
 .acctcol{font-size:11px;color:var(--text3);white-space:nowrap}
 .chk{display:flex !important;gap:8px;align-items:flex-start;font-weight:400 !important;font-size:12.5px !important;color:var(--text2) !important;line-height:1.5;cursor:pointer}
 .chk input{width:16px !important;height:16px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
@@ -362,33 +362,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .scleg li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text2); }
 .scleg li i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 .scleg li b { margin-left: auto; padding-left: 12px; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
-/* ---------- dashboard layout: charts + score on the left, big calendar on the right ---------- */
-.dgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
-.dleft { display: grid; gap: 12px; grid-template-rows: auto 1fr; min-width: 0; }
-.dgrid .calcard { display: flex; flex-direction: column; }
-.dgrid .calcard .calbody { flex: 1; }
-.dgrid .cal { grid-template-rows: auto; grid-auto-rows: minmax(100px, 1fr); }
-.dgrid .weeks { grid-auto-rows: minmax(100px, 1fr); align-content: stretch; }
-.dgrid .dn { height: 25px; box-sizing: border-box; }
-.dgrid .weeks { padding-top: 31px; }
-.dgrid .day, .dgrid .wk { height: auto; }
-.calnav #mlabel { min-width: 120px; text-align: center; }
-/* Current streak card */
-.stk { display: flex; gap: 14px; justify-content: space-between; }
-.stk > div { flex: 1; min-width: 0; }
-.stk small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .6px; color: var(--text2); margin-bottom: 6px; }
-.stk .row { display: flex; align-items: center; gap: 8px; }
-.stk .num { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
-.stk .num.pos { border-color: var(--green); color: var(--green); }
-.stk .num.neg { border-color: var(--red); color: var(--red); }
-.stk .pp { display: grid; gap: 4px; min-width: 0; }
-.stk .pp b { font-size: 10px; font-weight: 600; border-radius: 5px; padding: 1px 7px; white-space: nowrap; text-align: center; }
-.stk .pp .g { background: var(--greenbg); color: var(--green); }
-.stk .pp .r { background: var(--redbg); color: var(--red); }
 /* Eshow score: web chart + 0–100 bar */
 .radar { display: flex; justify-content: center; }
 .radar svg { max-width: 100%; height: auto; }
-.radar svg text { font-size: 12px; fill: var(--text2); }
+.radar svg text { font-size: 15px; fill: var(--text2); }
 .sbar { display: flex; align-items: center; gap: 18px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
 .sbar .sv { flex-shrink: 0; padding-right: 18px; border-right: 1px solid var(--line); }
 .sbar .sv span { display: block; font-size: 12px; color: var(--text2); }
@@ -398,12 +375,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .sbar .line i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #ef4d56, #f5b301 45%, #21a86b); }
 .sbar .line em { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #21a86b; border: 2px solid var(--card); transform: translate(-50%, -50%); }
 .sbar .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
-/* bottom row: recent trades + net daily P&L */
-.drow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 12px; margin-bottom: 12px; }
-/* dark / light switch in the top bar: show the icon of the mode you can switch to */
-html[data-dash="dark"] .jmode-dark, html:not([data-dash="dark"]) .jmode-light { display: none; }
-@media (max-width: 1100px) { .dgrid, .drow { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { .dgrid .day { height: 58px; } .dgrid .wk { height: auto; } }
 </style>
 <link rel="stylesheet" href="journal-shell.css">
 <link rel="icon" type="image/svg+xml" href="eshow-mark.svg">
@@ -456,29 +427,27 @@ html[data-dash="dark"] .jmode-dark, html:not([data-dash="dark"]) .jmode-light { 
           <div class="hello jrow4"><h2 id="greet"></h2><div class="jrow4-r"><span id="sync"></span><button class="jview" type="button" id="viewDayBtn"><i data-lucide="rocket" aria-hidden="true"></i>View my day</button></div></div>
           <div class="widgets" id="widgets"></div>
 
-          <div class="dgrid">
-            <div class="dleft">
-              <div class="card"><div class="wt">Daily net cumulative P&amp;L <span class="q" title="Running total after each trading day (net of commission and swap)">i</span></div><div id="chart"></div></div>
-              <div class="card"><div class="wt">Eshow score <span class="q" title="Score out of 100 from six parts of your trading: win %, profit factor, average win/loss, recovery factor, max drawdown and consistency. The further out the shape, the better.">i</span></div><div id="score"></div></div>
-            </div>
-            <div class="card calcard">
-              <div class="calhead">
-                <div class="calnav">
-                  <button id="prev" type="button" aria-label="Previous month">&#8249;</button><span id="mlabel"></span><button id="next" type="button" aria-label="Next month">&#8250;</button><button class="today" id="todayBtn" type="button">This month</button>
-                </div>
-                <div class="mstats" id="mstats"></div>
-              </div>
-              <div class="calbody"><div class="cal" id="cal"></div><div class="weeks" id="weeks"></div></div>
-            </div>
+          <div class="row3">
+            <div class="card"><div class="wt">Eshow score <span class="q" title="Score out of 100 from six parts of your trading: win %, profit factor, average win/loss, recovery factor, max drawdown and consistency. The further out the shape, the better.">i</span></div><div id="score"></div></div>
+            <div class="card"><div class="wt">Daily net cumulative P&amp;L <span class="q" title="Running total after each trading day (net of commission and swap)">i</span></div><div id="chart"></div></div>
+            <div class="card"><div class="wt">Net daily P&amp;L <span class="q" title="Result of each trading day (net of commission and swap)">i</span></div><div id="chart2"></div></div>
           </div>
 
-          <div class="drow">
+          <div class="row4">
             <div class="card rt">
               <div class="rtabs"><a class="on" data-rt="recent" href="#">RECENT TRADES</a><a data-rt="best" href="#">BEST TRADES</a></div>
               <table class="rtable"><thead><tr><th>Close Date</th><th>Symbol</th><th>Net P&amp;L</th></tr></thead><tbody id="recent"></tbody></table>
               <a class="more" id="viewmore" href="#trades">View More</a>
             </div>
-            <div class="card"><div class="wt">Net daily P&amp;L <span class="q" title="Result of each trading day (net of commission and swap)">i</span></div><div id="chart2"></div></div>
+            <div class="card">
+              <div class="calhead">
+                <div class="calnav">
+                  <button id="prev" type="button" aria-label="Previous month">&#8249;</button><button class="today" id="todayBtn" type="button">TODAY</button><button id="next" type="button" aria-label="Next month">&#8250;</button><span id="mlabel"></span>
+                </div>
+                <div class="mstats" id="mstats"></div>
+              </div>
+              <div class="calbody"><div class="cal" id="cal"></div><div class="weeks" id="weeks"></div></div>
+            </div>
           </div>
         </div>
 
@@ -623,7 +592,7 @@ html[data-dash="dark"] .jmode-dark, html:not([data-dash="dark"]) .jmode-light { 
 <div class="overlay" id="setModal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="modal">
     <h3 id="stTitle">Name &amp; Colours</h3>
-    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the left side (menu and icon bar) and the buttons. Use the sun / moon button in the top bar to switch the dashboard between dark and light.</div>
+    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the left side (menu and icon bar) and the buttons. The dashboard always stays clean white.</div>
     <form class="body" id="setForm" novalidate>
       <div class="fgrid">
         <div class="full stprof">
@@ -868,13 +837,14 @@ function render() {
    <div class="card">${wt(unit === "pct" ? "Total return" : "Net P&amp;L", unit === "pct" ? "Daily % results compounded (after commission and swap)" : "All trades, after commission and swap", `<span class="badge">${P.length}</span>`)}<div class="val ${cls(total)}">${fmtU(total)}</div>${unit === "pct" ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${money(sum(P))}</div>` : (pctReady ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${pctS(((dk.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1)) - 1) * 100)}</div>` : "")}</div>
    <div class="card">${wt("Trade win %", "Winning trades out of all trades")}<div class="wrow"><div class="val">${winP.toFixed(2)}%</div>
      <div style="text-align:center">${semi(W.length, BE.length, L.length)}<div class="mini"><b class="g">${W.length}</b><b class="n">${BE.length}</b><b class="r">${L.length}</b></div></div></div></div>
+   <div class="card">${wt("Profit factor", "Gross profit ÷ gross loss")}<div class="wrow"><div class="val">${PF >= 99 ? "∞" : PF.toFixed(2)}</div>${ring(grossW, grossL)}</div></div>
+   <div class="card">${wt("Day win %", "Profitable days out of all trading days")}<div class="wrow"><div class="val">${(dv.length ? dW / dv.length * 100 : 0).toFixed(2)}%</div>
+     <div style="text-align:center">${semi(dW, dB, dL)}<div class="mini"><b class="g">${dW}</b><b class="n">${dB}</b><b class="r">${dL}</b></div></div></div></div>
    <div class="card">${wt("Avg win/loss trade", "Average winning trade ÷ average losing trade")}<div class="val">${ratio >= 99 ? "∞" : ratio.toFixed(2)}</div>
      <div class="bar"><div class="g" style="width:${avgW / (avgW + avgL || 1) * 100}%"></div><div class="r" style="flex:1"></div></div>
-     <div class="barl"><span class="pos">${fmtU(avgW)}</span><span class="neg">${fmtU(-avgL)}</span></div></div>
-   <div class="card">${wt("Profit factor", "Gross profit ÷ gross loss")}<div class="wrow"><div class="val">${PF >= 99 ? "∞" : PF.toFixed(2)}</div>${ring(grossW, grossL)}</div></div>
-   <div class="card">${wt("Current streak", "Circle: your current run of winning (green) or losing (red) days and trades. Green tag: longest winning run. Red tag: longest losing run.")}${streakCard(dv, P)}</div>`;
+     <div class="barl"><span class="pos">${fmtU(avgW)}</span><span class="neg">${fmtU(-avgL)}</span></div></div>`;
 
-  chart("cum", "chart"); chart("daily", "chart2", 900, 330);
+  chart("cum", "chart"); chart("daily", "chart2");
   score();
   recent(currentTab);
   cal();
@@ -900,7 +870,7 @@ function niceTicks(lo, hi, count) {
   const out = []; for (let i = 0; i < count; i++) { const v = +(a + i * s).toFixed(10); out.push(Math.abs(v) < s * 1e-6 ? 0 : v); }
   return out;
 }
-function chart(mode, target, Wd = 560, H = 330) { $id(target).innerHTML = chartSvg(mode, target, Wd, H, 17); }
+function chart(mode, target) { $id(target).innerHTML = chartSvg(mode, target, 560, 330, 17); }
 // draws a chart at any size (the journal photo uses its own sizes); fs = label size
 function chartSvg(mode, target, Wd, H, fs) {
   const pl = Math.round(fs * 4.1), pr = 10, pt = 10, pb = fs + 9, ts = `style="font-size:${fs}px"`;
@@ -929,22 +899,6 @@ function chartSvg(mode, target, Wd, H, fs) {
     body = pts.map((v, i) => `<rect x="${x(i) - bw / 2}" y="${Math.min(y(v), y0)}" width="${bw}" height="${Math.abs(y(v) - y0) || 1}" rx="2" fill="${v >= 0 ? "#21a86b" : "#ef4d56"}"/>`).join("");
   }
   return `<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="${mode === "cum" ? "Cumulative P&L chart" : "Daily P&L chart"}">${g}${body}</svg>`;
-}
-
-/* ---------- current streak ---------- */
-// circle = the run you are on now (green = winning, red = losing); tags = longest winning / losing runs
-function streakCard(days, trades) {
-  const runs = (arr) => {
-    let cw = 0, cl = 0, mw = 0, ml = 0;
-    arr.forEach((x) => { if (x > 0) { cw++; cl = 0; } else if (x < 0) { cl++; cw = 0; } else { cw = 0; cl = 0; } mw = Math.max(mw, cw); ml = Math.max(ml, cl); });
-    return { now: cw ? cw : cl ? -cl : 0, mw, ml };
-  };
-  const box = (label, r, one, many) => {
-    const u = (n) => `${n} ${n === 1 ? one : many}`;
-    return `<div><small>${label}</small><div class="row"><span class="num ${r.now > 0 ? "pos" : r.now < 0 ? "neg" : ""}" title="${r.now > 0 ? "Winning" : r.now < 0 ? "Losing" : "No"} run now">${Math.abs(r.now)}</span>
-      <span class="pp"><b class="r" title="Longest losing run">${u(r.ml)}</b><b class="g" title="Longest winning run">${u(r.mw)}</b></span></div></div>`;
-  };
-  return `<div class="stk">${box("DAYS", runs(days), "day", "days")}${box("TRADES", runs(trades), "trade", "trades")}</div>`;
 }
 
 /* ---------- Eshow score (web chart) ---------- */
@@ -976,7 +930,7 @@ function scoreAxes() {
 function score() {
   const { axes, score: s } = scoreAxes();
   const col = ACC();
-  const Wd = 440, H = 300, cx = Wd / 2, cy = 150, Rr = 108, n = axes.length;
+  const Wd = 380, H = 270, cx = Wd / 2, cy = 135, Rr = 88, n = axes.length;
   const pt = (i, k) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [cx + Math.cos(a) * Rr * k, cy + Math.sin(a) * Rr * k]; };
   let g = "";
   [1, 0.75, 0.5, 0.25].forEach((k) => { g += `<polygon points="${axes.map((_, i) => pt(i, k).map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="${k === 1 ? CV("--card2") : "none"}" stroke="${CV("--line")}"/>`; });
@@ -1570,9 +1524,8 @@ let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
 // Colour themes (as at the start): each theme colours the whole journal — menu, icon bar,
 // page, cards and the highlight colour of buttons. Text turns black on light colours
 // and light on dark colours, so it is always readable.
-// the dashboard is dark (default) or a clean white area with black text: the sun / moon button in the top bar switches it
+// the dashboard itself is always a clean white area with black text
 const DASH_BG = "#f7f8fb";
-const DASH = { light: { bg: DASH_BG, card: "#ffffff" }, dark: { bg: "#131318", card: "#1c1c23" } };
 const THEMES = {
   violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8" },
   eshow: { name: "Eshow", side: "#0b1220", accent: "#0a57ff" },
@@ -1593,8 +1546,7 @@ function cleanTheme(t) {
   const side = pick("side");
   let accent = pick("accent");
   if (/^#10b981$/i.test(accent)) accent = "#21a86b";   // the old bright green → the calmer original green
-  const mode = o.mode === "light" ? "light" : "dark";
-  return { side, rail: HEX.test(o.rail) ? o.rail : mixHex(side, "#000000", 0.45), accent, mode, bg: DASH[mode].bg, card: DASH[mode].card };
+  return { side, rail: HEX.test(o.rail) ? o.rail : mixHex(side, "#000000", 0.45), accent, bg: DASH_BG, card: "#ffffff" };
 }
 function applyTheme(t) {
   t = cleanTheme(t);
@@ -1610,7 +1562,6 @@ function applyTheme(t) {
   set("--greenbg", mixHex(t.card, "#21a86b", dark ? 0.22 : 0.15)); set("--greenbd", mixHex(t.card, "#21a86b", 0.45));
   set("--redbg", mixHex(t.card, "#ef4d56", dark ? 0.22 : 0.13)); set("--redbd", mixHex(t.card, "#ef4d56", 0.42));
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  document.documentElement.dataset.dash = t.mode;
   // icon bar, menu panel and top bar follow the same theme; text adjusts so it stays readable
   const sideDark = isDark(t.side), pageDark = isDark(t.bg), railDark = isDark(t.rail);
   const pageText = pageDark ? "#ffffff" : "#0f172a";
@@ -1645,22 +1596,10 @@ const ACC = () => getComputedStyle(document.documentElement).getPropertyValue("-
 const CV = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "null"); if (c) { PROFILE = { name: String(c.name || "").slice(0, 60), theme: c.theme || null, photo: PHOTO_OK.test(c.photo || "") ? c.photo : null }; applyTheme(PROFILE.theme); applyName(); } } catch (e) { /* optional */ }
 const cacheProfile = () => { try { localStorage.setItem("ESHOW_JOURNAL_PROFILE", JSON.stringify(PROFILE)); } catch (e) { /* optional */ } };
-// sun / moon button: switch the dashboard between dark and light (kept with your colours)
-document.addEventListener("jshell:togglemode", async () => {
-  const t = cleanTheme(PROFILE.theme);
-  PROFILE.theme = Object.assign({}, PROFILE.theme || {}, { side: t.side, rail: t.rail, accent: t.accent, mode: t.mode === "dark" ? "light" : "dark" });
-  cacheProfile(); applyTheme(PROFILE.theme);
-  if (!$id("content").hidden) render();
-  if (!ME) return;
-  try {
-    const saved = Object.assign({}, PROFILE.theme, PROFILE.photo ? { photo: PROFILE.photo } : {});
-    await supabase.from("journal_profile").upsert([{ user_id: ME, display_name: PROFILE.name || null, theme: saved, updated_at: new Date().toISOString() }], { onConflict: "user_id" });
-  } catch (e) { /* kept in this browser */ }
-});
 
 let stBefore = null, stPhoto = null;
 const PICK = { side: "cSide", rail: "cRail", accent: "cAccent" };
-function pickerTheme() { const t = { mode: cleanTheme(PROFILE.theme).mode }; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
+function pickerTheme() { const t = {}; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
 function setPickers(t) { Object.keys(PICK).forEach((k) => { $id(PICK[k]).value = t[k]; }); }
 function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", Object.keys(PICK).every((k) => p[k] === t[k])); }); }
 function showStPhoto() { const el = $id("stPhoto"); if (stPhoto) { el.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = stPhoto; el.appendChild(im); } else el.textContent = ($id("sName").value.trim() || "T").charAt(0).toUpperCase(); $id("sPhotoRemove").hidden = !stPhoto; }
