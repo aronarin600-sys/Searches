@@ -12,7 +12,7 @@
   var MENU = [
     ["dash", "Dashboard", "layout-dashboard"],
     ["journal", "Day View", "calendar"],
-    ["trades", "Trade View", "candlestick-chart"],
+    ["trades", "Trades", "candlestick-chart"],
     ["notebook", "Notebook", "notebook"],
     ["reports", "Reports", "bar-chart"],
     ["strategies", "Strategies", "clipboard-check"],
@@ -34,7 +34,7 @@
     replay: ["Trade Replay", "play-circle"], progress: ["Progress Tracker", "line-chart"], resources: ["Resources", "book"],
     backtesting: ["Backtesting", "flask-conical"], mentor: ["Mentor", "users"], university: ["University", "graduation-cap"]
   };
-  var TITLES = { dash: "Dashboard", journal: "Day View", trades: "Trade View", reports: "Reports" };
+  var TITLES = { dash: "Dashboard", journal: "Day View", trades: "Trades", reports: "Reports" };
   Object.keys(SOON).forEach(function (k) { TITLES[k] = SOON[k][0]; });
   var JOURNAL_VIEWS = ["dash", "journal", "trades", "reports", "notebook", "strategies", "replay", "progress", "resources"];
 

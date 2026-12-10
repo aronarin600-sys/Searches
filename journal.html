@@ -377,6 +377,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .sbar .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
 </style>
 <link rel="stylesheet" href="journal-shell.css">
+<link rel="stylesheet" href="journal-trades.css">
 <link rel="icon" type="image/svg+xml" href="eshow-mark.svg">
 </head>
 <body>
@@ -454,11 +455,68 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <!-- ===== DAILY JOURNAL VIEW ===== -->
         <div class="view" id="v-journal"><div id="journalList" style="display:grid;gap:12px"></div></div>
 
-        <!-- ===== TRADES VIEW ===== -->
+        <!-- ===== TRADES PAGE (Day / Week / All + calendar) — styles in journal-trades.css ===== -->
         <div class="view" id="v-trades">
-          <div class="card" style="overflow-x:auto">
-            <table><thead><tr><th class="acctcol" id="thAcct" hidden>Account</th><th>Open</th><th>Close</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Hold Time</th><th>R-Multiple</th><th style="text-align:right">Net P&amp;L</th><th></th></tr></thead><tbody id="tradelog"></tbody></table>
+          <div class="tp-head">
+            <div>
+              <div class="tp-crumb">Tracking <span aria-hidden="true">&#8250;</span></div>
+              <h2 class="tp-title">Trades</h2>
+            </div>
+            <div class="tp-head-btns">
+              <button type="button" class="tp-btn" id="tpStart"><i data-lucide="rocket" aria-hidden="true"></i>Start my day</button>
+              <button type="button" class="tp-btn tp-primary" id="tpAdd"><i data-lucide="plus" aria-hidden="true"></i>Add trade</button>
+            </div>
           </div>
+
+          <div class="tp-bar">
+            <div class="tp-bar-l">
+              <span class="tp-track">Tracking</span>
+              <div class="tp-tabs" role="tablist" aria-label="Group trades by">
+                <button type="button" role="tab" id="tpTab-day" data-tab="day" aria-selected="true">Day</button>
+                <button type="button" role="tab" id="tpTab-week" data-tab="week" aria-selected="false" tabindex="-1">Week</button>
+                <button type="button" role="tab" id="tpTab-all" data-tab="all" aria-selected="false" tabindex="-1">All</button>
+              </div>
+            </div>
+            <div class="tp-bar-r">
+              <div class="tp-dd">
+                <button type="button" class="tp-btn tp-sm tp-sq" id="tpColsBtn" aria-haspopup="true" aria-expanded="false" aria-label="Choose table columns" title="Choose table columns"><i data-lucide="columns-3" aria-hidden="true"></i></button>
+                <div class="tp-pop" id="tpColsPop" hidden></div>
+              </div>
+              <div class="tp-dd">
+                <button type="button" class="tp-btn tp-sm" id="tpUnitBtn" aria-haspopup="true" aria-expanded="false"><span id="tpUnitLabel">Dollar</span><i data-lucide="chevron-down" class="tp-chev" aria-hidden="true"></i></button>
+                <div class="tp-pop tp-list" id="tpUnitPop" hidden role="menu"></div>
+              </div>
+              <div class="tp-dd">
+                <button type="button" class="tp-btn tp-sm" id="tpFltBtn" aria-haspopup="true" aria-expanded="false"><span id="tpFltLabel">Filters</span><i data-lucide="chevron-down" class="tp-chev" aria-hidden="true"></i></button>
+                <div class="tp-pop tp-form" id="tpFltPop" hidden>
+                  <label>Symbol<select id="tpFSym"></select></label>
+                  <label>Side<select id="tpFSide"><option value="">Long &amp; Short</option><option value="Buy">Long (Buy)</option><option value="Sell">Short (Sell)</option></select></label>
+                  <label>Tag<select id="tpFTag"></select></label>
+                  <label>Win / loss<select id="tpFRes"><option value="">Win &amp; Loss</option><option value="win">Win</option><option value="loss">Loss</option><option value="be">Break-even</option></select></label>
+                  <div class="tp-pop-actions"><button type="button" class="tp-link" id="tpFClear">Clear</button><button type="button" class="tp-btn tp-primary tp-sm" id="tpFApply">Apply</button></div>
+                </div>
+              </div>
+              <div class="tp-dd">
+                <button type="button" class="tp-btn tp-sm" id="tpDrBtn" aria-haspopup="true" aria-expanded="false"><span id="tpDrLabel">Date range</span><i data-lucide="chevron-down" class="tp-chev" aria-hidden="true"></i></button>
+                <div class="tp-pop tp-form" id="tpDrPop" hidden>
+                  <div id="tpDrList"></div>
+                  <div class="tp-custom" id="tpDrCustom" hidden><label>From<input type="date" id="tpDrFrom"></label><label>To<input type="date" id="tpDrTo"></label></div>
+                  <div class="tp-pop-actions"><button type="button" class="tp-btn tp-primary tp-sm" id="tpDrApply">Apply</button></div>
+                </div>
+              </div>
+              <div class="tp-dd">
+                <select class="tp-btn tp-sm tp-acct" id="tpAcct" aria-label="Trading account"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="tp-main">
+            <div class="tp-list" id="tpList" aria-live="polite"></div>
+            <aside class="tp-side" aria-label="Calendar">
+              <div class="tp-cal" id="tpCal"></div>
+            </aside>
+          </div>
+          <div class="tp-tip" id="tpTip" hidden></div>
         </div>
 
         <!-- ===== REPORTS VIEW ===== -->
@@ -546,6 +604,25 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
       <button class="mbtn danger" type="button" id="edDelete" hidden>Delete</button>
       <button class="mbtn" type="button" data-close>Cancel</button>
       <button class="mbtn primary" type="submit" form="edForm" id="edSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DAY NOTE + TAGS (Trades page: "+" and "View note") ===== -->
+<div class="overlay" id="dayNoteModal" hidden role="dialog" aria-modal="true" aria-labelledby="dnTitle">
+  <div class="modal">
+    <h3 id="dnTitle">Day note</h3>
+    <div class="sub" id="dnSub">Private. Only you can see it.</div>
+    <form class="body" id="dnForm" novalidate>
+      <div class="fgrid">
+        <div class="full"><label for="dnTags">Tags (separate with commas)</label><input type="text" id="dnTags" maxlength="300" placeholder="e.g. London open, A+ setup, FOMO"></div>
+        <div class="full"><label for="dnNote">Note</label><textarea id="dnNote" maxlength="8000" placeholder="How did the day go? What went well, what to improve…"></textarea></div>
+      </div>
+      <div class="ferr" id="dnErr"></div>
+    </form>
+    <div class="foot">
+      <button class="mbtn" type="button" data-close>Cancel</button>
+      <button class="mbtn primary" type="submit" form="dnForm" id="dnSave">Save</button>
     </div>
   </div>
 </div>
@@ -809,7 +886,7 @@ function render() {
   $id("loading").hidden = true;
   $id("noAcctState").hidden = ACCOUNTS.length > 0;
   if (!ACCOUNTS.length) { $id("content").hidden = true; $id("emptyState").hidden = true; return; }
-  if (!TR.length) { $id("content").hidden = true; $id("emptyState").hidden = false; $id("lastup").textContent = "–"; return; }
+  if (!TR.length) { if (VIEW === "trades") { $id("emptyState").hidden = true; $id("content").hidden = false; $id("lastup").textContent = "–"; renderTrades(); return; } $id("content").hidden = true; $id("emptyState").hidden = false; $id("lastup").textContent = "–"; return; }
   $id("emptyState").hidden = true; $id("content").hidden = false;
 
   const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0), BE = P.filter((x) => x === 0);
@@ -988,11 +1065,7 @@ $id("todayBtn").onclick = () => { const t = new Date(); cur = new Date(t.getFull
 /* ---------- trade log ---------- */
 const sideTag = (s) => `<span class="tag ${s === "Buy" ? "win" : "loss"}">${s === "Buy" ? "BUY" : "SELL"}</span>`;
 const rTxt = (r) => r === null ? "–" : (r > 0 ? "+" : "") + r.toFixed(2) + "R";
-function tradelog() {
-  const showAcct = sel === "all" && ACCOUNTS.length > 1;
-  $id("thAcct").hidden = !showAcct;
-  $id("tradelog").innerHTML = [...TR].reverse().map((t) => `<tr class="clickable" data-edit="${esc(t.id)}">${showAcct ? `<td class="acctcol">${esc((acctById(t.acc) || {}).name || "–")}</td>` : ""}<td>${fmtDT(t.open)}</td><td>${fmtDT(t.close)}</td><td><b>${esc(t.sym)}</b></td><td>${sideTag(t.side)}</td><td>${t.vol === null ? "–" : t.vol}</td><td>${holdTxt(t.mins)}</td><td class="${cls(t.r || 0)}">${rTxt(t.r)}</td><td style="text-align:right" class="${cls(t.pnl)}"><b>${fmtU(tv(t))}</b></td><td style="text-align:right"><button class="editbtn" type="button" data-edit="${esc(t.id)}">Edit</button></td></tr>`).join("");
-}
+function tradelog() { renderTrades(); }   // the Trades page (Day / Week / All) replaces the old trade table
 
 /* ---------- daily journal ---------- */
 function journal() {
@@ -1077,6 +1150,441 @@ document.addEventListener("jshell:toggleunit", () => {
   render();
 });
 
+/* ==========================================================================
+   TRADES PAGE — Day / Week / All views + calendar (styles: journal-trades.css)
+   Uses the same trades (TR), filters (FILTER), accounts and Add/Edit form as
+   the rest of the journal. Tab, filters and date range are kept in the URL.
+   ========================================================================== */
+const TP_COLS = [["open", "Open time"], ["sym", "Symbol"], ["side", "Side"], ["qty", "Quantity"], ["entry", "Entry price"], ["exit", "Exit price"], ["dur", "Duration"], ["fees", "Commissions"], ["net", "Net P&L"], ["tags", "Tags"]];
+const TP_UNITS = [["usd", "Dollar"], ["pct", "Percent"], ["r", "R-multiple"], ["ticks", "Ticks"]];
+const TP_RANGES = [["today", "Today"], ["week", "This week"], ["month", "This month"], ["lastmonth", "Last month"], ["year", "This year"], ["all", "All time"], ["custom", "Custom"]];
+const TP_PAGE = 50;
+const TP = { tab: "day", unit: null, tag: "", open: new Set(), cal: null, sort: { key: "open", dir: -1 }, page: 0, cols: null, ready: false };
+let VIEW = (location.hash || "#dash").slice(1) || "dash";
+try { const c = JSON.parse(localStorage.getItem("ESHOW_TRADES_COLS") || "null"); TP.cols = new Set(Array.isArray(c) && c.length ? c : TP_COLS.map((x) => x[0])); } catch (e) { TP.cols = new Set(TP_COLS.map((x) => x[0])); }
+
+/* ---------- day notes + tags (table journal_day_notes; this browser keeps a copy) ---------- */
+let DN = {}, DN_DB = false;
+const DN_LS = "ESHOW_DAY_NOTES";
+const dnGet = (k) => DN[k] || { note: "", tags: [] };
+function dnLocalSave() { try { localStorage.setItem(DN_LS, JSON.stringify(DN)); } catch (e) { /* optional */ } }
+async function loadDayNotes() {
+  try { DN = JSON.parse(localStorage.getItem(DN_LS) || "{}") || {}; } catch (e) { DN = {}; }
+  try {
+    const { data, error } = await supabase.from("journal_day_notes").select("day, note, tags");
+    if (error) throw error;
+    DN_DB = true;
+    (data || []).forEach((r) => { DN[String(r.day).slice(0, 10)] = { note: r.note || "", tags: Array.isArray(r.tags) ? r.tags : [] }; });
+  } catch (e) { DN_DB = false; }
+}
+
+/* ---------- units: Dollar / Percent / R-multiple / Ticks ---------- */
+const tpUnit = () => TP.unit || (unit === "pct" ? "pct" : "usd");
+const tickSize = (sym) => {
+  const s = String(sym || "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (/XAU|GOLD/.test(s)) return 0.01;
+  if (/XAG|SILVER/.test(s)) return 0.001;
+  if (/^(BTC|ETH)/.test(s)) return 0.01;
+  if (/^[A-Z]{6}$/.test(s)) return /JPY/.test(s) ? 0.001 : 0.00001;
+  return null;
+};
+const tickOf = (t) => { const ts = tickSize(t.sym); return ts && t.op !== null && t.cp !== null ? Math.round((t.cp - t.op) * (t.side === "Sell" ? -1 : 1) / ts) : 0; };
+const tval = (t) => { const u = tpUnit(); return u === "pct" ? (t.pct || 0) : u === "r" ? (t.r || 0) : u === "ticks" ? tickOf(t) : t.pnl; };
+function tfmt(n) {
+  const u = tpUnit(); n = r2z(n); const sg = n > 0 ? "+" : n < 0 ? "-" : "";
+  if (u === "pct") return pctS(n);
+  if (u === "r") return sg + Math.abs(n).toFixed(2) + "R";
+  if (u === "ticks") return sg + Math.round(Math.abs(n)).toLocaleString("en-US") + " ticks";
+  return money(n);
+}
+function taxis(n) {
+  const u = tpUnit(); n = +n.toFixed(6); const a = Math.abs(n);
+  if (u === "pct") return (n > 0 ? "+" : n < 0 ? "-" : "") + (+a.toFixed(2)) + "%";
+  if (u === "r") return (n < 0 ? "-" : "") + (+a.toFixed(2)) + "R";
+  if (u === "ticks") return (n < 0 ? "-" : "") + Math.round(a).toLocaleString("en-US");
+  return (n < 0 ? "-$" : "$") + a.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+// a group's result in the chosen unit (% compounds day by day, like the rest of the journal)
+function groupNet(list) {
+  if (tpUnit() !== "pct") return sum(list.map(tval));
+  const byDay = {}; list.forEach((t) => { byDay[t.date] = (byDay[t.date] || 0) + (t.pct || 0); });
+  return (Object.keys(byDay).sort().reduce((g, k) => g * (1 + byDay[k] / 100), 1) - 1) * 100;
+}
+
+/* ---------- metrics (definitions as agreed) ---------- */
+function tpStats(list) {
+  const gross = r2(sum(list.map((t) => t.profit)));                 // before fees
+  const fees = r2(-sum(list.map((t) => t.com + t.swap)));           // commissions + swap
+  const W = list.filter((t) => t.pnl > 0), L = list.filter((t) => t.pnl < 0);
+  const gw = sum(W.map((t) => t.pnl)), gl = Math.abs(sum(L.map((t) => t.pnl)));
+  return {
+    n: list.length, gross, fees, net: r2(gross - fees), w: W.length, l: L.length,
+    wr: list.length ? +(W.length / list.length * 100).toFixed(2) : 0,
+    vol: +sum(list.map((t) => t.vol || 0)).toFixed(4),
+    pf: !W.length ? "0.00" : !L.length ? "∞" : (gw / gl).toFixed(2)
+  };
+}
+function statsHtml(s, list, withNet) {
+  const it = (l, v, c = "") => `<div><span>${l}</span><b class="${c}">${v}</b></div>`;
+  return (withNet ? it("Net P&amp;L", tfmt(groupNet(list)), cls(groupNet(list))) : "") +
+    it("Total Trades", s.n) + it("Gross P&amp;L", money(s.gross)) + it("Winners / Losers", `${s.w} / ${s.l}`) + it("Commissions", money(s.fees)) +
+    it("Win Rate", s.wr + "%") + it("Volume", s.vol.toLocaleString("en-US", { maximumFractionDigits: 2 })) + it("Profit Factor", s.pf);
+}
+
+/* ---------- small helpers ---------- */
+const tpList = () => TP.tag ? TR.filter((t) => dnGet(t.date).tags.indexOf(TP.tag) >= 0) : TR;
+const longDate = (k) => parseD(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const weekStart = (k) => { const d = parseD(k); return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay())); };
+function weekLabel(k) {
+  const s = parseD(k), e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+  return s.getFullYear() === e.getFullYear() ? `Week of ${md(s)} – ${md(e)}, ${e.getFullYear()}` : `Week of ${md(s)}, ${s.getFullYear()} – ${md(e)}, ${e.getFullYear()}`;
+}
+const byClose = (a, b) => (a.close < b.close ? -1 : a.close > b.close ? 1 : 0);
+const netCls = (n) => n > 0 ? "pos" : n < 0 ? "neg" : "zero";
+const tagPills = (k) => { const g = dnGet(k).tags; return g.length ? `<span class="tp-tags">${g.map((x) => `<span class="tp-tag">${esc(x)}</span>`).join("")}</span>` : "–"; };
+
+/* ---------- cumulative P&L chart (purple line, green above $0, red below) ---------- */
+const TP_CH = {};
+function tpChart(key, list, multiDay) {
+  const Wd = 520, H = 200, pl = 62, pr = 10, pt = 10, pb = 26;
+  const tr = list.slice().sort(byClose);
+  let c = 0;
+  const first = tr[0], o0 = tsMs(first.open), c0 = tsMs(first.close);
+  const pts = [{ ms: Number.isFinite(o0) && o0 < c0 ? o0 : c0 - 60000, v: 0, lab: multiDay ? fmtD(first.open.slice(0, 10)) + " " + first.open.slice(11, 16) : first.open.slice(11, 16) }];
+  tr.forEach((t) => { c += tval(t); pts.push({ ms: tsMs(t.close), v: c, lab: (multiDay ? fmtD(t.date) + " " : "") + t.close.slice(11, 16) }); });
+  const ticks = niceTicks(Math.min(0, ...pts.map((p) => p.v)), Math.max(0, ...pts.map((p) => p.v)), 4);
+  const lo = ticks[0], hi = ticks[ticks.length - 1];
+  const n = pts.length, m0 = pts[0].ms, m1 = pts[n - 1].ms;
+  const x = multiDay || !(m1 > m0) ? (i) => pl + (n < 2 ? 0 : i * (Wd - pl - pr) / (n - 1)) : (i) => pl + (pts[i].ms - m0) / (m1 - m0) * (Wd - pl - pr);
+  const y = (v) => pt + (hi - v) * (H - pt - pb) / ((hi - lo) || 1), y0 = y(0);
+  pts.forEach((p, i) => { p.x = x(i); p.y = y(p.v); });
+  TP_CH[key] = { pts, Wd, H };
+  const line = pts.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join("");
+  const area = line + `L${pts[n - 1].x.toFixed(1)},${y0}L${pts[0].x.toFixed(1)},${y0}Z`;
+  let g = "";
+  ticks.forEach((v) => { g += `<text x="${pl - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${taxis(v)}</text>`; });
+  [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i && n > 1).forEach((i) => {
+    g += `<text x="${pts[i].x.toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${esc(pts[i].lab)}</text>`;
+  });
+  const P = DASH_ACCENT;
+  return `<svg class="tp-svg" data-tp-ch="${key}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Cumulative net P&amp;L, ending at ${esc(tfmt(c))}">
+    <defs><clipPath id="${key}A"><rect width="${Wd}" height="${y0}"/></clipPath><clipPath id="${key}B"><rect y="${y0}" width="${Wd}" height="${H}"/></clipPath>
+      <linearGradient id="${key}G" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21a86b" stop-opacity=".42"/><stop offset="1" stop-color="#21a86b" stop-opacity=".04"/></linearGradient>
+      <linearGradient id="${key}R" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4d56" stop-opacity=".42"/><stop offset="1" stop-color="#ef4d56" stop-opacity=".04"/></linearGradient></defs>
+    ${g}
+    <path d="${area}" fill="url(#${key}G)" clip-path="url(#${key}A)"/><path d="${area}" fill="url(#${key}R)" clip-path="url(#${key}B)"/>
+    <line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="${CV("--muted")}" stroke-opacity=".55" stroke-dasharray="3 4"/>
+    <path d="${line}" fill="none" stroke="${P}" stroke-width="2" stroke-linejoin="round"/>
+    <g class="tp-hl" visibility="hidden"><line y1="${pt}" y2="${H - pb}" stroke="${CV("--muted")}" stroke-opacity=".6"/><circle r="4.5" fill="${P}" stroke="${CV("--card")}" stroke-width="2"/></g>
+    <rect x="${pl}" y="0" width="${Wd - pl - pr}" height="${H}" fill="transparent"/>
+  </svg>`;
+}
+
+/* ---------- tables ---------- */
+const COLV = {
+  open: (t, all) => all ? fmtDT(t.open) : t.open.slice(11, 19),
+  sym: (t) => `<b>${esc(t.sym)}</b>`,
+  side: (t) => `<span class="tp-side-tag ${t.side === "Sell" ? "short" : "long"}">${t.side === "Sell" ? "SHORT" : "LONG"}</span>`,
+  qty: (t) => t.vol === null ? "–" : t.vol,
+  entry: (t) => t.op === null ? "–" : t.op,
+  exit: (t) => t.cp === null ? "–" : t.cp,
+  dur: (t) => holdTxt(t.mins),
+  fees: (t) => money(-(t.com + t.swap)),
+  net: (t) => tfmt(tval(t)),
+  tags: (t) => tagPills(t.date)
+};
+const SORTV = { open: (t) => t.open, sym: (t) => t.sym, side: (t) => t.side, qty: (t) => t.vol || 0, entry: (t) => t.op || 0, exit: (t) => t.cp || 0, dur: (t) => t.mins, fees: (t) => -(t.com + t.swap), net: (t) => tval(t) };
+const NUMC = { qty: 1, entry: 1, exit: 1, fees: 1, net: 1 };
+function tradeTable(list, all) {
+  const cols = TP_COLS.filter((c) => TP.cols.has(c[0]));
+  const head = cols.map(([k, l]) => {
+    const nc = NUMC[k] ? "num" : "";
+    if (!all || !SORTV[k]) return `<th class="${nc}" scope="col">${esc(l)}</th>`;
+    const on = TP.sort.key === k, dir = on ? (TP.sort.dir > 0 ? "ascending" : "descending") : "none";
+    return `<th class="${nc}" scope="col" aria-sort="${dir}"><button type="button" data-tp-sort="${k}">${esc(l)}<span class="tp-sort" aria-hidden="true">${on ? (TP.sort.dir > 0 ? "▲" : "▼") : ""}</span></button></th>`;
+  }).join("") + `<th scope="col"><span class="sr-only" style="position:absolute;left:-9999px">Details</span></th>`;
+  const rows = list.map((t) => `<tr class="tp-row" data-edit="${esc(t.id)}">${cols.map(([k]) => {
+    const v = tval(t), c = k === "net" ? " " + cls(v) : "";
+    return `<td class="${NUMC[k] ? "num" : ""}${c}">${COLV[k](t, all)}</td>`;
+  }).join("")}<td><button type="button" class="tp-open" data-edit="${esc(t.id)}" aria-label="Open details of the ${esc(t.sym)} trade closed ${esc(fmtDT(t.close))}">Details</button></td></tr>`).join("");
+  return `<div class="tp-tablewrap"><table class="tp-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ---------- cards ---------- */
+function chevBtn(key, label) {
+  const open = TP.open.has(key);
+  return `<button type="button" class="tp-chev-btn" data-tp-toggle="${key}" aria-expanded="${open}" aria-controls="tpx-${key}" aria-label="${open ? "Hide" : "Show"} details: ${esc(label)}"><i data-lucide="chevron-right" aria-hidden="true"></i></button>`;
+}
+function dayCard(k, list) {
+  const key = "d" + k, label = longDate(k), net = groupNet(list), n = dnGet(k), cnt = n.tags.length + (n.note ? 1 : 0), open = TP.open.has(key);
+  return `<section class="tp-card${open ? " open" : ""}" id="tpc-${key}" data-day="${k}" aria-label="${esc(label)}">
+    <div class="tp-ch">${chevBtn(key, label)}<span class="tp-date">${esc(label)}</span><span class="tp-dot" aria-hidden="true"></span><span class="tp-net ${netCls(net)}">Net P&amp;L ${tfmt(net)}</span>
+      <div class="tp-acts">
+        <button type="button" class="tp-ic" data-tp-note="${k}" data-tp-focus="tags" aria-label="Add a tag or note to ${esc(label)}" title="Add tag or note"><i data-lucide="plus" aria-hidden="true"></i></button>
+        <button type="button" class="tp-ic tp-bare tp-tagic" data-tp-note="${k}" data-tp-focus="tags" aria-label="Tags and notes for ${esc(label)}: ${cnt}" title="${n.tags.length ? esc(n.tags.join(", ")) : "Tags & notes"}"><i data-lucide="tags" aria-hidden="true"></i>${cnt ? `<span class="tp-badge" aria-hidden="true">${cnt}</span>` : ""}</button>
+        <span class="tp-strat" title="Strategy (coming soon)" aria-hidden="true"><i data-lucide="target"></i></span>
+        <button type="button" class="tp-ic tp-bare" data-tp-replay="${k}" aria-label="Open Trade Replay for ${esc(label)}" title="Trade Replay"><i data-lucide="play" aria-hidden="true"></i></button>
+        <button type="button" class="tp-btn tp-sm" data-tp-note="${k}"><i data-lucide="notebook-pen" aria-hidden="true"></i>View note</button>
+      </div></div>
+    <div class="tp-body"><div class="tp-chart">${tpChart(key, list, false)}</div><div class="tp-stats">${statsHtml(tpStats(list), list)}</div></div>
+    ${open ? `<div id="tpx-${key}">${n.note ? `<div class="tp-notetxt">${esc(n.note)}</div>` : ""}${tradeTable(list.slice().sort((a, b) => (a.open < b.open ? -1 : a.open > b.open ? 1 : 0)), false)}</div>` : ""}
+  </section>`;
+}
+function weekCard(k, list) {
+  const key = "w" + k, label = weekLabel(k), net = groupNet(list), open = TP.open.has(key);
+  let rows = "";
+  if (open) {
+    const days = Array.from(new Set(list.map((t) => t.date))).sort();
+    rows = `<div id="tpx-${key}" class="tp-tablewrap"><table class="tp-table"><thead><tr><th scope="col">Day</th><th scope="col" class="num">Net P&amp;L</th><th scope="col" class="num">Trades</th><th scope="col" class="num">Win Rate</th></tr></thead><tbody>${days.map((d) => {
+      const dl = list.filter((t) => t.date === d), v = groupNet(dl), s = tpStats(dl);
+      return `<tr class="tp-row" data-tp-goday="${d}" tabindex="0" role="link" aria-label="Open ${esc(longDate(d))} in Day view"><td><b>${esc(longDate(d))}</b></td><td class="num ${cls(v)}">${tfmt(v)}</td><td class="num">${s.n}</td><td class="num">${s.wr}%</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
+  return `<section class="tp-card${open ? " open" : ""}" id="tpc-${key}" data-week="${k}" aria-label="${esc(label)}">
+    <div class="tp-ch">${chevBtn(key, label)}<span class="tp-date">${esc(label)}</span><span class="tp-dot" aria-hidden="true"></span><span class="tp-net ${netCls(net)}">Net P&amp;L ${tfmt(net)}</span></div>
+    <div class="tp-body"><div class="tp-chart">${tpChart(key, list, true)}</div><div class="tp-stats">${statsHtml(tpStats(list), list)}</div></div>
+    ${rows}
+  </section>`;
+}
+function allView(list) {
+  const s = TP.sort, f = SORTV[s.key] || SORTV.open;
+  const sorted = list.slice().sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir; });
+  const pages = Math.max(1, Math.ceil(sorted.length / TP_PAGE));
+  TP.page = Math.min(TP.page, pages - 1);
+  const from = TP.page * TP_PAGE, part = sorted.slice(from, from + TP_PAGE);
+  return `<section class="tp-card" aria-label="Summary"><div class="tp-sumbar tp-stats">${statsHtml(tpStats(list), list, true)}</div></section>
+    <section class="tp-card" aria-label="All trades">${tradeTable(part, true)}
+      <div class="tp-pager"><span>Showing ${from + 1}–${from + part.length} of ${sorted.length} trades</span>
+        <div><button type="button" class="tp-btn tp-sm" data-tp-page="-1" ${TP.page ? "" : "disabled"} aria-label="Previous page">&#8249; Previous</button><span style="align-self:center">Page ${TP.page + 1} of ${pages}</span><button type="button" class="tp-btn tp-sm" data-tp-page="1" ${TP.page < pages - 1 ? "" : "disabled"} aria-label="Next page">Next &#8250;</button></div></div>
+    </section>`;
+}
+
+/* ---------- calendar ---------- */
+function tpCalendar(list) {
+  const days = {}; list.forEach((t) => { days[t.date] = (days[t.date] || 0) + t.pnl; });
+  if (!TP.cal) { const last = list.length ? list[list.length - 1].date : ymd(new Date()); TP.cal = new Date(+last.slice(0, 4), +last.slice(5, 7) - 1, 1); }
+  const yy = TP.cal.getFullYear(), mm = TP.cal.getMonth(), first = new Date(yy, mm, 1).getDay(), nd = new Date(yy, mm + 1, 0).getDate(), today = ymd(new Date());
+  let h = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => `<span class="wd" aria-hidden="true">${d}</span>`).join("");
+  for (let i = 0; i < first; i++) h += "<span></span>";
+  for (let d = 1; d <= nd; d++) {
+    const k = ymd(new Date(yy, mm, d)), v = days[k], has = v !== undefined;
+    const c = (has ? " has " + (r2(v) > 0 ? "w" : r2(v) < 0 ? "l" : "z") : "") + (k === today ? " today" : "");
+    h += has ? `<button type="button" class="cd${c}" data-tp-cal="${k}" aria-label="${esc(longDate(k))}: net P&amp;L ${esc(money(v))}">${d}<i aria-hidden="true"></i></button>`
+      : `<span class="cd${c}">${d}</span>`;
+  }
+  return `<div class="tp-calh"><button type="button" data-tp-mon="-1" aria-label="Previous month">&#8249;</button><b aria-live="polite">${TP.cal.toLocaleString("en-US", { month: "long", year: "numeric" })}</b><button type="button" data-tp-mon="1" aria-label="Next month">&#8250;</button></div><div class="tp-calg">${h}</div>`;
+}
+
+/* ---------- toolbar + URL ---------- */
+function tpSyncShell() {   // keep the top bar's own filter boxes showing the same choices
+  const set = (id, v) => { const e = $id(id); if (e && e.value !== v) e.value = v; };
+  set("fltSym", FILTER.sym); set("fltSide", FILTER.side); set("fltRes", FILTER.res); set("drFrom", FILTER.from || ""); set("drTo", FILTER.to || "");
+  const r = document.querySelector(`input[name="jdr"][value="${FILTER.range}"]`); if (r) r.checked = true;
+  const dc = $id("drCustom"); if (dc) dc.hidden = FILTER.range !== "custom";
+}
+function tpWriteUrl() {
+  const p = new URLSearchParams(location.search);
+  const sp = (k, v) => { if (v) p.set(k, v); else p.delete(k); };
+  sp("tab", TP.tab !== "day" ? TP.tab : ""); sp("sym", FILTER.sym); sp("side", FILTER.side); sp("res", FILTER.res); sp("tag", TP.tag);
+  sp("range", FILTER.range !== "all" ? FILTER.range : ""); sp("from", FILTER.range === "custom" ? FILTER.from : ""); sp("to", FILTER.range === "custom" ? FILTER.to : ""); sp("unit", TP.unit || "");
+  const qs = p.toString(), url = location.pathname + (qs ? "?" + qs : "") + location.hash;
+  if (url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
+}
+(function tpReadUrl() {
+  const p = new URLSearchParams(location.search), g = (k) => (p.get(k) || "").slice(0, 60);
+  if (["day", "week", "all"].indexOf(g("tab")) >= 0) TP.tab = g("tab");
+  if (g("unit") === "r" || g("unit") === "ticks") TP.unit = g("unit");
+  TP.tag = g("tag");
+  const D8 = /^\d{4}-\d{2}-\d{2}$/;
+  FILTER = Object.assign({}, FILTER, {
+    sym: g("sym"), side: ["Buy", "Sell"].indexOf(g("side")) >= 0 ? g("side") : "", res: ["win", "loss", "be"].indexOf(g("res")) >= 0 ? g("res") : "",
+    range: RANGE_LABEL[g("range")] !== undefined ? g("range") : "all", from: D8.test(g("from")) ? g("from") : "", to: D8.test(g("to")) ? g("to") : ""
+  });
+})();
+function tpToolbar() {
+  $id("tpUnitLabel").textContent = (TP_UNITS.find((u) => u[0] === tpUnit()) || TP_UNITS[0])[1];
+  const nF = ["sym", "side", "res"].filter((k) => FILTER[k]).length + (TP.tag ? 1 : 0);
+  $id("tpFltLabel").textContent = nF ? `Filters (${nF})` : "Filters";
+  $id("tpDrLabel").textContent = FILTER.range === "custom" ? `${FILTER.from ? fmtD(FILTER.from) : "…"} – ${FILTER.to ? fmtD(FILTER.to) : "…"}` : (FILTER.range === "all" ? "Date range" : RANGE_LABEL[FILTER.range]);
+  const a = $id("tpAcct"), src = $id("acctSel");
+  a.innerHTML = src.innerHTML || `<option value="all">All accounts</option>`; a.value = src.value || "all"; a.hidden = false;
+  document.querySelectorAll("#v-trades [data-tab]").forEach((b) => { const on = b.dataset.tab === TP.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+}
+
+/* ---------- draw the page ---------- */
+function renderTrades() {
+  TP.ready = true;
+  const list = tpList();
+  tpToolbar(); tpSyncShell(); tpWriteUrl();
+  $id("tpCal").innerHTML = tpCalendar(list);
+  const L = $id("tpList");
+  if (!list.length) {
+    L.innerHTML = `<div class="tp-card tp-empty"><b>No trades for this period</b>Change the filters or date range, or add a trade.<br><button type="button" class="tp-btn tp-primary" data-tp-add><i data-lucide="plus" aria-hidden="true"></i>Add trade</button></div>`;
+  } else if (TP.tab === "all") {
+    L.innerHTML = allView(list);
+  } else {
+    const groups = {};
+    list.forEach((t) => { const k = TP.tab === "week" ? weekStart(t.date) : t.date; (groups[k] = groups[k] || []).push(t); });
+    L.innerHTML = Object.keys(groups).sort().reverse().map((k) => TP.tab === "week" ? weekCard(k, groups[k]) : dayCard(k, groups[k])).join("");
+  }
+  if (window.JShell) window.JShell.icons();
+}
+function tpSetTab(tab, focus) {
+  if (TP.tab === tab) return;
+  TP.tab = tab; TP.page = 0; renderTrades();
+  if (focus) $id("tpTab-" + tab).focus();
+}
+function tpFlash(el) { if (!el) return; el.scrollIntoView({ block: "start", behavior: "smooth" }); el.classList.add("tp-flash"); setTimeout(() => el.classList.remove("tp-flash"), 1800); }
+function tpGoDay(k) {
+  if (TP.tab === "all") tpSetTab("day");
+  const id = TP.tab === "week" ? "tpc-w" + weekStart(k) : "tpc-d" + k;
+  tpFlash($id(id));
+}
+
+/* ---------- popovers ---------- */
+const TP_POPS = [["tpColsBtn", "tpColsPop"], ["tpUnitBtn", "tpUnitPop"], ["tpFltBtn", "tpFltPop"], ["tpDrBtn", "tpDrPop"]];
+function tpClosePops(except) { TP_POPS.forEach(([b, p]) => { if (p !== except) { $id(p).hidden = true; $id(b).setAttribute("aria-expanded", "false"); } }); }
+function tpFillPop(p) {
+  if (p === "tpColsPop") $id(p).innerHTML = `<div style="font-size:11.5px;font-weight:600;color:var(--text3);padding:0 2px 4px">Table columns</div>` + TP_COLS.map(([k, l]) => `<label><input type="checkbox" data-tp-col="${k}" ${TP.cols.has(k) ? "checked" : ""}> ${esc(l)}</label>`).join("");
+  if (p === "tpUnitPop") $id(p).innerHTML = TP_UNITS.map(([k, l]) => {
+    const dis = k === "pct" && !pctReady;
+    return `<button type="button" role="menuitemradio" aria-checked="${tpUnit() === k}" data-tp-unit="${k}" ${dis ? "disabled" : ""} title="${dis ? "Add a starting capital in Accounts to see %" : ""}">${l}${k === "ticks" ? "<small>gold, silver, FX, BTC/ETH</small>" : ""}</button>`;
+  }).join("");
+  if (p === "tpFltPop") {
+    $id("tpFSym").innerHTML = $id("fltSym").innerHTML; $id("tpFSym").value = FILTER.sym;
+    $id("tpFSide").value = FILTER.side; $id("tpFRes").value = FILTER.res;
+    const tags = Array.from(new Set([].concat(...Object.values(DN).map((x) => x.tags || [])))).sort();
+    $id("tpFTag").innerHTML = `<option value="">All tags</option>` + tags.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+    $id("tpFTag").value = tags.indexOf(TP.tag) >= 0 ? TP.tag : "";
+  }
+  if (p === "tpDrPop") {
+    $id("tpDrList").innerHTML = TP_RANGES.map(([k, l]) => `<label><input type="radio" name="tpdr" value="${k}" ${FILTER.range === k ? "checked" : ""}> ${l}</label>`).join("");
+    $id("tpDrFrom").value = FILTER.from || ""; $id("tpDrTo").value = FILTER.to || ""; $id("tpDrCustom").hidden = FILTER.range !== "custom";
+  }
+}
+TP_POPS.forEach(([b, p]) => $id(b).addEventListener("click", (e) => {
+  e.stopPropagation();
+  const open = $id(p).hidden; tpClosePops(p);
+  if (open) tpFillPop(p);
+  $id(p).hidden = !open; $id(b).setAttribute("aria-expanded", String(open));
+  if (open) { const f = $id(p).querySelector("input,select,button:not(:disabled)"); if (f) f.focus(); }
+}));
+document.addEventListener("click", (e) => { if (!e.target.closest(".tp-dd")) tpClosePops(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") tpClosePops(); });
+$id("tpColsPop").addEventListener("change", (e) => {
+  const c = e.target.closest("[data-tp-col]"); if (!c) return;
+  if (c.checked) TP.cols.add(c.dataset.tpCol); else if (TP.cols.size > 1) TP.cols.delete(c.dataset.tpCol); else c.checked = true;
+  try { localStorage.setItem("ESHOW_TRADES_COLS", JSON.stringify(Array.from(TP.cols))); } catch (ex) { /* optional */ }
+  renderTrades();
+});
+$id("tpUnitPop").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tp-unit]"); if (!b || b.disabled) return;
+  const u = b.dataset.tpUnit; tpClosePops();
+  if (u === "r" || u === "ticks") { TP.unit = u; renderTrades(); return; }
+  TP.unit = null;
+  if (unit !== u) { unit = u; try { localStorage.setItem("ESHOW_JOURNAL_UNIT", unit); } catch (ex) { /* optional */ } render(); } else renderTrades();
+});
+$id("tpFApply").addEventListener("click", () => {
+  TP.tag = $id("tpFTag").value; TP.page = 0;
+  $id("fltSym").value = $id("tpFSym").value; $id("fltSide").value = $id("tpFSide").value; $id("fltRes").value = $id("tpFRes").value;
+  tpClosePops(); $id("fltApply").click();          // same filters as the top bar → every view + the calendar
+});
+$id("tpFClear").addEventListener("click", () => { TP.tag = ""; $id("fltSym").value = ""; $id("fltSide").value = ""; $id("fltRes").value = ""; tpClosePops(); $id("fltApply").click(); });
+$id("tpDrList").addEventListener("change", () => { const r = document.querySelector('input[name="tpdr"]:checked'); $id("tpDrCustom").hidden = !r || r.value !== "custom"; });
+$id("tpDrApply").addEventListener("click", () => {
+  const r = document.querySelector('input[name="tpdr"]:checked'); if (!r) return;
+  const sr = document.querySelector(`input[name="jdr"][value="${r.value}"]`); if (sr) sr.checked = true;
+  $id("drFrom").value = $id("tpDrFrom").value; $id("drTo").value = $id("tpDrTo").value;
+  TP.page = 0; TP.cal = null; tpClosePops(); $id("drApply").click();
+});
+$id("tpAcct").addEventListener("change", (e) => { const s = $id("acctSel"); s.value = e.target.value; TP.cal = null; s.dispatchEvent(new Event("change")); });
+$id("tpAdd").addEventListener("click", () => openEdit(null));
+$id("tpStart").addEventListener("click", () => {
+  const k = ymd(new Date());
+  if (!tpList().some((t) => t.date === k)) { toast("No trades recorded today yet."); return; }
+  if (TP.tab !== "day") tpSetTab("day");
+  tpFlash($id("tpc-d" + k));
+});
+// tabs: click + arrow keys
+const tabsEl = document.querySelector("#v-trades .tp-tabs");
+tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) tpSetTab(b.dataset.tab); });
+tabsEl.addEventListener("keydown", (e) => {
+  const order = ["day", "week", "all"], i = order.indexOf(TP.tab);
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); tpSetTab(order[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3], true); }
+  if (e.key === "Home") { e.preventDefault(); tpSetTab("day", true); } if (e.key === "End") { e.preventDefault(); tpSetTab("all", true); }
+});
+// everything inside the list + calendar
+$id("v-trades").addEventListener("click", (e) => {
+  const t = (s) => e.target.closest(s);
+  let el;
+  if ((el = t("[data-tp-toggle]"))) { const k = el.dataset.tpToggle; if (TP.open.has(k)) TP.open.delete(k); else TP.open.add(k); renderTrades(); if (e.detail === 0) { const b = document.querySelector(`[data-tp-toggle="${k}"]`); if (b) b.focus(); } return; }
+  if ((el = t("[data-tp-note]"))) { openDayNote(el.dataset.tpNote, el.dataset.tpFocus); return; }
+  if ((el = t("[data-tp-replay]"))) { go("replay"); return; }
+  if ((el = t("[data-tp-goday]"))) { tpSetTab("day"); tpGoDay(el.dataset.tpGoday); return; }
+  if ((el = t("[data-tp-cal]"))) { tpGoDay(el.dataset.tpCal); return; }
+  if ((el = t("[data-tp-mon]"))) { TP.cal = new Date(TP.cal.getFullYear(), TP.cal.getMonth() + Number(el.dataset.tpMon), 1); $id("tpCal").innerHTML = tpCalendar(tpList()); return; }
+  if ((el = t("[data-tp-sort]"))) { const k = el.dataset.tpSort; TP.sort = { key: k, dir: TP.sort.key === k ? -TP.sort.dir : (k === "open" || k === "net" ? -1 : 1) }; TP.page = 0; renderTrades(); if (e.detail === 0) { const b = document.querySelector(`[data-tp-sort="${k}"]`); if (b) b.focus(); } return; }
+  if ((el = t("[data-tp-page]"))) { TP.page += Number(el.dataset.tpPage); renderTrades(); $id("tpList").scrollIntoView({ block: "start" }); return; }
+  if ((el = t("[data-tp-add]"))) { openEdit(null); }
+});
+$id("v-trades").addEventListener("keydown", (e) => {
+  const r = e.target.closest("[data-tp-goday]");
+  if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tpSetTab("day"); tpGoDay(r.dataset.tpGoday); }
+});
+// chart hover: nearest point → time + cumulative P&L
+$id("tpList").addEventListener("mousemove", (e) => {
+  const svg = e.target.closest("svg.tp-svg"), tip = $id("tpTip");
+  if (!svg) { tip.hidden = true; return; }
+  const C = TP_CH[svg.dataset.tpCh]; if (!C) return;
+  const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * C.Wd;
+  let best = C.pts[0]; C.pts.forEach((p) => { if (Math.abs(p.x - sx) < Math.abs(best.x - sx)) best = p; });
+  const hl = svg.querySelector(".tp-hl"); hl.setAttribute("visibility", "visible");
+  hl.querySelector("line").setAttribute("x1", best.x); hl.querySelector("line").setAttribute("x2", best.x);
+  hl.querySelector("circle").setAttribute("cx", best.x); hl.querySelector("circle").setAttribute("cy", best.y);
+  tip.innerHTML = `${esc(best.lab)}<b>${esc(tfmt(best.v))}</b>`; tip.hidden = false;
+  tip.style.left = (r.left + best.x / C.Wd * r.width) + "px"; tip.style.top = (r.top + best.y / C.H * r.height) + "px";
+});
+$id("tpList").addEventListener("mouseleave", () => { $id("tpTip").hidden = true; document.querySelectorAll("#tpList .tp-hl").forEach((g) => g.setAttribute("visibility", "hidden")); });
+$id("tpList").addEventListener("mouseout", (e) => { const s = e.target.closest("svg.tp-svg"); if (s && !s.contains(e.relatedTarget)) { $id("tpTip").hidden = true; s.querySelector(".tp-hl").setAttribute("visibility", "hidden"); } });
+
+/* ---------- day note dialog ("+" and "View note") ---------- */
+let dnDay = null;
+function openDayNote(k, focus) {
+  dnDay = k; const n = dnGet(k);
+  $id("dnTitle").textContent = "Day note · " + longDate(k);
+  $id("dnSub").textContent = "Private: only you can see it." + (DN_DB ? "" : " Saved in this browser until supabase_journal_day_notes.sql is run in Supabase.");
+  $id("dnTags").value = n.tags.join(", "); $id("dnNote").value = n.note; $id("dnErr").textContent = "";
+  openModal("dayNoteModal");
+  $id(focus === "tags" ? "dnTags" : "dnNote").focus();
+}
+$id("dnForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const k = dnDay; if (!k) return;
+  const tags = Array.from(new Set($id("dnTags").value.split(",").map((x) => x.trim().slice(0, 40)).filter(Boolean))).slice(0, 20);
+  const note = $id("dnNote").value.trim().slice(0, 8000);
+  if (!tags.length && !note) delete DN[k]; else DN[k] = { note, tags };
+  dnLocalSave(); closeModal("dayNoteModal"); renderTrades();
+  if (!ME) return;
+  try {
+    const q = !tags.length && !note
+      ? supabase.from("journal_day_notes").delete().eq("user_id", ME).eq("day", k)
+      : supabase.from("journal_day_notes").upsert([{ user_id: ME, day: k, note: note || null, tags, updated_at: new Date().toISOString() }], { onConflict: "user_id,day" });
+    const { error } = await q;
+    if (error) throw error;
+    DN_DB = true; toast("Saved.");
+  } catch (ex) { toast("Saved in this browser. To keep day notes on every device, run supabase_journal_day_notes.sql in Supabase."); }
+});
+// before the data arrives on the Trades page: skeleton cards
+function tpSkeleton() { return `<div class="tp-skel-wrap" aria-label="Loading trades"><div class="tp-skel"></div><div class="tp-skel"></div><div class="tp-skel"></div></div>`; }
+// filters hide every trade: the Trades page shows its own "No trades for this period"
+function gateEmpty() {
+  if (!TP.ready || !ACCOUNTS.length || TR.length) return;
+  const tp = VIEW === "trades";
+  $id("content").hidden = !tp; $id("emptyState").hidden = tp;
+  if (tp) renderTrades();
+}
+
 /* ---------- views (sidebar) ---------- */
 // Dashboard, Day View, Trade View, Reports + the "Coming soon" pages (icon row + menu panel)
 function show(v) {
@@ -1087,6 +1595,7 @@ function show(v) {
   if (soon) $id("v-soon").innerHTML = S.soonHtml(v), S.icons();
   else document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
   if (S) S.setActive(v);
+  VIEW = v; gateEmpty();
   const w = document.querySelector(".wrap"); if (w) w.scrollTop = 0;
 }
 const go = (v) => { show(v); history.replaceState(null, "", "#" + v); };
@@ -2006,6 +2515,7 @@ async function load() {
   $id("loading").hidden = true;
   if (!isAdmin) { $id("privateState").hidden = false; return; }   // personal journal: admins only
   $id("sideTools").hidden = false; $id("sideNav").hidden = false; $id("dlWrap").hidden = false;
+  if (VIEW === "trades") { $id("loading").innerHTML = tpSkeleton(); $id("loading").hidden = false; }   // Trades page: skeleton cards while loading
   // your saved name + colours (falls back to this browser's copy until the SQL is run)
   try {
     const p = await supabase.from("journal_profile").select("display_name, theme").eq("user_id", ME).maybeSingle();
@@ -2036,14 +2546,16 @@ async function load() {
       if (!data || data.length < 1000) break;
     }
     ALL = all.map(norm);
+    await loadDayNotes();
   } catch (ex) {
     const m = String(ex && ex.message || "");
+    $id("loading").hidden = true;
     $id("setupState").hidden = false; $id("sideTools").hidden = true;
     if (!/journal_|relation|schema cache|does not exist/i.test(m)) $id("setupState").innerHTML = "<b>Could not load the journal</b>" + esc(m);
     return;
   }
   if (!ACCOUNTS.length) {
-    $id("noAcctState").hidden = false; $id("content").hidden = true;
+    $id("noAcctState").hidden = false; $id("content").hidden = true; $id("loading").hidden = true;
     fillAcctSelects();
     return;
   }
