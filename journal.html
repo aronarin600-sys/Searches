@@ -328,6 +328,34 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
   .flowadd input[type=text]{grid-column:1/-1}
   .acrow{flex-wrap:wrap}.acrow .st{margin-left:0;text-align:left}
 }
+/* ---------- professional text colours on the dashboard ----------
+   Labels, numbers and pills use neutral text (dark on light, light on dark);
+   only profit (green) and loss (red) are coloured. The theme colour never tints words. */
+.badge, .mini .n, .tag.be { background: var(--card2); color: var(--text2); box-shadow: inset 0 0 0 1px var(--line); }
+.rtabs a.on { color: var(--text); }
+.score-num b { color: var(--text); }
+.repnav p.on { background: var(--card2); color: var(--text); }
+.wk .d { background: var(--card2); color: var(--text3); box-shadow: inset 0 0 0 1px var(--line); }
+.wk .d.on { background: var(--card2); color: var(--text2); }
+.editbtn { color: var(--text2); }
+.more:hover, .legal a:hover { color: var(--text); }
+/* ---------- Add / Edit trade: compact side panel next to the left menu ---------- */
+.overlay.jdrawer { justify-content: flex-start; align-items: stretch; padding: 0; background: rgba(10, 12, 20, .32); }
+.overlay.jdrawer .modal { max-width: 440px; width: 100%; height: 100vh; max-height: 100vh; border-radius: 0 14px 14px 0; margin-left: 280px; display: flex; flex-direction: column; box-shadow: 18px 0 50px rgba(0, 0, 0, .28); animation: jdrIn .2s ease-out; }
+.app.jcollapsed ~ .overlay.jdrawer .modal { margin-left: 56px; }
+.overlay.jdrawer .modal .body { flex: 1; overflow-y: auto; }
+.overlay.jdrawer .modal .foot { margin-top: 0; }
+.overlay.jdrawer .fgrid { gap: 8px 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.overlay.jdrawer .fgrid > div { min-width: 0; }
+.overlay.jdrawer .fgrid input, .overlay.jdrawer .fgrid select, .overlay.jdrawer .fgrid textarea { min-width: 0; max-width: 100%; }
+.overlay.jdrawer .fgrid textarea { min-height: 64px; }
+@keyframes jdrIn { from { transform: translateX(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .overlay.jdrawer .modal { animation: none; } }
+@media (max-width: 900px) { .overlay.jdrawer .modal, .app.jcollapsed ~ .overlay.jdrawer .modal { margin-left: 56px; max-width: none; width: calc(100% - 56px); } }
+.autotag { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text2); background: var(--card2); box-shadow: inset 0 0 0 1px var(--line); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.autotag.off { opacity: .45; text-decoration: line-through; }
+.autohint { font-size: 11.5px; color: var(--text3); margin-top: -2px; min-height: 14px; }
+.autohint button { border: none; background: none; padding: 0; font: inherit; color: var(--text); text-decoration: underline; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="journal-shell.css">
 </head>
@@ -467,28 +495,29 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
   </div>
 </div>
 
-<!-- ===== ADD / EDIT TRADE ===== -->
-<div class="overlay" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+<!-- ===== ADD / EDIT TRADE (side panel on the left) ===== -->
+<div class="overlay jdrawer" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
   <div class="modal">
     <h3 id="edTitle">Edit Trade</h3>
     <div class="sub" id="edSub"></div>
     <form class="body" id="edForm" novalidate>
       <div class="fgrid">
         <div class="full"><label for="fAcc">Account *</label><select id="fAcc"></select></div>
-        <div><label for="fOpen">Open time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
-        <div><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose" required></div>
         <div><label for="fSym">Symbol *</label><input type="text" id="fSym" maxlength="30" required placeholder="XAUUSD"></div>
         <div><label for="fSide">Side *</label><select id="fSide"><option>Buy</option><option>Sell</option></select></div>
-        <div><label for="fVol">Lots</label><input type="number" step="0.01" min="0" id="fVol"></div>
-        <div><label for="fR">R-Multiple</label><input type="number" step="0.01" id="fR" placeholder="e.g. 2 or -1"></div>
-        <div><label for="fOp">Open price</label><input type="number" step="any" id="fOp"></div>
-        <div><label for="fCp">Close price</label><input type="number" step="any" id="fCp"></div>
+        <div><label for="fVol">Lot size</label><input type="number" step="0.01" min="0" id="fVol" placeholder="e.g. 7"></div>
+        <div><label for="fOp">Entry price</label><input type="number" step="any" id="fOp" placeholder="e.g. 3751"></div>
+        <div><label for="fCp">Exit price</label><input type="number" step="any" id="fCp" placeholder="e.g. 3752"></div>
+        <div><label for="fProfit">Profit ($) * <em class="autotag" id="fAutoTag">auto</em></label><input type="number" step="0.01" id="fProfit" required></div>
+        <div class="full autohint" id="fAutoHint"></div>
         <div><label for="fSl">Stop loss</label><input type="number" step="any" id="fSl"></div>
         <div><label for="fTp">Take profit</label><input type="number" step="any" id="fTp"></div>
-        <div><label for="fProfit">Profit ($) *</label><input type="number" step="0.01" id="fProfit" required></div>
+        <div><label for="fR">R-Multiple</label><input type="number" step="0.01" id="fR" placeholder="auto from stop loss"></div>
         <div><label for="fCom">Commission ($)</label><input type="number" step="0.01" id="fCom" placeholder="e.g. -7.00"></div>
         <div><label for="fSwap">Swap ($)</label><input type="number" step="0.01" id="fSwap"></div>
         <div style="align-self:end" class="netline">Net P&amp;L: <b id="fNet">$0.00</b></div>
+        <div><label for="fOpen">Open time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
+        <div><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose" required></div>
         <div class="full"><label for="fNotes">Notes</label><textarea id="fNotes" maxlength="4000" placeholder="Setup, reason for entry, mistakes, lessons…"></textarea></div>
       </div>
       <div class="ferr" id="edErr"></div>
@@ -894,7 +923,7 @@ function cal() {
   $id("mlabel").textContent = cur.toLocaleString("en-US", { month: "long", year: "numeric" });
   const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7)));
   const mt = aggDays(mKeys);
-  $id("mstats").innerHTML = `Monthly stats: <b style="background:${mt < 0 ? "var(--redbg)" : "var(--greenbg)"};color:${mt < 0 ? "var(--red)" : "var(--green)"}">${shortU(mt)}</b><b style="background:var(--accent-soft);color:var(--accent)">${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</b>`;
+  $id("mstats").innerHTML = `Monthly stats: <b style="background:${mt < 0 ? "var(--redbg)" : "var(--greenbg)"};color:${mt < 0 ? "var(--red)" : "var(--green)"}">${shortU(mt)}</b><b style="background:var(--card2);color:var(--text2);border:1px solid var(--line)">${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</b>`;
   let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="dn">${d}</div>`).join("");
   for (let i = first; i > 0; i--) h += `<div class="day x"><span class="n">${prevNd - i + 1}</span></div>`;
   const wk = [];
@@ -1044,21 +1073,60 @@ const F = (id) => $id(id);
 const toLocalInput = (s) => s ? s.slice(0, 19).replace(" ", "T") : "";
 function updateNet() { const n = (Number(F("fProfit").value) || 0) + (Number(F("fCom").value) || 0) + (Number(F("fSwap").value) || 0); F("fNet").textContent = money(r2(n)); F("fNet").className = cls(n); }
 ["fProfit", "fCom", "fSwap"].forEach((id) => F(id).addEventListener("input", updateNet));
+/* ---------- automatic profit (and R) from lot size, entry and exit ----------
+   Gold: 1 lot = 100 oz → 7 lots, 3751 → 3752 (Buy) = 1.00 × 7 × 100 = $700.00
+   Silver: 1 lot = 5,000 oz · …USD pairs (EURUSD, GBPUSD…): 1 lot = 100,000 · BTC/ETH USD: 1 lot = 1 coin */
+const contractSize = (sym) => {
+  const s = String(sym || "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (/XAU|GOLD/.test(s)) return 100;
+  if (/XAG|SILVER/.test(s)) return 5000;
+  if (/^(BTC|ETH)USD/.test(s)) return 1;
+  if (/^[A-Z]{3}USD/.test(s)) return 100000;
+  return null;   // other symbols (USDJPY, indices…): type the profit yourself
+};
+let profitManual = false, rManual = false;
+function autoProfit() {
+  const hint = $id("fAutoHint"), tag = $id("fAutoTag");
+  const op = numOrNull(F("fOp").value), cp = numOrNull(F("fCp").value), lots = numOrNull(F("fVol").value), cs = contractSize(F("fSym").value);
+  const dir = F("fSide").value === "Sell" ? -1 : 1;
+  tag.classList.toggle("off", profitManual || !cs);
+  if (!cs) { hint.textContent = "Automatic profit works for gold, silver, …USD pairs and BTC/ETH. For this symbol, type the profit."; return; }
+  if (op === null || cp === null || !lots) { hint.textContent = "Enter the lot size, entry and exit price — the profit is calculated for you."; return; }
+  const move = (cp - op) * dir, p = r2(move * lots * cs);
+  const mv = (move >= 0 ? "+" : "−") + Math.abs(+move.toFixed(5));
+  if (profitManual) {
+    hint.innerHTML = `Calculated: ${esc(money(p))} — you typed your own profit. <button type="button" id="fUseAuto">Use calculated</button>`;
+    $id("fUseAuto").onclick = () => { profitManual = false; autoProfit(); };
+  } else {
+    F("fProfit").value = p.toFixed(2);
+    hint.textContent = `${lots} lot${lots === 1 ? "" : "s"} × ${mv} × ${cs.toLocaleString("en-US")} = ${money(p)}`;
+  }
+  // R-multiple from the stop loss (only if you have not typed one)
+  const sl = numOrNull(F("fSl").value);
+  if (!rManual && sl) { const risk = dir > 0 ? op - sl : sl - op; F("fR").value = risk > 0 ? r2(move / risk) : ""; }
+  updateNet();
+}
+["fOp", "fCp", "fVol", "fSl", "fSym"].forEach((id) => F(id).addEventListener("input", autoProfit));
+F("fSide").addEventListener("change", autoProfit);
+F("fProfit").addEventListener("input", () => { profitManual = F("fProfit").value.trim() !== ""; if (!profitManual) autoProfit(); else { $id("fAutoTag").classList.add("off"); } });
+F("fR").addEventListener("input", () => { rManual = F("fR").value.trim() !== ""; });
+const nowLocal = () => { const d = new Date(); d.setSeconds(0, 0); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
 function openEdit(t) {
   if (!ACCOUNTS.length) { openAccounts(true); return; }
   editing = t || null;
   F("fAcc").value = t && t.acc ? t.acc : (sel !== "all" ? sel : ACCOUNTS[0].id);
   $id("edTitle").textContent = t ? "Edit Trade" : "Add Trade";
   $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your MT5 server time.";
-  F("fOpen").value = t ? toLocalInput(t.open) : ""; F("fClose").value = t ? toLocalInput(t.close) : "";
+  F("fOpen").value = t ? toLocalInput(t.open) : nowLocal(); F("fClose").value = t ? toLocalInput(t.close) : nowLocal();
   F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
   F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
   F("fOp").value = t && t.op !== null ? t.op : ""; F("fCp").value = t && t.cp !== null ? t.cp : "";
   F("fSl").value = t && t.sl !== null ? t.sl : ""; F("fTp").value = t && t.tp !== null ? t.tp : "";
   F("fProfit").value = t ? t.profit : ""; F("fCom").value = t ? t.com : ""; F("fSwap").value = t ? t.swap : "";
   F("fNotes").value = t ? t.notes : "";
+  profitManual = !!t; rManual = !!(t && t.r !== null);
   $id("edDelete").hidden = !t; $id("edErr").textContent = "";
-  updateNet();
+  updateNet(); autoProfit();
   openModal("editModal");
 }
 document.addEventListener("click", (e) => {
