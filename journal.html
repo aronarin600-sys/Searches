@@ -61,7 +61,7 @@ a{color:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .widgets{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
 .wt{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:10px}
-.wt .q{width:13px;height:13px;border:1px solid #c3c5d4;border-radius:50%;font-size:9px;display:grid;place-items:center;color:#a5a8bb;cursor:help}
+.wt .q{width:13px;height:13px;border:1px solid var(--line);border-radius:50%;font-size:9px;display:grid;place-items:center;color:var(--muted);cursor:help}
 .badge{background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px}
 .val{font-size:22px;font-weight:700}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -69,7 +69,7 @@ a{color:inherit}
 .mini{display:flex;gap:6px;margin-top:2px;justify-content:center}
 .mini b{font-size:10px;font-weight:600;border-radius:10px;padding:1px 7px}
 .mini .g{background:var(--greenbg);color:var(--green)}.mini .n{background:var(--accent-soft);color:var(--accent)}.mini .r{background:var(--redbg);color:var(--red)}
-.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:#eee}
+.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:var(--line2)}
 .bar .g{background:var(--green)}.bar .r{background:var(--red)}
 .barl{display:flex;justify-content:space-between;font-size:11px;font-weight:600}
 svg text{font-family:inherit;font-size:10px;fill:var(--muted)}
@@ -95,7 +95,7 @@ svg text{font-family:inherit;font-size:10px;fill:var(--muted)}
 /* ---------- CALENDAR ---------- */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
 .calnav{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
-.calnav button{border:1px solid var(--line);background:var(--card);border-radius:7px;width:28px;height:28px;cursor:pointer;color:#555;font-size:15px}
+.calnav button{border:1px solid var(--line);background:var(--card);border-radius:7px;width:28px;height:28px;cursor:pointer;color:var(--text2);font-size:15px}
 .calnav .today{width:auto;height:28px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:11px;font-weight:600;background:var(--card);cursor:pointer;font-family:inherit;color:var(--text)}
 .mstats{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .mstats b{font-size:11px;padding:2px 8px;border-radius:6px}
@@ -111,14 +111,14 @@ svg text{font-family:inherit;font-size:10px;fill:var(--muted)}
 .day.l{background:var(--redbg);border-color:var(--redbd)}
 .day.b{background:var(--accent-soft);border-color:var(--accent-line)}
 .day.nt{background:var(--card2);border-color:var(--line2)}
-.day.nt .t{color:#9a9db2}
+.day.nt .t{color:var(--muted)}
 .day.x{background:var(--card2);border-color:var(--line2)}
-.day.x .n{color:#c5c7d4}
+.day.x .n{color:var(--muted);opacity:.6}
 .day.today-cell{box-shadow:inset 0 0 0 2px var(--accent2)}
 .weeks{display:grid;gap:6px;padding-top:30px;align-content:start}
 .wk{height:92px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
 .wk .l{font-size:11px;color:var(--muted)}.wk .a{font-size:14px;font-weight:700;margin:3px 0}
-.wk .d{font-size:10px;color:#fff;background:#b6b9cc;border-radius:5px;padding:1px 6px;align-self:flex-start}
+.wk .d{font-size:10px;color:#fff;background:var(--muted);border-radius:5px;padding:1px 6px;align-self:flex-start}
 .wk .d.on{background:var(--accent)}
 
 /* ---------- TABLES ---------- */
@@ -219,7 +219,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .flowadd{display:grid;grid-template-columns:140px 130px 1fr auto;gap:8px;margin-top:8px}
 .flowadd input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;min-width:0}
 .detect{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--card2);color:var(--text2);font-size:12.5px;line-height:1.6}
-.detect.warn{background:#fff6e6}
+.detect.warn{background:var(--accent-soft)}
 .acctcol{font-size:11px;color:var(--text3);white-space:nowrap}
 .chk{display:flex !important;gap:8px;align-items:flex-start;font-weight:400 !important;font-size:12.5px !important;color:var(--text2) !important;line-height:1.5;cursor:pointer}
 .chk input{width:16px !important;height:16px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
@@ -669,7 +669,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 <div class="overlay" id="setModal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="modal">
     <h3 id="stTitle">Name &amp; Colours</h3>
-    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the left side (menu and icon bar) and the buttons. The dashboard always stays clean white.</div>
+    <div class="sub">Your picture and name appear in the journal; your name also appears on every download. Colours change the left side (menu and icon bar) and the Add Trade button only. Use the moon / sun button in the top bar to switch the whole journal between dark and light.</div>
     <form class="body" id="setForm" novalidate>
       <div class="fgrid">
         <div class="full stprof">
@@ -2033,8 +2033,10 @@ let ME = null, PROFILE = { name: "", theme: null }, SYNC_READY = false;
 // Colour themes (as at the start): each theme colours the whole journal — menu, icon bar,
 // page, cards and the highlight colour of buttons. Text turns black on light colours
 // and light on dark colours, so it is always readable.
-// the dashboard itself is always a clean white area with black text
+// the dashboard is clean white with black text (light mode) or fully dark (dark mode, sun / moon button
+// in the top bar); the colour themes never change it
 const DASH_BG = "#f7f8fb";
+const DASH = { light: { bg: DASH_BG, card: "#ffffff" }, dark: { bg: "#111318", card: "#1a1d24" } };
 const DASH_ACCENT = "#6e56f8";   // fixed dashboard highlight colour (never follows the theme)
 const THEMES = {
   violet: { name: "Violet", side: "#1b1838", accent: "#6e56f8" },
@@ -2056,7 +2058,8 @@ function cleanTheme(t) {
   const side = pick("side");
   let accent = pick("accent");
   if (/^#10b981$/i.test(accent)) accent = "#21a86b";   // the old bright green → the calmer original green
-  return { side, rail: HEX.test(o.rail) ? o.rail : mixHex(side, "#000000", 0.45), accent, bg: DASH_BG, card: "#ffffff" };
+  const mode = o.mode === "dark" ? "dark" : "light";
+  return { side, rail: HEX.test(o.rail) ? o.rail : mixHex(side, "#000000", 0.45), accent, mode, bg: DASH[mode].bg, card: DASH[mode].card };
 }
 function applyTheme(t) {
   t = cleanTheme(t);
@@ -2074,6 +2077,8 @@ function applyTheme(t) {
   set("--greenbg", mixHex(t.card, "#21a86b", dark ? 0.22 : 0.15)); set("--greenbd", mixHex(t.card, "#21a86b", 0.45));
   set("--redbg", mixHex(t.card, "#ef4d56", dark ? 0.22 : 0.13)); set("--redbd", mixHex(t.card, "#ef4d56", 0.42));
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  document.documentElement.dataset.dash = t.mode;
+  set("--dash-accent-dim", dark ? mixHex(t.bg, DASH_ACCENT, 0.28) : "#e9e5fe");
   // icon bar, menu panel and top bar follow the same theme; text adjusts so it stays readable
   const sideDark = isDark(t.side), pageDark = isDark(t.bg), railDark = isDark(t.rail);
   const pageText = pageDark ? "#ffffff" : "#0f172a";
@@ -2108,10 +2113,22 @@ const ACC = () => getComputedStyle(document.documentElement).getPropertyValue("-
 const CV = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 try { const c = JSON.parse(localStorage.getItem("ESHOW_JOURNAL_PROFILE") || "null"); if (c) { PROFILE = { name: String(c.name || "").slice(0, 60), theme: c.theme || null, photo: PHOTO_OK.test(c.photo || "") ? c.photo : null }; applyTheme(PROFILE.theme); applyName(); } } catch (e) { /* optional */ }
 const cacheProfile = () => { try { localStorage.setItem("ESHOW_JOURNAL_PROFILE", JSON.stringify(PROFILE)); } catch (e) { /* optional */ } };
+// sun / moon button: the whole journal dark or light (kept with your settings; colour themes stay left-side only)
+document.addEventListener("jshell:togglemode", async () => {
+  const t = cleanTheme(PROFILE.theme);
+  PROFILE.theme = Object.assign({}, PROFILE.theme || {}, { side: t.side, rail: t.rail, accent: t.accent, mode: t.mode === "dark" ? "light" : "dark" });
+  cacheProfile(); applyTheme(PROFILE.theme);
+  if (!$id("content").hidden) render();
+  if (!ME) return;
+  try {
+    const saved = Object.assign({}, PROFILE.theme, PROFILE.photo ? { photo: PROFILE.photo } : {});
+    await supabase.from("journal_profile").upsert([{ user_id: ME, display_name: PROFILE.name || null, theme: saved, updated_at: new Date().toISOString() }], { onConflict: "user_id" });
+  } catch (e) { /* kept in this browser */ }
+});
 
 let stBefore = null, stPhoto = null;
 const PICK = { side: "cSide", rail: "cRail", accent: "cAccent" };
-function pickerTheme() { const t = {}; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
+function pickerTheme() { const t = { mode: cleanTheme(PROFILE.theme).mode }; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
 function setPickers(t) { Object.keys(PICK).forEach((k) => { $id(PICK[k]).value = t[k]; }); }
 function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", Object.keys(PICK).every((k) => p[k] === t[k])); }); }
 function showStPhoto() { const el = $id("stPhoto"); if (stPhoto) { el.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = stPhoto; el.appendChild(im); } else el.textContent = ($id("sName").value.trim() || "T").charAt(0).toUpperCase(); $id("sPhotoRemove").hidden = !stPhoto; }

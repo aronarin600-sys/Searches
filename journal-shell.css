@@ -177,3 +177,5 @@ body { background: var(--sh-page); overflow: hidden; }
 .jadd-btn.jadd-primary:hover, .jadd-btn.jadd-primary[aria-expanded="true"] { background: var(--sh-accent-hover); color: var(--sh-on-accent); }
 .jadd { margin-top: 20px; }
 .jadd + .jnav { margin-top: 16px; }
+/* dark / light switch: show the moon in light mode and the sun in dark mode */
+html[data-dash="dark"] .jmode-light, html:not([data-dash="dark"]) .jmode-dark { display: none; }
