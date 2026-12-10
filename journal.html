@@ -1635,31 +1635,45 @@ const contractSize = (sym) => {
   if (/^[A-Z]{3}USD/.test(s)) return 100000;
   return null;   // other symbols (USDJPY, indices…): type the profit yourself
 };
-let profitManual = false, rManual = false;
+let profitManual = false, rManual = false, exitAuto = false;
+// pips of a price move, as on the public website (gold: 3751 → 3752 = 10 pips)
+const pipsTxt = (move, sym) => { const p = Math.round(move / pipSize(sym) * 10) / 10; return (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p).toLocaleString("en-US") + " pip" + (Math.abs(p) === 1 ? "" : "s"); };
+const priceDec = (sym) => { const ts = tickSize(sym); return ts ? Math.max(0, Math.round(-Math.log10(ts))) : 5; };
 function autoProfit() {
   const hint = $id("fAutoHint"), tag = $id("fAutoTag");
-  const op = numOrNull(F("fOp").value), cp = numOrNull(F("fCp").value), lots = numOrNull(F("fVol").value), cs = contractSize(F("fSym").value);
+  const op = numOrNull(F("fOp").value), lots = numOrNull(F("fVol").value), sym = F("fSym").value, cs = contractSize(sym);
+  let cp = numOrNull(F("fCp").value);
   const dir = F("fSide").value === "Sell" ? -1 : 1;
   tag.classList.toggle("off", profitManual || !cs);
   if (!cs) { hint.textContent = "Automatic profit works for gold, silver, …USD pairs and BTC/ETH. For this symbol, type the profit."; return; }
-  if (op === null || cp === null || !lots) { hint.textContent = "Enter the lot size, entry and exit price — the profit is calculated for you."; return; }
+  // exit price from the profit: exit = entry ± profit ÷ (lots × contract size)
+  const prof = numOrNull(F("fProfit").value);
+  if (profitManual && prof !== null && op !== null && lots && (cp === null || exitAuto)) {
+    cp = +(op + dir * prof / (lots * cs)).toFixed(priceDec(sym));
+    F("fCp").value = cp; exitAuto = true;
+    hint.textContent = `Exit price = ${op} ${dir * prof >= 0 ? "+" : "−"} ${money(Math.abs(prof))} ÷ (${lots} lot${lots === 1 ? "" : "s"} × ${cs.toLocaleString("en-US")}) = ${cp} · ${pipsTxt((cp - op) * dir, sym)}`;
+  } else if (exitAuto && (prof === null || op === null || !lots)) { F("fCp").value = ""; exitAuto = false; cp = null; }
+  if (op === null || cp === null || !lots) { hint.textContent = "Enter the lot size, entry and exit price — the profit is calculated. Or enter the lot size, entry price and profit — the exit price is calculated."; return; }
   const move = (cp - op) * dir, p = r2(move * lots * cs);
   const mv = (move >= 0 ? "+" : "−") + Math.abs(+move.toFixed(5));
-  if (profitManual) {
+  if (exitAuto) {
+    /* exit price was worked out from your profit (hint already set) */
+  } else if (profitManual) {
     hint.innerHTML = `Calculated: ${esc(money(p))} — you typed your own profit. <button type="button" id="fUseAuto">Use calculated</button>`;
     $id("fUseAuto").onclick = () => { profitManual = false; autoProfit(); };
   } else {
     F("fProfit").value = p.toFixed(2);
-    hint.textContent = `${lots} lot${lots === 1 ? "" : "s"} × ${mv} × ${cs.toLocaleString("en-US")} = ${money(p)}`;
+    hint.textContent = `${lots} lot${lots === 1 ? "" : "s"} × ${mv} × ${cs.toLocaleString("en-US")} = ${money(p)} · ${pipsTxt(move, sym)}`;
   }
   // R-multiple from the stop loss (only if you have not typed one)
   const sl = numOrNull(F("fSl").value);
   if (!rManual && sl) { const risk = dir > 0 ? op - sl : sl - op; F("fR").value = risk > 0 ? r2(move / risk) : ""; }
   updateNet();
 }
-["fOp", "fCp", "fVol", "fSl", "fSym"].forEach((id) => F(id).addEventListener("input", autoProfit));
+["fOp", "fVol", "fSl", "fSym"].forEach((id) => F(id).addEventListener("input", autoProfit));
 F("fSide").addEventListener("change", autoProfit);
-F("fProfit").addEventListener("input", () => { profitManual = F("fProfit").value.trim() !== ""; if (!profitManual) autoProfit(); else { $id("fAutoTag").classList.add("off"); } });
+F("fProfit").addEventListener("input", () => { profitManual = F("fProfit").value.trim() !== ""; autoProfit(); });
+F("fCp").addEventListener("input", () => { exitAuto = false; autoProfit(); });   // you typed the exit price yourself
 F("fR").addEventListener("input", () => { rManual = F("fR").value.trim() !== ""; });
 const nowLocal = () => { const d = new Date(); d.setSeconds(0, 0); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
 function openEdit(t) {
@@ -1675,7 +1689,7 @@ function openEdit(t) {
   F("fSl").value = t && t.sl !== null ? t.sl : ""; F("fTp").value = t && t.tp !== null ? t.tp : "";
   F("fProfit").value = t ? t.profit : ""; F("fCom").value = t ? t.com : ""; F("fSwap").value = t ? t.swap : "";
   F("fNotes").value = t ? t.notes : "";
-  profitManual = !!t; rManual = !!(t && t.r !== null);
+  profitManual = !!t; rManual = !!(t && t.r !== null); exitAuto = false;
   $id("edDelete").hidden = !t; $id("edErr").textContent = "";
   updateNet(); autoProfit();
   openModal("editModal");
