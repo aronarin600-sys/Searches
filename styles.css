@@ -261,17 +261,41 @@ nav {
     gap: 16px;
 }
 
+@font-face {
+    font-family: "EshowBrand";
+    src: url("fonts/chakra-petch-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 .brand-logo {
     text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-logo .logo-mark {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: block;
+    transition: transform 0.6s var(--ease-out);
+}
+
+.brand-logo:hover .logo-mark { transform: rotate(-8deg) scale(1.04); }
+
+.brand-logo .logo-text {
     display: flex;
     flex-direction: column;
 }
 
 .brand-logo .logo-main {
-    font-size: 1.5rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 3px;
+    font-family: "EshowBrand", "Segoe UI", Arial, sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     background: var(--gold-text-gradient);
     background-size: 220% auto;
     -webkit-background-clip: text;
@@ -289,6 +313,26 @@ nav {
     color: var(--text-muted);
     text-transform: uppercase;
     margin-top: 3px;
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "EshowBrand", "Segoe UI", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    color: var(--gold-primary);
+    vertical-align: middle;
+}
+
+.footer-brand img { width: 26px; height: 26px; display: block; }
+
+@media (max-width: 420px) {
+    .brand-logo { gap: 8px; }
+    .brand-logo .logo-mark { width: 34px; height: 34px; }
+    .brand-logo .logo-main { font-size: 1.3rem; }
 }
 
 .nav-links {

@@ -7,6 +7,7 @@
     <!-- Security: only load code from this site and the two trusted libraries below; send nothing elsewhere. Update when adding new services. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yhysgcialvapzajfmpkl.supabase.co wss://yhysgcialvapzajfmpkl.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="icon" type="image/svg+xml" href="eshow-mark.svg">
     <meta name="robots" content="noindex, nofollow">
     <title>Eshow Trades — Administrator Dashboard</title>
     <!-- Supabase JS Client via CDN -->
@@ -64,14 +65,20 @@
             gap: 14px;
         }
 
+        @font-face { font-family: "EshowBrand"; src: url("fonts/chakra-petch-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
         .brand-logo {
-            font-size: 1.35rem;
-            font-weight: 800;
-            letter-spacing: 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-family: "EshowBrand", "Segoe UI", Arial, sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
             color: var(--gold-primary);
             text-decoration: none;
-            text-transform: uppercase;
         }
+        .brand-logo span { font-family: "EshowBrand", "Segoe UI", Arial, sans-serif; }
+        .brand-logo img { width: 34px; height: 34px; display: block; flex-shrink: 0; }
 
         .admin-badge {
             background: rgba(212, 175, 55, 0.12);
@@ -505,7 +512,7 @@
     <!-- Admin Header -->
     <header class="admin-header">
         <div class="brand-group">
-            <a href="index.html" class="brand-logo">Eshow Trades</a>
+            <a href="index.html" class="brand-logo" aria-label="Eshow Trades home"><img src="eshow-mark.svg" alt="" width="34" height="34"><span>eshowtrades</span></a>
             <span class="admin-badge">Admin Portal</span>
         </div>
         <div class="nav-actions">

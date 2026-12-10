@@ -247,8 +247,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .zshot{position:fixed;left:-14000px;top:0;width:1920px;height:1500px;padding:28px 32px 0;background:#F4F6F8;color:#0F172A;z-index:-1;font-family:Inter,"Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:76px 124px 390px 778px;row-gap:16px;align-content:start;overflow:hidden;box-sizing:border-box}
 .zshot .zhead{display:flex;align-items:center;gap:22px}
 .zshot .zbrand{display:flex;align-items:center;gap:14px}
-.zshot .zlogo{width:46px;height:46px;border-radius:12px;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;letter-spacing:.5px}
-.zshot .zname{font-size:22px;font-weight:800;letter-spacing:1.5px;line-height:1.1}
+.zshot .zlogo{width:48px;height:48px;display:block}
+.zshot .zname{font-family:"EshowBrand","Segoe UI",Arial,sans-serif;font-size:25px;font-weight:700;letter-spacing:.5px;line-height:1.1}
 .zshot .ztag{font-size:12px;color:#64748B;letter-spacing:2px;margin-top:3px}
 .zshot .zdiv{width:1px;height:44px;background:#E5E7EB}
 .zshot .zacc b{display:block;font-size:16px;font-weight:700}
@@ -1674,6 +1674,8 @@ function loadH2C() {
     document.head.appendChild(s);
   });
 }
+// brand symbol for the photos (same as eshow-mark.svg; the picture tool only draws it from a data link)
+const MARK_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="96" height="96"><defs><mask id="eshowOpen" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="M50 43 H66 L88.5 13 H110 V62.5 H50 Z" fill="#000"/></mask></defs><path d="M50 2 a48 48 0 1 0 0.001 0 Z M50 23 a27 27 0 1 1 -0.001 0 Z" fill="#00E0C3" fill-rule="evenodd" mask="url(#eshowOpen)"/><path d="M10 43 H66 L56 55 H10 Z" fill="#00E0C3"/><path d="M69.5 43 L91.6 15.6 A48 48 0 0 1 98.2 35.2 Q87 38.6 79 43 Z" fill="#0A57FF"/></svg>');
 // the picture tool can't draw inline charts, so each chart becomes an image first
 function svgsToImages(root) {
   root.querySelectorAll("svg").forEach((svg) => {
@@ -1820,7 +1822,7 @@ async function downloadImage() {
     box.className = "zshot";
     box.innerHTML = `
       <div class="zhead">
-        <div class="zbrand"><div class="zlogo">ET</div><div><div class="zname">ESHOW TRADES</div><div class="ztag">TRADING JOURNAL</div></div></div>
+        <div class="zbrand"><img class="zlogo" src="${MARK_URI}" alt=""><div><div class="zname">eshowtrades</div><div class="ztag">TRADING JOURNAL</div></div></div>
         <div class="zdiv"></div>
         <div class="zacc"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
         <div class="zright"><b>Downloaded ${esc(fmtD(todayIso()))}</b></div>
@@ -1844,6 +1846,8 @@ async function downloadImage() {
       <div class="zfoot">Eshow Trades · Private trading journal</div>`;
     document.body.appendChild(box);
     await svgsToImages(box);
+    try { await document.fonts.load("700 25px EshowBrand"); } catch (e) {}
+    await Promise.all([...box.querySelectorAll("img")].map((im) => im.decode ? im.decode().catch(() => {}) : null));
     const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1500 });
     const name = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${todayIso()}.png`;
     await new Promise((resolve, reject) => canvas.toBlob((blob) => {
@@ -1893,7 +1897,7 @@ async function downloadCalendarImage() {
     box.className = "zshot zcalonly";
     box.innerHTML = `
       <div class="zhead">
-        <div class="zbrand"><div class="zlogo">ET</div><div><div class="zname">ESHOW TRADES</div><div class="ztag">TRADING JOURNAL</div></div></div>
+        <div class="zbrand"><img class="zlogo" src="${MARK_URI}" alt=""><div><div class="zname">eshowtrades</div><div class="ztag">TRADING JOURNAL</div></div></div>
         <div class="zdiv"></div>
         <div class="zacc"><b>${esc(PROFILE.name || "Trader")}</b><span>${esc(accLine)}</span></div>
         <div class="zright"><b>Downloaded ${esc(fmtD(todayIso()))}</b></div>
@@ -1901,6 +1905,8 @@ async function downloadCalendarImage() {
       <div class="zc"><div class="zcalh"><b>${esc(cur.toLocaleString("en-US", { month: "long", year: "numeric" }))}</b><span>Monthly: <b style="color:${colr(mt)}">${fmtU(mt)}</b> · ${mKeys.length} day${mKeys.length === 1 ? "" : "s"}</span></div><div class="zcal">${cal}</div></div>
       <div class="zfoot">Eshow Trades · Private trading journal</div>`;
     document.body.appendChild(box);
+    try { await document.fonts.load("700 25px EshowBrand"); } catch (e) {}
+    await Promise.all([...box.querySelectorAll("img")].map((im) => im.decode ? im.decode().catch(() => {}) : null));
     const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1080 });
     const name = `EshowTrades-Calendar-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${key(1).slice(0, 7)}.png`;
     await new Promise((resolve, reject) => canvas.toBlob((blob) => {
