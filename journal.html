@@ -583,10 +583,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div class="full"><label for="fAcc">Account *</label><select id="fAcc"></select></div>
         <div><label for="fSym">Symbol *</label><input type="text" id="fSym" maxlength="30" required placeholder="XAUUSD"></div>
         <div><label for="fSide">Side *</label><select id="fSide"><option>Buy</option><option>Sell</option></select></div>
-        <div><label for="fVol">Lot size</label><input type="number" step="0.01" min="0" id="fVol" placeholder="e.g. 7"></div>
         <div><label for="fOp">Entry price</label><input type="number" step="any" id="fOp" placeholder="e.g. 3751"></div>
-        <div><label for="fCp">Exit price</label><input type="number" step="any" id="fCp" placeholder="e.g. 3752"></div>
-        <div><label for="fProfit">Profit ($) * <em class="autotag" id="fAutoTag">auto</em></label><input type="number" step="0.01" id="fProfit" required></div>
+        <div><label for="fCp">Exit price</label><input type="number" step="any" id="fCp" placeholder="auto from profit"></div>
+        <div><label for="fVol">Lot size</label><input type="number" step="0.01" min="0" id="fVol" placeholder="e.g. 7"></div>
+        <div><label for="fProfit">Profit ($) * <em class="autotag" id="fAutoTag">auto</em></label><input type="number" step="0.01" id="fProfit" required placeholder="e.g. 700 or -350"></div>
         <div class="full autohint" id="fAutoHint"></div>
         <div><label for="fSl">Stop loss</label><input type="number" step="any" id="fSl"></div>
         <div><label for="fTp">Take profit</label><input type="number" step="any" id="fTp"></div>
@@ -594,8 +594,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div><label for="fCom">Commission ($)</label><input type="number" step="0.01" id="fCom" placeholder="e.g. -7.00"></div>
         <div><label for="fSwap">Swap ($)</label><input type="number" step="0.01" id="fSwap"></div>
         <div style="align-self:end" class="netline">Net P&amp;L: <b id="fNet">$0.00</b></div>
-        <div><label for="fOpen">Open time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
-        <div><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose" required></div>
+        <div><label for="fOpen" id="fOpenLbl">Trade date &amp; time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
+        <div id="fCloseWrap" hidden><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose"></div>
+        <div class="full"><label class="chk"><input type="checkbox" id="fDiffClose"> <span>Closed on a different day or time (tick to choose the close date)</span></label></div>
         <div class="full"><label for="fNotes">Notes</label><textarea id="fNotes" maxlength="4000" placeholder="Setup, reason for entry, mistakes, lessons…"></textarea></div>
       </div>
       <div class="ferr" id="edErr"></div>
@@ -1683,6 +1684,7 @@ function openEdit(t) {
   $id("edTitle").textContent = t ? "Edit Trade" : "Add Trade";
   $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your MT5 server time.";
   F("fOpen").value = t ? toLocalInput(t.open) : nowLocal(); F("fClose").value = t ? toLocalInput(t.close) : nowLocal();
+  F("fDiffClose").checked = !!(t && t.close.slice(0, 16) !== t.open.slice(0, 16)); syncCloseField();
   F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
   F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
   F("fOp").value = t && t.op !== null ? t.op : ""; F("fCp").value = t && t.cp !== null ? t.cp : "";
@@ -1702,11 +1704,19 @@ document.addEventListener("click", (e) => {
 });
 $id("addBtn").addEventListener("click", () => openEdit(null));
 document.querySelectorAll("[data-open-add]").forEach((b) => b.addEventListener("click", () => openEdit(null)));
+// one date by default (the day the trade counts for); tick the box to choose a separate close date / time
+function syncCloseField() {
+  const on = F("fDiffClose").checked;
+  $id("fCloseWrap").hidden = !on;
+  $id("fOpenLbl").textContent = on ? "Open time *" : "Trade date & time *";
+  if (on && (!F("fClose").value || F("fClose").value < F("fOpen").value)) F("fClose").value = F("fOpen").value;
+}
+F("fDiffClose").addEventListener("change", () => { syncCloseField(); if (F("fDiffClose").checked) F("fClose").focus(); });
 
 $id("edForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = $id("edErr"); err.textContent = "";
-  const open = F("fOpen").value, close = F("fClose").value, sym = F("fSym").value.trim().toUpperCase();
+  const open = F("fOpen").value, close = F("fDiffClose").checked ? F("fClose").value : open, sym = F("fSym").value.trim().toUpperCase();
   if (!open || !close) { err.textContent = "Please enter the open and close time."; return; }
   if (close < open) { err.textContent = "The close time must be after the open time."; return; }
   if (!sym) { err.textContent = "Please enter the symbol."; return; }
