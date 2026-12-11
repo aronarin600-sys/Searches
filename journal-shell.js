@@ -83,6 +83,7 @@
             '<label>Symbol<select id="fltSym"><option value="">All symbols</option></select></label>' +
             '<label>Side<select id="fltSide"><option value="">Buy &amp; Sell</option><option value="Buy">Buy</option><option value="Sell">Sell</option></select></label>' +
             '<label>Result<select id="fltRes"><option value="">Win &amp; Loss</option><option value="win">Win</option><option value="loss">Loss</option><option value="be">Break-even</option></select></label>' +
+            '<label>Session (entry)<select id="fltSes"><option value="">All sessions</option><option value="Asia">Asia</option><option value="London">London</option><option value="New York">New York</option></select></label>' +
             '<div class="jpop-actions"><button type="button" class="jlink" id="fltClear">Clear</button><button type="button" class="jok" id="fltApply">Apply</button></div>' +
           "</div></div>" +
         '<div class="jdrop"><button class="jctl jg" type="button" id="drBtn" aria-haspopup="true" aria-expanded="false">' + ic("calendar") + '<span id="drLabel">Date range</span>' + ic("chevron-down", "jchev") + "</button>" +
@@ -154,12 +155,12 @@
   var send = function () {
     var r = document.querySelector('input[name="jdr"]:checked');
     document.dispatchEvent(new CustomEvent("jshell:filters", { detail: {
-      sym: $("fltSym").value, side: $("fltSide").value, res: $("fltRes").value,
+      sym: $("fltSym").value, side: $("fltSide").value, res: $("fltRes").value, ses: $("fltSes").value,
       range: r ? r.value : "all", from: $("drFrom").value, to: $("drTo").value } }));
   };
   document.querySelectorAll('input[name="jdr"]').forEach(function (i) { i.addEventListener("change", function () { $("drCustom").hidden = i.value !== "custom" || !i.checked; }); });
   $("fltApply").addEventListener("click", function () { closePops(); send(); });
-  $("fltClear").addEventListener("click", function () { $("fltSym").value = ""; $("fltSide").value = ""; $("fltRes").value = ""; closePops(); send(); });
+  $("fltClear").addEventListener("click", function () { $("fltSym").value = ""; $("fltSide").value = ""; $("fltRes").value = ""; $("fltSes").value = ""; closePops(); send(); });
   $("drApply").addEventListener("click", function () { closePops(); send(); });
 
   $("aiBtn").addEventListener("click", function () { say("Eshow AI – coming soon"); });

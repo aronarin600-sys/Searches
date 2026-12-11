@@ -142,6 +142,15 @@ td{padding:9px 6px;border-bottom:1px solid var(--line2);font-size:12px}
 .srow{display:flex;justify-content:space-between;gap:12px;padding:9px 8px;font-size:12.5px}
 .srow:nth-child(odd){background:var(--card2)}
 .srow span:first-child{color:var(--text2)}.srow span:last-child{font-weight:600;text-align:right}
+.sesrep{margin-top:24px}
+.sesrep h4{margin:0;font-size:14px;font-weight:600}.sesrep .ssub{color:var(--muted);font-size:11px;margin-top:2px}
+.sesbest{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px}
+.sesbest>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card2)}
+.sesbest b{display:block;font-size:12px;margin-bottom:3px}.sesbest .v{font-size:15px;font-weight:700}.sesbest small{color:var(--muted);font-size:11px}
+.sestab{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px}
+.sestab caption{text-align:left;font-size:12px;font-weight:600;color:var(--text2);padding:4px 0 6px}
+.sestab th{font-weight:500;color:var(--muted);text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}.sestab th:first-child,.sestab td:first-child{text-align:left}
+.sestab td{padding:8px;text-align:right;border-bottom:1px solid var(--line2)}.sestab tr.top td{background:var(--accent-soft)}
 .view{display:none}.view.on{display:block}
 
 /* ---------- STATES + NOTE ---------- */
@@ -169,7 +178,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--line2);font-size:12px}
   .row3{grid-template-columns:1fr}
   .calbody{grid-template-columns:1fr}.weeks{grid-template-columns:repeat(3,1fr);padding-top:0}.wk{height:auto}
   .day{height:58px;padding:3px}.day .v{font-size:10px}.day .t,.day .s{display:none}
-  .rep{grid-template-columns:1fr}.repnav{display:none}.sgrid,.top3{grid-template-columns:1fr;gap:10px}
+  .rep{grid-template-columns:1fr}.repnav{display:none}.sgrid,.top3,.sesbest{grid-template-columns:1fr;gap:10px}
   .val{font-size:19px}
 }
 @media(max-width:380px){.widgets{grid-template-columns:1fr}}
@@ -234,6 +243,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .stphoto{width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .stphoto img{width:100%;height:100%;object-fit:cover;display:block}
 .stphoto-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.stsep{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}.stsep label{font-weight:700}
+.sthint{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:-4px}
+.sesline{font-size:12px;color:var(--text3);margin-top:-2px}.sesline b{color:var(--text)}
 .stphoto-btns label.mbtn{display:inline-flex;align-items:center;margin:0;font-size:12.5px;color:var(--text);cursor:pointer}
 .dl{position:relative}
 .dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(20,18,45,.16);padding:6px;z-index:60;width:260px}
@@ -523,6 +535,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
                   <label>Side<select id="tpFSide"><option value="">Long &amp; Short</option><option value="Buy">Long (Buy)</option><option value="Sell">Short (Sell)</option></select></label>
                   <label>Tag<select id="tpFTag"></select></label>
                   <label>Win / loss<select id="tpFRes"><option value="">Win &amp; Loss</option><option value="win">Win</option><option value="loss">Loss</option><option value="be">Break-even</option></select></label>
+                  <label>Session (entry)<select id="tpFSes"><option value="">All sessions</option><option value="Asia">Asia</option><option value="London">London</option><option value="New York">New York</option></select></label>
                   <div class="tp-pop-actions"><button type="button" class="tp-link" id="tpFClear">Clear</button><button type="button" class="tp-btn tp-primary tp-sm" id="tpFApply">Apply</button></div>
                 </div>
               </div>
@@ -563,6 +576,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
               <div style="color:var(--muted);font-size:11px">(ALL DATES)</div>
               <div class="top3" id="top3"></div>
               <div class="sgrid"><div id="sl"></div><div id="sr"></div></div>
+              <div class="sesrep" id="sesRep"></div>
             </div>
           </div>
         </div>
@@ -627,6 +641,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div><label for="fOpen" id="fOpenLbl">Trade date &amp; time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
         <div id="fCloseWrap" hidden><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose"></div>
         <div class="full"><label class="chk"><input type="checkbox" id="fDiffClose"> <span>Closed on a different day or time (tick to choose the close date)</span></label></div>
+        <div class="full sesline" id="fSesLine" aria-live="polite"></div>
         <div class="full"><label for="fNotes">Notes</label><textarea id="fNotes" maxlength="4000" placeholder="Setup, reason for entry, mistakes, lessons…"></textarea></div>
       </div>
       <div class="ferr" id="edErr"></div>
@@ -720,6 +735,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div><label for="cRail">Icon bar colour</label><input type="color" id="cRail"></div>
         <div class="full"><label for="cAccent">Highlight colour (buttons, active menu item)</label><input type="color" id="cAccent"></div>
         <div class="full"><button class="mbtn" type="button" id="cReset">Reset to default</button></div>
+        <div class="full stsep"><label>Break-even &amp; sessions</label></div>
+        <div><label for="sBe">Break-even range ($)</label><input type="number" id="sBe" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+        <div><label for="sTz">Broker (MT5) server time</label><select id="sTz"><option value="auto">Auto (GMT+2, summer GMT+3)</option><option value="0">GMT+0</option><option value="1">GMT+1</option><option value="2">GMT+2 (all year)</option><option value="3">GMT+3 (all year)</option><option value="-5">GMT−5 (New York winter)</option><option value="-4">GMT−4 (New York summer)</option><option value="4">GMT+4</option><option value="5.5">GMT+5:30 (India)</option><option value="8">GMT+8</option></select></div>
+        <div class="full sthint">A trade counts as <b>break-even</b> when the exit price equals the entry price, or the net result is within ± this amount (e.g. 5 → anything between −$5 and +$5). Sessions are worked out from each trade's open and close time: <b>Asia</b> 21:00–07:00, <b>London</b> 07:00–12:00, <b>New York</b> 12:00–21:00 (UTC).</div>
       </div>
       <div class="ferr" id="stErr"></div>
     </form>
@@ -772,8 +791,35 @@ let ACCOUNTS = [], AFLOWS = [], ALL = [], sel = "all";
 const acctById = (id) => ACCOUNTS.find((a) => a.id === id);
 const acctLabel = (a) => a ? a.name + (a.account_number ? " · #" + a.account_number : "") : "–";
 try { const s = localStorage.getItem("ESHOW_JOURNAL_ACCT"); if (s) sel = s; } catch (e) { /* optional */ }
+/* ---------- break-even + trading sessions ----------
+   Break-even: exit price = entry price, or the net result is within your break-even range ($, set in Name & Colours).
+   Sessions (by the hour in UTC): Asia 21:00–07:00 · London 07:00–12:00 · New York 12:00–21:00.
+   Trade times are your MT5 server time; "auto" = GMT+2, GMT+3 in US summer time (most brokers). */
+const beTol = () => { const v = Number((PROFILE.theme || {}).be); return Number.isFinite(v) && v > 0 ? Math.min(v, 1e6) : 0; };
+const isBE = (t) => Math.abs(t.pnl) <= beTol() + 1e-9 || (t.op !== null && t.op !== undefined && t.cp !== null && t.cp !== undefined && Math.abs(t.op - t.cp) < 1e-9);
+const resOf = (t) => isBE(t) ? "be" : t.pnl > 0 ? "win" : "loss";
+const isWin = (t) => resOf(t) === "win", isLoss = (t) => resOf(t) === "loss";
+const dayRes = (o) => (o.list.every(isBE) || Math.abs(o.pnl) <= beTol() + 1e-9) ? "be" : o.pnl > 0 ? "win" : "loss";
+const SESSIONS = ["Asia", "London", "New York"];
+const usSummer = (y, m, d) => {           // 2nd Sunday of March … 1st Sunday of November
+  const sun = (mo, nth) => 1 + (7 - new Date(y, mo, 1).getDay()) % 7 + (nth - 1) * 7;
+  const x = m * 100 + d; return x >= 200 + sun(2, 2) && x < 1000 + sun(10, 1);
+};
+const tzOff = (ts) => { const s = (PROFILE.theme || {}).tz; if (s !== undefined && s !== null && s !== "" && s !== "auto" && Number.isFinite(+s)) return +s; return usSummer(+ts.slice(0, 4), +ts.slice(5, 7) - 1, +ts.slice(8, 10)) ? 3 : 2; };
+const sesOf = (ts) => {
+  if (!ts || ts.length < 16) return "";
+  let u = (+ts.slice(11, 13) + (+ts.slice(14, 16) || 0) / 60 - tzOff(ts)) % 24; if (u < 0) u += 24;
+  return u >= 7 && u < 12 ? "London" : u >= 12 && u < 21 ? "New York" : "Asia";
+};
+const sesIn = (t) => sesOf(t.open), sesOut = (t) => sesOf(t.close);
+// the session with the best net result in a list of trades ("" when none made money)
+function bestSession(list, pick) {
+  const g = {}; list.forEach((t) => { const s = (pick || sesIn)(t); if (s) g[s] = (g[s] || 0) + t.pnl; });
+  let best = "", v = 0; Object.keys(g).forEach((s) => { if (g[s] > v + 1e-9) { v = g[s]; best = s; } });
+  return best;
+}
 /* ---------- filters + date range (top bar) ---------- */
-let FILTER = { sym: "", side: "", res: "", range: "all", from: "", to: "" };
+let FILTER = { sym: "", side: "", res: "", ses: "", range: "all", from: "", to: "" };
 const RANGE_LABEL = { today: "Today", week: "This week", month: "This month", lastmonth: "Last month", year: "This year", all: "", custom: "Custom" };
 function rangeBounds() {
   const t = new Date(), d0 = (y, m, d) => ymd(new Date(y, m, d));
@@ -791,9 +837,8 @@ function rangeBounds() {
 function passes(t) {
   if (FILTER.sym && t.sym !== FILTER.sym) return false;
   if (FILTER.side && t.side !== FILTER.side) return false;
-  if (FILTER.res === "win" && !(t.pnl > 0)) return false;
-  if (FILTER.res === "loss" && !(t.pnl < 0)) return false;
-  if (FILTER.res === "be" && t.pnl !== 0) return false;
+  if (FILTER.res && resOf(t) !== FILTER.res) return false;
+  if (FILTER.ses && sesIn(t) !== FILTER.ses) return false;
   const b = rangeBounds();
   return !b || (t.date >= b[0] && t.date <= b[1]);
 }
@@ -817,7 +862,7 @@ function applyScope() {
   fillAcctSelects();
   if (window.JShell) {
     window.JShell.setSymbols(Array.from(new Set(scoped.map((t) => t.sym))).sort());
-    const n = ["sym", "side", "res"].filter((k) => FILTER[k]).length;
+    const n = ["sym", "side", "res", "ses"].filter((k) => FILTER[k]).length;
     const rl = FILTER.range === "custom" ? `${FILTER.from ? fmtD(FILTER.from) : "…"} – ${FILTER.to ? fmtD(FILTER.to) : "…"}` : RANGE_LABEL[FILTER.range];
     window.JShell.setLabels(n, rl);
   }
@@ -920,16 +965,16 @@ function render() {
   if (!TR.length) { if (VIEW === "trades") { $id("emptyState").hidden = true; $id("content").hidden = false; $id("lastup").textContent = "–"; renderTrades(); return; } $id("content").hidden = true; $id("emptyState").hidden = false; $id("lastup").textContent = "–"; return; }
   $id("emptyState").hidden = true; $id("content").hidden = false;
 
-  const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0), BE = P.filter((x) => x === 0);
-  D = {}; TR.forEach((t) => { const o = D[t.date] = D[t.date] || { pnl: 0, n: 0, w: 0, r: 0, rN: 0, list: [] }; o.pnl = r2(o.pnl + t.pnl); o.n++; if (t.pnl > 0) o.w++; if (t.r !== null) { o.r += t.r; o.rN++; } o.list.push(t); });
+  const P = TR.map((t) => t.pnl), W = TR.filter(isWin).map((t) => t.pnl), L = TR.filter(isLoss).map((t) => t.pnl), BE = TR.filter(isBE).map((t) => t.pnl);
+  D = {}; TR.forEach((t) => { const o = D[t.date] = D[t.date] || { pnl: 0, n: 0, w: 0, l: 0, b: 0, r: 0, rN: 0, list: [] }; o.pnl = r2(o.pnl + t.pnl); o.n++; const rs = resOf(t); if (rs === "win") o.w++; else if (rs === "loss") o.l++; else o.b++; if (t.r !== null) { o.r += t.r; o.rN++; } o.list.push(t); });
   dk = Object.keys(D).sort();
   computePct();
   if (!pctReady && unit === "pct") unit = "usd";
   syncUnitSwitch();
   dv = dk.map(dayV);   // days in the active unit
-  const grossW = sum(W), grossL = Math.abs(sum(L)), PF = grossL ? grossW / grossL : (grossW ? 99 : 0);
-  const dW = dv.filter((x) => x > 0).length, dL = dv.filter((x) => x < 0).length, dB = dv.filter((x) => x === 0).length;
-  const VW = TR.filter((t) => t.pnl > 0).map(tv), VL = TR.filter((t) => t.pnl < 0).map(tv);
+  const grossW = sum(P.filter((x) => x > 0)), grossL = Math.abs(sum(P.filter((x) => x < 0))), PF = grossL ? grossW / grossL : (grossW ? 99 : 0);
+  const DR = dk.map((k) => dayRes(D[k])), dW = DR.filter((x) => x === "win").length, dL = DR.filter((x) => x === "loss").length, dB = DR.filter((x) => x === "be").length;
+  const VW = TR.filter(isWin).map(tv), VL = TR.filter(isLoss).map(tv);
   const avgW = avg(VW), avgL = Math.abs(avg(VL));
   const ratio = (() => { const a = avg(W), b = Math.abs(avg(L)); return b ? a / b : (a ? 99 : 0); })();   // same in $ and %
   const total = aggDays(dk);
@@ -943,10 +988,10 @@ function render() {
 
   $id("widgets").innerHTML = `
    <div class="card">${wt(unit === "pct" ? "Total return" : "Net P&amp;L", unit === "pct" ? "Daily % results compounded (after commission and swap)" : "All trades, after commission and swap", `<span class="badge">${P.length}</span>`)}<div class="val ${cls(total)}">${fmtU(total)}</div>${unit === "pct" ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${money(sum(P))}</div>` : (pctReady ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${pctS(((dk.reduce((g, k) => g * (1 + (D[k].pct || 0) / 100), 1)) - 1) * 100)}</div>` : "")}</div>
-   <div class="card">${wt("Trade win %", "Winning trades out of all trades")}<div class="wrow"><div class="val">${winP.toFixed(2)}%</div>
+   <div class="card">${wt("Trade win %", "Winning trades out of all trades (green win · grey break-even · red loss)")}<div class="wrow"><div class="val">${winP.toFixed(2)}%</div>
      <div style="text-align:center">${semi(W.length, BE.length, L.length)}<div class="mini"><b class="g">${W.length}</b><b class="n">${BE.length}</b><b class="r">${L.length}</b></div></div></div></div>
    <div class="card">${wt("Profit factor", "Gross profit ÷ gross loss")}<div class="wrow"><div class="val">${PF >= 99 ? "∞" : PF.toFixed(2)}</div>${ring(grossW, grossL)}</div></div>
-   <div class="card">${wt("Day win %", "Profitable days out of all trading days")}<div class="wrow"><div class="val">${(dv.length ? dW / dv.length * 100 : 0).toFixed(2)}%</div>
+   <div class="card">${wt("Day win %", "Profitable days out of all trading days (green win · grey break-even · red loss)")}<div class="wrow"><div class="val">${(dv.length ? dW / dv.length * 100 : 0).toFixed(2)}%</div>
      <div style="text-align:center">${semi(dW, dB, dL)}<div class="mini"><b class="g">${dW}</b><b class="n">${dB}</b><b class="r">${dL}</b></div></div></div></div>
    <div class="card">${wt("Avg win/loss trade", "Average winning trade ÷ average losing trade")}<div class="val">${ratio >= 99 ? "∞" : ratio.toFixed(2)}</div>
      <div class="bar"><div class="g" style="width:${avgW / (avgW + avgL || 1) * 100}%"></div><div class="r" style="flex:1"></div></div>
@@ -1012,8 +1057,8 @@ function chartSvg(mode, target, Wd, H, fs) {
 /* ---------- Eshow score (web chart) ---------- */
 // six parts, each 0–1; the score is their average × 100 (also used by the journal photo)
 function scoreAxes() {
-  const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0);
-  const grossW = sum(W), grossL = Math.abs(sum(L));
+  const P = TR.map((t) => t.pnl), W = TR.filter(isWin).map((t) => t.pnl), L = TR.filter(isLoss).map((t) => t.pnl);
+  const grossW = sum(P.filter((x) => x > 0)), grossL = Math.abs(sum(P.filter((x) => x < 0)));
   const tradeWin = P.length ? W.length / P.length * 100 : 0;
   const PF = grossL ? grossW / grossL : NaN;
   const ratio = (W.length && L.length) ? avg(W) / Math.abs(avg(L)) : NaN;
@@ -1080,7 +1125,7 @@ function cal() {
   for (let d = 1; d <= nd; d++) {
     const w = Math.floor((first + d - 1) / 7), o = D[key(d)]; wk[w] = wk[w] || { keys: [] };
     if (o) wk[w].keys.push(key(d));
-    const c = o ? (o.pnl > 0 ? "w" : o.pnl < 0 ? "l" : "b") : "";
+    const c = o ? ({ win: "w", loss: "l", be: "b" })[dayRes(o)] : "";
     const t = key(d) === today ? " today-cell" : "";
     h += `<div class="day ${c}${t}"><span class="n">${d}</span>${o ? `<div class="v ${cls(o.pnl)}">${shortU(dayV(key(d)))}</div><div class="t">${o.n} trade${o.n > 1 ? "s" : ""}</div><div class="s">${o.rN ? o.r.toFixed(2) + "R, " : ""}${(o.w / o.n * 100).toFixed(1)}%</div>` : ""}</div>`;
   }
@@ -1105,7 +1150,7 @@ function journal() {
     const rows = o.list.map((t) => `<tr class="clickable" data-edit="${esc(t.id)}"><td>${t.close.slice(11, 16)}</td><td><b>${esc(t.sym)}</b></td><td>${sideTag(t.side)}</td><td>${holdTxt(t.mins)}</td><td>${rTxt(t.r)}</td><td style="text-align:right" class="${cls(t.pnl)}"><b>${fmtU(tv(t))}</b></td><td style="text-align:right;width:56px"><button class="editbtn" type="button" data-edit="${esc(t.id)}">Edit</button></td></tr>${t.notes ? `<tr><td colspan="7" class="tnote">&#9998; ${esc(t.notes)}</td></tr>` : ""}`).join("");
     return `<div class="card" data-day="${k}"><div class="wrow" style="margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14px">${parseD(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</b>
     <span class="${cls(o.pnl)}" style="font-weight:700">Net P&amp;L ${fmtU(dayV(k))}${unit === "pct" ? ` <span style="color:var(--muted);font-weight:500;font-size:12px">(${money(o.pnl)})</span>` : (o.pct !== null && o.pct !== undefined ? ` <span style="color:var(--muted);font-weight:500;font-size:12px">(${pctS(o.pct)})</span>` : "")}</span></div>
-    <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Total trades: ${o.n} &nbsp;·&nbsp; Winners: ${o.w} &nbsp;·&nbsp; Losers: ${o.list.filter((t) => t.pnl < 0).length} &nbsp;·&nbsp; Win rate: ${(o.w / o.n * 100).toFixed(0)}%${o.rN ? " &nbsp;·&nbsp; " + o.r.toFixed(2) + "R" : ""}</div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Total trades: ${o.n} &nbsp;·&nbsp; Winners: ${o.w} &nbsp;·&nbsp; Losers: ${o.l} &nbsp;·&nbsp; Break-even: ${o.b} &nbsp;·&nbsp; Win rate: ${(o.w / o.n * 100).toFixed(0)}%${o.rN ? " &nbsp;·&nbsp; " + o.r.toFixed(2) + "R" : ""}</div>
     <div style="overflow-x:auto"><table><tbody>${rows}</tbody></table></div></div>`;
   }).join("");
 }
@@ -1123,31 +1168,48 @@ function reports(S) {
       <div><b>Lowest Month</b><div class="v">${fmtU(M[low])}</div><small>in ${mn(low)}</small></div>
       <div><b>Average</b><div class="v">${fmtU(avg(mv))}</div><small>per Month</small></div>`;
   }
-  let cw = 0, cl = 0, mw = 0, ml = 0; S.P.forEach((x) => { x > 0 ? (cw++, cl = 0) : x < 0 ? (cl++, cw = 0) : (cw = cl = 0); mw = Math.max(mw, cw); ml = Math.max(ml, cl); });
-  let a = 0, b = 0, mdw = 0, mdl = 0; dv.forEach((x) => { x > 0 ? (a++, b = 0) : x < 0 ? (b++, a = 0) : (a = b = 0); mdw = Math.max(mdw, a); mdl = Math.max(mdl, b); });
+  let cw = 0, cl = 0, mw = 0, ml = 0; TR.map(resOf).forEach((x) => { x === "win" ? (cw++, cl = 0) : x === "loss" ? (cl++, cw = 0) : (cw = cl = 0); mw = Math.max(mw, cw); ml = Math.max(ml, cl); });
+  let a = 0, b = 0, mdw = 0, mdl = 0; dk.map((k) => dayRes(D[k])).forEach((x) => { x === "win" ? (a++, b = 0) : x === "loss" ? (b++, a = 0) : (a = b = 0); mdw = Math.max(mdw, a); mdl = Math.max(mdl, b); });
   const hold = (arr) => arr.length ? holdTxt(avg(arr)) : "–";
   const row = (l, v) => `<div class="srow"><span>${l}</span><span>${v}</span></div>`;
-  const Wr = TR.filter((t) => t.pnl > 0), Lr = TR.filter((t) => t.pnl < 0), Rs = TR.filter((t) => t.r !== null).map((t) => t.r);
+  const Wr = TR.filter(isWin), Lr = TR.filter(isLoss), Br = TR.filter(isBE), Rs = TR.filter((t) => t.r !== null).map((t) => t.r);
   $id("sl").innerHTML = [
     row(unit === "pct" ? "Total Return (compounded)" : "Total P&amp;L", fmtU(aggDays(dk))), row("Average Daily Volume", (TR.length / (dv.length || 1)).toFixed(2) + " trades"),
-    row("Average Winning Trade", fmtU(S.avgW)), row("Average Losing Trade", fmtU(-S.avgL)),
+    row("Average Winning Trade", fmtU(S.avgW)), row("Average Losing Trade", fmtU(-S.avgL)), row("Average Break-even Trade", Br.length ? fmtU(avg(Br.map(tv))) : "–"),
     row("Total Number of Trades", S.P.length), row("Number of Winning Trades", S.W.length), row("Number of Losing Trades", S.L.length),
     row("Number of Break Even Trades", S.BE.length), row("Max Consecutive Wins", mw), row("Max Consecutive Losses", ml),
     row("Total Commissions", money(r2(sum(TR.map((t) => t.com))))), row("Total Swap", money(r2(sum(TR.map((t) => t.swap))))),
     row("Total Lots Traded", r2(sum(TR.map((t) => t.vol || 0)))),
     row("Largest Profit", fmtU(Math.max(...TV, 0))), row("Largest Loss", fmtU(Math.min(...TV, 0))),
     row("Average Hold Time (All Trades)", hold(TR.map((t) => t.mins))), row("Average Hold Time (Winning Trades)", hold(Wr.map((t) => t.mins))),
-    row("Average Hold Time (Losing Trades)", hold(Lr.map((t) => t.mins)))].join("");
+    row("Average Hold Time (Losing Trades)", hold(Lr.map((t) => t.mins))), row("Average Hold Time (Break-even Trades)", hold(Br.map((t) => t.mins)))].join("");
   $id("sr").innerHTML = [
     row("Average Trade P&amp;L", fmtU(avg(TV))), row("Profit Factor", S.PF >= 99 ? "∞" : S.PF.toFixed(2)),
     row("Total Trading Days", dv.length), row("Winning Days", S.dW), row("Losing Days", S.dL), row("Breakeven Days", S.dB),
     row("Max Consecutive Winning Days", mdw), row("Max Consecutive Losing Days", mdl),
-    row("Average Daily P&amp;L", fmtU(avg(dv))), row("Average Winning Day P&amp;L", fmtU(avg(dv.filter((x) => x > 0)))),
-    row("Average Losing Day P&amp;L", fmtU(avg(dv.filter((x) => x < 0)))), row("Largest Profitable Day", fmtU(Math.max(...dv, 0))),
+    row("Average Daily P&amp;L", fmtU(avg(dv))), row("Average Winning Day P&amp;L", fmtU(avg(dk.filter((k) => dayRes(D[k]) === "win").map(dayV)))),
+    row("Average Losing Day P&amp;L", fmtU(avg(dk.filter((k) => dayRes(D[k]) === "loss").map(dayV)))), row("Largest Profitable Day", fmtU(Math.max(...dv, 0))),
     row("Largest Losing Day", fmtU(Math.min(...dv, 0))),
     row("Average Realized R-Multiple", Rs.length ? avg(Rs).toFixed(2) + "R" : "–"),
     row("Trade Expectancy", fmtU(avg(TV))),
     row("Starting Capital (Admin Portal)", CAP > 0 ? money(CAP) : "not set")].join("");
+  sessionReport();
+}
+
+/* ---------- sessions report (which session you trade best in) ---------- */
+function sessionReport() {
+  const grp = (pick) => SESSIONS.map((s) => {
+    const l = TR.filter((t) => pick(t) === s), w = l.filter(isWin).length, b = l.filter(isBE).length, lo = l.filter(isLoss).length;
+    return { s, n: l.length, w, b, lo, wr: l.length ? w / l.length * 100 : 0, usd: r2(sum(l.map((t) => t.pnl))), v: sum(l.map(tv)) };
+  });
+  const IN = grp(sesIn), OUT = grp(sesOut);
+  const top = (G) => G.filter((g) => g.n).sort((a, b) => b.usd - a.usd)[0];
+  const bi = top(IN), bo = top(OUT), most = IN.filter((g) => g.n).sort((a, b) => b.n - a.n)[0];
+  const card = (lab, g, sub) => `<div><b>${lab}</b><div class="v">${g ? g.s : "–"}</div><small>${g ? sub(g) : "no trades yet"}</small></div>`;
+  const tab = (cap, G, best) => `<table class="sestab"><caption>${cap}</caption><thead><tr><th scope="col">Session</th><th scope="col">Trades</th><th scope="col">Win</th><th scope="col">BE</th><th scope="col">Loss</th><th scope="col">Win %</th><th scope="col">Net P&amp;L</th></tr></thead><tbody>${G.map((g) => `<tr class="${best && g.s === best.s && g.usd > 0 ? "top" : ""}"><td><b>${g.s}</b></td><td>${g.n}</td><td class="pos">${g.w}</td><td>${g.b}</td><td class="neg">${g.lo}</td><td>${g.n ? g.wr.toFixed(1) + "%" : "–"}</td><td class="${cls(g.usd)}"><b>${g.n ? fmtU(g.v) : "–"}</b></td></tr>`).join("")}</tbody></table>`;
+  $id("sesRep").innerHTML = `<h4>SESSIONS</h4><div class="ssub">Asia 21:00–07:00 · London 07:00–12:00 · New York 12:00–21:00 (UTC). Change your broker server time in Name &amp; Colours.</div>
+    <div class="sesbest">${card("Best entry session", bi && bi.usd > 0 ? bi : null, (g) => `${fmtU(g.v)} · ${g.wr.toFixed(1)}% win`)}${card("Best exit session", bo && bo.usd > 0 ? bo : null, (g) => `${fmtU(g.v)} · ${g.wr.toFixed(1)}% win`)}${card("Most traded session", most, (g) => `${g.n} trade${g.n === 1 ? "" : "s"} opened`)}</div>
+    ${tab("By entry session (when the trade was opened)", IN, bi)}${tab("By exit session (when the trade was closed)", OUT, bo)}`;
 }
 
 /* ---------- % / $ switch ---------- */
@@ -1186,13 +1248,13 @@ document.addEventListener("jshell:toggleunit", () => {
    Uses the same trades (TR), filters (FILTER), accounts and Add/Edit form as
    the rest of the journal. Tab, filters and date range are kept in the URL.
    ========================================================================== */
-const TP_COLS = [["open", "Open time"], ["sym", "Symbol"], ["side", "Side"], ["qty", "Quantity"], ["entry", "Entry price"], ["exit", "Exit price"], ["dur", "Duration"], ["fees", "Commissions"], ["net", "Net P&L"], ["tags", "Tags"]];
+const TP_COLS = [["open", "Open time"], ["sym", "Symbol"], ["side", "Side"], ["qty", "Quantity"], ["entry", "Entry price"], ["exit", "Exit price"], ["dur", "Duration"], ["sin", "Entry session"], ["sout", "Exit session"], ["fees", "Commissions"], ["res", "Result"], ["net", "Net P&L"], ["tags", "Tags"]];
 const TP_UNITS = [["usd", "Dollar"], ["pct", "Percent"], ["r", "R-multiple"], ["ticks", "Ticks"]];
 const TP_RANGES = [["today", "Today"], ["week", "This week"], ["month", "This month"], ["lastmonth", "Last month"], ["year", "This year"], ["all", "All time"], ["custom", "Custom"]];
 const TP_PAGE = 50;
 const TP = { tab: "day", unit: null, tag: "", open: new Set(), cal: null, sort: { key: "open", dir: -1 }, page: 0, cols: null, ready: false };
 let VIEW = (location.hash || "#dash").slice(1) || "dash";
-try { const c = JSON.parse(localStorage.getItem("ESHOW_TRADES_COLS") || "null"); TP.cols = new Set(Array.isArray(c) && c.length ? c : TP_COLS.map((x) => x[0])); } catch (e) { TP.cols = new Set(TP_COLS.map((x) => x[0])); }
+try { const c = JSON.parse(localStorage.getItem("ESHOW_TRADES_COLS") || "null"); TP.cols = new Set(Array.isArray(c) && c.length ? c : TP_COLS.map((x) => x[0])); if (Array.isArray(c) && c.length && !localStorage.getItem("ESHOW_TRADES_COLS2")) { ["sin", "sout", "res"].forEach((k) => TP.cols.add(k)); localStorage.setItem("ESHOW_TRADES_COLS2", "1"); } } catch (e) { TP.cols = new Set(TP_COLS.map((x) => x[0])); }
 
 /* ---------- day notes + tags (table journal_day_notes; this browser keeps a copy) ---------- */
 let DN = {}, DN_DB = false;
@@ -1246,20 +1308,20 @@ function groupNet(list) {
 function tpStats(list) {
   const gross = r2(sum(list.map((t) => t.profit)));                 // before fees
   const fees = r2(-sum(list.map((t) => t.com + t.swap)));           // commissions + swap
-  const W = list.filter((t) => t.pnl > 0), L = list.filter((t) => t.pnl < 0);
-  const gw = sum(W.map((t) => t.pnl)), gl = Math.abs(sum(L.map((t) => t.pnl)));
+  const W = list.filter(isWin), L = list.filter(isLoss), B = list.filter(isBE);
+  const gw = sum(list.map((t) => Math.max(t.pnl, 0))), gl = Math.abs(sum(list.map((t) => Math.min(t.pnl, 0))));
   return {
-    n: list.length, gross, fees, net: r2(gross - fees), w: W.length, l: L.length,
+    n: list.length, gross, fees, net: r2(gross - fees), w: W.length, l: L.length, b: B.length, best: bestSession(list),
     wr: list.length ? +(W.length / list.length * 100).toFixed(2) : 0,
     vol: +sum(list.map((t) => t.vol || 0)).toFixed(4),
-    pf: !W.length ? "0.00" : !L.length ? "∞" : (gw / gl).toFixed(2)
+    pf: !gw ? "0.00" : !gl ? "∞" : (gw / gl).toFixed(2)
   };
 }
 function statsHtml(s, list, withNet) {
   const it = (l, v, c = "") => `<div><span>${l}</span><b class="${c}">${v}</b></div>`;
   return (withNet ? it("Net P&amp;L", tfmt(groupNet(list)), cls(groupNet(list))) : "") +
-    it("Total Trades", s.n) + it("Gross P&amp;L", money(s.gross)) + it("Winners / Losers", `${s.w} / ${s.l}`) + it("Commissions", money(s.fees)) +
-    it("Win Rate", s.wr + "%") + it("Volume", s.vol.toLocaleString("en-US", { maximumFractionDigits: 2 })) + it("Profit Factor", s.pf);
+    it("Total Trades", s.n) + it("Gross P&amp;L", money(s.gross)) + it("Win / BE / Loss", `${s.w} / ${s.b} / ${s.l}`) + it("Commissions", money(s.fees)) +
+    it("Win Rate", s.wr + "%") + it("Volume", s.vol.toLocaleString("en-US", { maximumFractionDigits: 2 })) + it("Profit Factor", s.pf) + it("Best session", s.best || "–");
 }
 
 /* ---------- small helpers ---------- */
@@ -1321,12 +1383,16 @@ const COLV = {
   entry: (t) => t.op === null ? "–" : t.op,
   exit: (t) => t.cp === null ? "–" : t.cp,
   dur: (t) => holdTxt(t.mins),
+  sin: (t) => sesBadge(sesIn(t)),
+  res: (t) => { const r = resOf(t); return `<span class="tp-res tp-res-${r}">${r === "win" ? "Win" : r === "loss" ? "Loss" : "Break-even"}</span>`; },
+  sout: (t) => sesBadge(sesOut(t)),
   fees: (t) => money(-(t.com + t.swap)),
   net: (t) => tfmt(tval(t)),
   tags: (t) => tagPills(t.date)
 };
-const SORTV = { open: (t) => t.open, sym: (t) => t.sym, side: (t) => t.side, qty: (t) => t.vol || 0, entry: (t) => t.op || 0, exit: (t) => t.cp || 0, dur: (t) => t.mins, fees: (t) => -(t.com + t.swap), net: (t) => tval(t) };
+const SORTV = { open: (t) => t.open, sym: (t) => t.sym, side: (t) => t.side, qty: (t) => t.vol || 0, entry: (t) => t.op || 0, exit: (t) => t.cp || 0, dur: (t) => t.mins, sin: (t) => SESSIONS.indexOf(sesIn(t)), sout: (t) => SESSIONS.indexOf(sesOut(t)), res: (t) => ({ loss: 0, be: 1, win: 2 })[resOf(t)], fees: (t) => -(t.com + t.swap), net: (t) => tval(t) };
 const NUMC = { qty: 1, entry: 1, exit: 1, fees: 1, net: 1 };
+const sesBadge = (s) => s ? `<span class="tp-ses tp-ses-${s === "New York" ? "ny" : s.toLowerCase()}">${s}</span>` : "–";
 function tradeTable(list, all) {
   const cols = TP_COLS.filter((c) => TP.cols.has(c[0]));
   const head = cols.map(([k, l]) => {
@@ -1393,14 +1459,14 @@ function allView(list) {
 
 /* ---------- calendar ---------- */
 function tpCalendar(list) {
-  const days = {}; list.forEach((t) => { days[t.date] = (days[t.date] || 0) + t.pnl; });
+  const days = {}, dl = {}; list.forEach((t) => { days[t.date] = (days[t.date] || 0) + t.pnl; (dl[t.date] = dl[t.date] || []).push(t); });
   if (!TP.cal) { const last = list.length ? list[list.length - 1].date : ymd(new Date()); TP.cal = new Date(+last.slice(0, 4), +last.slice(5, 7) - 1, 1); }
   const yy = TP.cal.getFullYear(), mm = TP.cal.getMonth(), first = new Date(yy, mm, 1).getDay(), nd = new Date(yy, mm + 1, 0).getDate(), today = ymd(new Date());
   let h = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => `<span class="wd" aria-hidden="true">${d}</span>`).join("");
   for (let i = 0; i < first; i++) h += "<span></span>";
   for (let d = 1; d <= nd; d++) {
     const k = ymd(new Date(yy, mm, d)), v = days[k], has = v !== undefined;
-    const c = (has ? " has " + (r2(v) > 0 ? "w" : r2(v) < 0 ? "l" : "z") : "") + (k === today ? " today" : "");
+    const c = (has ? " has " + ({ win: "w", loss: "l", be: "z" })[dayRes({ pnl: r2(v), list: dl[k] })] : "") + (k === today ? " today" : "");
     h += has ? `<button type="button" class="cd${c}" data-tp-cal="${k}" aria-label="${esc(longDate(k))}: net P&amp;L ${esc(money(v))}">${d}<i aria-hidden="true"></i></button>`
       : `<span class="cd${c}">${d}</span>`;
   }
@@ -1410,14 +1476,14 @@ function tpCalendar(list) {
 /* ---------- toolbar + URL ---------- */
 function tpSyncShell() {   // keep the top bar's own filter boxes showing the same choices
   const set = (id, v) => { const e = $id(id); if (e && e.value !== v) e.value = v; };
-  set("fltSym", FILTER.sym); set("fltSide", FILTER.side); set("fltRes", FILTER.res); set("drFrom", FILTER.from || ""); set("drTo", FILTER.to || "");
+  set("fltSym", FILTER.sym); set("fltSide", FILTER.side); set("fltRes", FILTER.res); set("fltSes", FILTER.ses || ""); set("drFrom", FILTER.from || ""); set("drTo", FILTER.to || "");
   const r = document.querySelector(`input[name="jdr"][value="${FILTER.range}"]`); if (r) r.checked = true;
   const dc = $id("drCustom"); if (dc) dc.hidden = FILTER.range !== "custom";
 }
 function tpWriteUrl() {
   const p = new URLSearchParams(location.search);
   const sp = (k, v) => { if (v) p.set(k, v); else p.delete(k); };
-  sp("tab", TP.tab !== "day" ? TP.tab : ""); sp("sym", FILTER.sym); sp("side", FILTER.side); sp("res", FILTER.res); sp("tag", TP.tag);
+  sp("tab", TP.tab !== "day" ? TP.tab : ""); sp("sym", FILTER.sym); sp("side", FILTER.side); sp("res", FILTER.res); sp("ses", FILTER.ses); sp("tag", TP.tag);
   sp("range", FILTER.range !== "all" ? FILTER.range : ""); sp("from", FILTER.range === "custom" ? FILTER.from : ""); sp("to", FILTER.range === "custom" ? FILTER.to : ""); sp("unit", TP.unit || "");
   const qs = p.toString(), url = location.pathname + (qs ? "?" + qs : "") + location.hash;
   if (url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
@@ -1429,13 +1495,13 @@ function tpWriteUrl() {
   TP.tag = g("tag");
   const D8 = /^\d{4}-\d{2}-\d{2}$/;
   FILTER = Object.assign({}, FILTER, {
-    sym: g("sym"), side: ["Buy", "Sell"].indexOf(g("side")) >= 0 ? g("side") : "", res: ["win", "loss", "be"].indexOf(g("res")) >= 0 ? g("res") : "",
+    sym: g("sym"), side: ["Buy", "Sell"].indexOf(g("side")) >= 0 ? g("side") : "", res: ["win", "loss", "be"].indexOf(g("res")) >= 0 ? g("res") : "", ses: SESSIONS.indexOf(g("ses")) >= 0 ? g("ses") : "",
     range: RANGE_LABEL[g("range")] !== undefined ? g("range") : "all", from: D8.test(g("from")) ? g("from") : "", to: D8.test(g("to")) ? g("to") : ""
   });
 })();
 function tpToolbar() {
   $id("tpUnitLabel").textContent = (TP_UNITS.find((u) => u[0] === tpUnit()) || TP_UNITS[0])[1];
-  const nF = ["sym", "side", "res"].filter((k) => FILTER[k]).length + (TP.tag ? 1 : 0);
+  const nF = ["sym", "side", "res", "ses"].filter((k) => FILTER[k]).length + (TP.tag ? 1 : 0);
   $id("tpFltLabel").textContent = nF ? `Filters (${nF})` : "Filters";
   $id("tpDrLabel").textContent = FILTER.range === "custom" ? `${FILTER.from ? fmtD(FILTER.from) : "…"} – ${FILTER.to ? fmtD(FILTER.to) : "…"}` : (FILTER.range === "all" ? "Date range" : RANGE_LABEL[FILTER.range]);
   const a = $id("tpAcct"), src = $id("acctSel");
@@ -1484,7 +1550,7 @@ function tpFillPop(p) {
   }).join("");
   if (p === "tpFltPop") {
     $id("tpFSym").innerHTML = $id("fltSym").innerHTML; $id("tpFSym").value = FILTER.sym;
-    $id("tpFSide").value = FILTER.side; $id("tpFRes").value = FILTER.res;
+    $id("tpFSide").value = FILTER.side; $id("tpFRes").value = FILTER.res; $id("tpFSes").value = FILTER.ses || "";
     const tags = Array.from(new Set([].concat(...Object.values(DN).map((x) => x.tags || [])))).sort();
     $id("tpFTag").innerHTML = `<option value="">All tags</option>` + tags.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
     $id("tpFTag").value = tags.indexOf(TP.tag) >= 0 ? TP.tag : "";
@@ -1518,10 +1584,10 @@ $id("tpUnitPop").addEventListener("click", (e) => {
 });
 $id("tpFApply").addEventListener("click", () => {
   TP.tag = $id("tpFTag").value; TP.page = 0;
-  $id("fltSym").value = $id("tpFSym").value; $id("fltSide").value = $id("tpFSide").value; $id("fltRes").value = $id("tpFRes").value;
+  $id("fltSym").value = $id("tpFSym").value; $id("fltSide").value = $id("tpFSide").value; $id("fltRes").value = $id("tpFRes").value; $id("fltSes").value = $id("tpFSes").value;
   tpClosePops(); $id("fltApply").click();          // same filters as the top bar → every view + the calendar
 });
-$id("tpFClear").addEventListener("click", () => { TP.tag = ""; $id("fltSym").value = ""; $id("fltSide").value = ""; $id("fltRes").value = ""; tpClosePops(); $id("fltApply").click(); });
+$id("tpFClear").addEventListener("click", () => { TP.tag = ""; $id("fltSym").value = ""; $id("fltSide").value = ""; $id("fltRes").value = ""; $id("fltSes").value = ""; tpClosePops(); $id("fltApply").click(); });
 $id("tpDrList").addEventListener("change", () => { const r = document.querySelector('input[name="tpdr"]:checked'); $id("tpDrCustom").hidden = !r || r.value !== "custom"; });
 $id("tpDrApply").addEventListener("click", () => {
   const r = document.querySelector('input[name="tpdr"]:checked'); if (!r) return;
@@ -1714,7 +1780,7 @@ function openEdit(t) {
   $id("edTitle").textContent = t ? "Edit Trade" : "Add Trade";
   $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your MT5 server time.";
   F("fOpen").value = t ? toLocalInput(t.open) : nowLocal(); F("fClose").value = t ? toLocalInput(t.close) : nowLocal();
-  F("fDiffClose").checked = !!(t && t.close.slice(0, 16) !== t.open.slice(0, 16)); syncCloseField();
+  F("fDiffClose").checked = !!(t && t.close.slice(0, 16) !== t.open.slice(0, 16)); syncCloseField(); syncSesLine();
   F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
   F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
   F("fOp").value = t && t.op !== null ? t.op : ""; F("fCp").value = t && t.cp !== null ? t.cp : "";
@@ -1741,6 +1807,15 @@ function syncCloseField() {
   $id("fOpenLbl").textContent = on ? "Open time *" : "Trade date & time *";
   if (on && (!F("fClose").value || F("fClose").value < F("fOpen").value)) F("fClose").value = F("fOpen").value;
 }
+// entry / exit session shown under the dates (worked out from the times)
+function syncSesLine() {
+  const ts = (v) => v ? v.replace("T", " ") + (v.length === 16 ? ":00" : "") : "";
+  const o = ts(F("fOpen").value), c = F("fDiffClose").checked ? ts(F("fClose").value) : o;
+  const a = sesOf(o), b = sesOf(c);
+  $id("fSesLine").innerHTML = a ? `Session: entry <b>${a}</b> · exit <b>${b || a}</b>` : "";
+}
+["fOpen", "fClose"].forEach((id) => F(id).addEventListener("input", syncSesLine));
+F("fDiffClose").addEventListener("change", syncSesLine);
 F("fDiffClose").addEventListener("change", () => { syncCloseField(); if (F("fDiffClose").checked) F("fClose").focus(); });
 
 $id("edForm").addEventListener("submit", async (e) => {
@@ -2182,7 +2257,7 @@ document.addEventListener("jshell:togglemode", async () => {
 
 let stBefore = null, stPhoto = null;
 const PICK = { side: "cSide", rail: "cRail", accent: "cAccent" };
-function pickerTheme() { const t = { mode: cleanTheme(PROFILE.theme).mode }; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
+function pickerTheme() { const t = { mode: cleanTheme(PROFILE.theme).mode, be: Math.max(0, Math.min(100000, Number($id("sBe").value) || 0)), tz: $id("sTz").value || "auto" }; Object.keys(PICK).forEach((k) => { t[k] = $id(PICK[k]).value; }); return t; }
 function setPickers(t) { Object.keys(PICK).forEach((k) => { $id(PICK[k]).value = t[k]; }); }
 function markSwatch() { const t = pickerTheme(); document.querySelectorAll(".sw").forEach((b) => { const p = THEMES[b.dataset.theme]; b.classList.toggle("on", Object.keys(PICK).every((k) => p[k] === t[k])); }); }
 function showStPhoto() { const el = $id("stPhoto"); if (stPhoto) { el.innerHTML = ""; const im = new Image(); im.alt = ""; im.src = stPhoto; el.appendChild(im); } else el.textContent = ($id("sName").value.trim() || "T").charAt(0).toUpperCase(); $id("sPhotoRemove").hidden = !stPhoto; }
@@ -2213,6 +2288,7 @@ $id("sPhotoRemove").addEventListener("click", () => { stPhoto = null; showStPhot
 $id("setBtn").addEventListener("click", () => {
   stBefore = cleanTheme(PROFILE.theme); stPhoto = PROFILE.photo || null;
   $id("sName").value = PROFILE.name || ""; setPickers(stBefore); showStPhoto();
+  const th0 = PROFILE.theme || {}; $id("sBe").value = Number(th0.be) > 0 ? th0.be : ""; $id("sTz").value = th0.tz !== undefined && $id("sTz").querySelector(`option[value="${th0.tz}"]`) ? String(th0.tz) : "auto";
   $id("stErr").textContent = ""; markSwatch(); openModal("setModal");
 });
 // Cancel / Escape / clicking outside: undo the live colour preview
@@ -2257,13 +2333,13 @@ function headRows() {
   return [["Eshow Trades — Trading Journal"], ["Trader", PROFILE.name || "Trader"], ["Account", scopeLabel()], ["Period", periodLabel()], ["Exported", todayIso()], []];
 }
 function downloadTrades() {
-  const rows = headRows().concat([["Account", "MT5 Position", "Open Time", "Close Time", "Symbol", "Side", "Lots", "Open Price", "Close Price", "Stop Loss", "Take Profit", "Commission", "Swap", "Profit", "Net P&L", "% of Balance", "R-Multiple", "Hold (minutes)", "Notes"]]);
-  TR.forEach((t) => rows.push([(acctById(t.acc) || {}).name || "", t.pos || "", t.open, t.close, t.sym, t.side, t.vol, t.op, t.cp, t.sl, t.tp, t.com, t.swap, t.profit, t.pnl, t.pct === null || t.pct === undefined ? "" : r2(t.pct), t.r, Math.round(t.mins), t.notes || ""]));
+  const rows = headRows().concat([["Account", "MT5 Position", "Open Time", "Close Time", "Symbol", "Side", "Lots", "Open Price", "Close Price", "Stop Loss", "Take Profit", "Commission", "Swap", "Profit", "Net P&L", "% of Balance", "R-Multiple", "Hold (minutes)", "Notes", "Result", "Entry Session", "Exit Session"]]);
+  TR.forEach((t) => rows.push([(acctById(t.acc) || {}).name || "", t.pos || "", t.open, t.close, t.sym, t.side, t.vol, t.op, t.cp, t.sl, t.tp, t.com, t.swap, t.profit, t.pnl, t.pct === null || t.pct === undefined ? "" : r2(t.pct), t.r, Math.round(t.mins), t.notes || "", ({ win: "Win", loss: "Loss", be: "Break-even" })[resOf(t)], sesIn(t), sesOut(t)]));
   saveFile(`EshowTrades-Journal-${fileSlug(PROFILE.name)}-Trades-${todayIso()}.csv`, csvRows(rows));
 }
 function downloadDays() {
   const rows = headRows().concat([["Date", "Trades", "Winners", "Losers", "Break-even", "Win Rate %", "Net P&L", "% of Balance", "R-Multiple"]]);
-  dk.forEach((k) => { const o = D[k], l = o.list.filter((t) => t.pnl < 0).length; rows.push([k, o.n, o.w, l, o.n - o.w - l, r2(o.w / o.n * 100), o.pnl, o.pct === null || o.pct === undefined ? "" : r2(o.pct), o.rN ? r2(o.r) : ""]); });
+  dk.forEach((k) => { const o = D[k]; rows.push([k, o.n, o.w, o.l, o.b, r2(o.w / o.n * 100), o.pnl, o.pct === null || o.pct === undefined ? "" : r2(o.pct), o.rN ? r2(o.r) : ""]); });
   saveFile(`EshowTrades-Journal-${fileSlug(PROFILE.name)}-Daily-${todayIso()}.csv`, csvRows(rows));
 }
 /* ---------- JOURNAL PHOTO (one PNG of the dashboard, same look as on screen) ---------- */
@@ -2319,13 +2395,13 @@ async function downloadImage(night) {
     const ok = (n) => Number.isFinite(n) && n < 99;
 
     // ---------- numbers ----------
-    const P = TR.map((t) => t.pnl), W = P.filter((x) => x > 0), L = P.filter((x) => x < 0);
-    const total = aggDays(dk), V = dk.map(dayV);
-    const nDays = dk.length, dW = V.filter((x) => x > 0).length, dL = V.filter((x) => x < 0).length;
+    const P = TR.map((t) => t.pnl), W = TR.filter(isWin).map((t) => t.pnl), L = TR.filter(isLoss).map((t) => t.pnl);
+    const total = aggDays(dk), DRz = dk.map((k) => dayRes(D[k]));
+    const nDays = dk.length, dW = DRz.filter((x) => x === "win").length, dL = DRz.filter((x) => x === "loss").length, dB = nDays - dW - dL, nBE = TR.length - W.length - L.length;
     const tradeWin = P.length ? W.length / P.length * 100 : NaN, dayWin = nDays ? dW / nDays * 100 : NaN;
-    const grossW = sum(W), grossL = Math.abs(sum(L));
+    const grossW = sum(P.filter((x) => x > 0)), grossL = Math.abs(sum(P.filter((x) => x < 0)));
     const PF = grossL ? grossW / grossL : NaN;                         // "—" when there are no losses
-    const VW = TR.filter((t) => t.pnl > 0).map(tv), VL = TR.filter((t) => t.pnl < 0).map(tv);
+    const VW = TR.filter(isWin).map(tv), VL = TR.filter(isLoss).map(tv);
     const avgW = VW.length ? avg(VW) : NaN, avgL = VL.length ? Math.abs(avg(VL)) : NaN;
     const ratio = (W.length && L.length) ? avg(W) / Math.abs(avg(L)) : NaN;
     const netUsd = r2(sum(P));
@@ -2419,7 +2495,7 @@ async function downloadImage(night) {
         if (d < 1 || d > nd) { cal += `<div class="zd zx" style="height:${cellH}px"></div>`; continue; }
         const o = D[key(d)];
         if (o) wkKeys.push(key(d));
-        const cl = o ? (o.pnl > 0 ? "zwin" : o.pnl < 0 ? "zloss" : "zbe") : "";
+        const cl = o ? ({ win: "zwin", loss: "zloss", be: "zbe" })[dayRes(o)] : "";
         cal += `<div class="zd ${cl}" style="height:${cellH}px"><i>${d}</i>${o ? `<b style="color:${dark(o.pnl)}">${fmtU(dayV(key(d)))}</b><small>${o.n} trade${o.n === 1 ? "" : "s"}</small>` : ""}</div>`;
       }
       const wv = aggDays(wkKeys);
@@ -2438,9 +2514,9 @@ async function downloadImage(night) {
       </div>
       <div class="zrow1">
         <div class="zc"><div class="zl">Net P&amp;L <span class="zpill">${P.length} trade${P.length === 1 ? "" : "s"}</span></div><div class="zbig" style="color:${colr(total)}">${fmtU(total)}</div><div class="zsub">${subLine ? esc(subLine) + " · " : ""}${nDays} trading day${nDays === 1 ? "" : "s"}</div></div>
-        <div class="zc zsplit"><div><div class="zl">Trade win %</div><div class="zval">${pc2(tradeWin)}</div></div><div class="zg">${gauge((tradeWin || 0) / 100)}<div class="zends"><span style="color:${G}">${W.length}</span><span style="color:${R}">${L.length}</span></div></div></div>
+        <div class="zc zsplit"><div><div class="zl">Trade win %</div><div class="zval">${pc2(tradeWin)}</div></div><div class="zg">${gauge((tradeWin || 0) / 100)}<div class="zends"><span style="color:${G}">${W.length}</span><span style="color:${MUTED}">${nBE}</span><span style="color:${R}">${L.length}</span></div></div></div>
         <div class="zc zsplit"><div><div class="zl">Profit factor</div><div class="zval">${ok(PF) ? f2(PF) : DASH}</div></div>${donut(grossW + grossL ? grossW / (grossW + grossL) : 0)}</div>
-        <div class="zc zsplit"><div><div class="zl">Day win %</div><div class="zval">${pc2(dayWin)}</div></div><div class="zg">${gauge((dayWin || 0) / 100)}<div class="zends"><span style="color:${G}">${dW}</span><span style="color:${R}">${dL}</span></div></div></div>
+        <div class="zc zsplit"><div><div class="zl">Day win %</div><div class="zval">${pc2(dayWin)}</div></div><div class="zg">${gauge((dayWin || 0) / 100)}<div class="zends"><span style="color:${G}">${dW}</span><span style="color:${MUTED}">${dB}</span><span style="color:${R}">${dL}</span></div></div></div>
         <div class="zc zsplit"><div><div class="zl">Avg win / loss</div><div class="zval">${ok(ratio) ? f2(ratio) : DASH}</div></div><div class="zavg"><div class="zbar"><i style="width:${Number.isFinite(avgW) && Number.isFinite(avgL) ? avgW / (avgW + avgL) * 100 : (Number.isFinite(avgW) ? 100 : 0)}%"></i></div><div class="zbarl"><span style="color:${G}">${Number.isFinite(avgW) ? fmtU(avgW) : DASH}</span><span style="color:${R}">${Number.isFinite(avgL) ? fmtU(-avgL) : DASH}</span></div></div></div>
       </div>
       <div class="zrow2">
@@ -2496,7 +2572,7 @@ async function downloadCalendarImage(night) {
         if (d < 1 || d > nd) { cal += `<div class="zd zx" style="height:${cellH}px"></div>`; continue; }
         const o = D[key(d)];
         if (o) wkKeys.push(key(d));
-        const cl = o ? (o.pnl > 0 ? "zwin" : o.pnl < 0 ? "zloss" : "zbe") : "";
+        const cl = o ? ({ win: "zwin", loss: "zloss", be: "zbe" })[dayRes(o)] : "";
         cal += `<div class="zd ${cl}" style="height:${cellH}px"><i>${d}</i>${o ? `<b style="color:${dark(o.pnl)}">${fmtU(dayV(key(d)))}</b><small>${o.n} trade${o.n === 1 ? "" : "s"}</small>` : ""}</div>`;
       }
       const wv = aggDays(wkKeys);
@@ -2560,7 +2636,7 @@ async function syncPublic(dates, force) {
     const list = ALL.filter((t) => t.date === d && pubIds.has(t.acc));
     if (!list.length) { const r = ex.get(d); if (r && r.from_journal) dels.push(r.id); return; }
     const pnl = r2(sum(list.map((t) => t.pnl)));
-    const w = list.filter((t) => t.pnl > 0).length, l = list.filter((t) => t.pnl < 0).length;
+    const w = list.filter(isWin).length, l = list.filter(isLoss).length;
     const Rs = list.filter((t) => t.r !== null);
     ups.push({ trading_date: d, daily_net_pnl: pnl, trading_status: pnl > 0 ? "Profit" : pnl < 0 ? "Loss" : "Break-even",
       num_trades: list.length, winning_trades: w, losing_trades: l, be_trades: list.length - w - l, win_rate: r2(w / list.length * 100),
