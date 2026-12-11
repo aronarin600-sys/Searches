@@ -232,6 +232,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .acctcol{font-size:11px;color:var(--text3);white-space:nowrap}
 .chk{display:flex !important;gap:8px;align-items:flex-start;font-weight:400 !important;font-size:12.5px !important;color:var(--text2) !important;line-height:1.5;cursor:pointer}
 .chk input{width:16px !important;height:16px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
+.bechk{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--card2)}.bechk:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}.bechk b{color:var(--text)}
 .pubtag{display:inline-block;font-size:10px;font-weight:700;color:var(--green);background:var(--greenbg);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
 .sw{width:64px;border:2px solid var(--line);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:var(--card);font:inherit;font-size:10.5px;color:var(--text2)}
@@ -645,6 +646,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div><label for="fCom">Commission ($)</label><input type="number" step="0.01" id="fCom" placeholder="e.g. -7.00"></div>
         <div><label for="fSwap">Swap ($)</label><input type="number" step="0.01" id="fSwap"></div>
         <div style="align-self:end" class="netline">Net P&amp;L: <b id="fNet">$0.00</b></div>
+        <div class="full"><label class="chk bechk"><input type="checkbox" id="fBe"> <span><b>Break-even trade</b> · tick to count this trade as break-even (not a win or a loss)</span></label></div>
         <div><label for="fOpen" id="fOpenLbl">Trade date &amp; time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
         <div id="fCloseWrap" hidden><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose"></div>
         <div class="full"><label class="chk"><input type="checkbox" id="fDiffClose"> <span>Closed on a different day or time (tick to choose the close date)</span></label></div>
@@ -809,7 +811,9 @@ try { const s = localStorage.getItem("ESHOW_JOURNAL_ACCT"); if (s) sel = s; } ca
    Sessions (by the hour in UTC): Asia 21:00–07:00 · London 07:00–12:00 · New York 12:00–21:00.
    Trade times are your MT5 server time; "auto" = GMT+2, GMT+3 in US summer time (most brokers). */
 const beTol = () => { const v = Number((PROFILE.theme || {}).be); return Number.isFinite(v) && v > 0 ? Math.min(v, 1e6) : 0; };
-const isBE = (t) => Math.abs(t.pnl) <= beTol() + 1e-9 || (t.op !== null && t.op !== undefined && t.cp !== null && t.cp !== undefined && Math.abs(t.op - t.cp) < 1e-9);
+const autoBE = (t) => Math.abs(t.pnl) <= beTol() + 1e-9 || (t.op !== null && t.op !== undefined && t.cp !== null && t.cp !== undefined && Math.abs(t.op - t.cp) < 1e-9);
+// your own tick in the Add Trade form wins; otherwise the automatic rule above
+const isBE = (t) => t.beFlag === true ? true : t.beFlag === false ? false : autoBE(t);
 const resOf = (t) => isBE(t) ? "be" : t.pnl > 0 ? "win" : "loss";
 const isWin = (t) => resOf(t) === "win", isLoss = (t) => resOf(t) === "loss";
 const dayRes = (o) => (o.list.every(isBE) || Math.abs(o.pnl) <= beTol() + 1e-9) ? "be" : o.pnl > 0 ? "win" : "loss";
@@ -961,7 +965,7 @@ function norm(row) {
     sym: row.symbol, side: row.side, vol: numOrNull(row.volume),
     op: numOrNull(row.open_price), cp: numOrNull(row.close_price), sl: numOrNull(row.sl), tp: numOrNull(row.tp),
     profit, com, swap, pnl: r2(profit + com + swap), r: numOrNull(row.r_multiple),
-    notes: row.notes || "", source: row.source, ses: SESSIONS.indexOf(row.session) >= 0 ? row.session : "",
+    notes: row.notes || "", source: row.source, ses: SESSIONS.indexOf(row.session) >= 0 ? row.session : "", beFlag: row.breakeven === true ? true : row.breakeven === false ? false : null,
     mins: Math.max(0, (tsMs(close) - tsMs(open)) / 60000) || 0
   };
 }
@@ -1802,6 +1806,7 @@ function openEdit(t) {
   $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your local time (this computer's clock).";
   F("fOpen").value = t ? toLocalInput(t.open) : nowLocal(); F("fClose").value = t ? toLocalInput(t.close) : nowLocal();
   F("fDiffClose").checked = !!(t && t.close.slice(0, 16) !== t.open.slice(0, 16)); syncCloseField(); sesPicked = t && t.ses ? t.ses : ""; syncSesLine();
+  F("fBe").checked = !!(t && isBE(t)); beManual = !!t;
   F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
   F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
   F("fOp").value = t && t.op !== null ? t.op : ""; F("fCp").value = t && t.cp !== null ? t.cp : "";
@@ -1840,6 +1845,15 @@ function syncSesLine() {
   document.querySelectorAll("#fSesBox [data-ses-h]").forEach((s) => { s.textContent = sesLocalHours(s.dataset.sesH) + " your time"; });
   $id("fSesLine").innerHTML = !cur ? "" : (sesPicked && sesPicked !== auto ? `You chose <b>${cur}</b> (the time says ${auto || "–"})` : `Ticked from the trade time`) + ` · exit session <b>${exit || cur}</b>`;
 }
+let beManual = false;
+F("fBe").addEventListener("change", () => { beManual = true; });
+function autoBeTick() {
+  if (beManual) return;
+  const n = (id) => numOrNull(F(id).value), p = (Number(F("fProfit").value) || 0) + (Number(F("fCom").value) || 0) + (Number(F("fSwap").value) || 0);
+  if (F("fProfit").value === "" && n("fCp") === null) { F("fBe").checked = false; return; }
+  F("fBe").checked = autoBE({ pnl: r2(p), op: n("fOp"), cp: n("fCp") });
+}
+["fOp", "fCp", "fProfit", "fCom", "fSwap"].forEach((id) => F(id).addEventListener("input", autoBeTick));
 $id("fSesBox").addEventListener("change", (e) => {
   const b = e.target; if (!b.matches("input")) return;
   sesPicked = b.checked ? b.value : "";   // untick = follow the trade time again
@@ -1869,13 +1883,14 @@ $id("edForm").addEventListener("submit", async (e) => {
   };
   const pickedSes = (sesBoxes().find((b) => b.checked) || {}).value || null;
   if (pickedSes) rec.session = pickedSes;
+  rec.breakeven = F("fBe").checked;
   const btn = $id("edSave"); btn.disabled = true;
   try {
     let res, noSesCol = false;
     const save = () => editing ? supabase.from("journal_trades").update(rec).eq("id", editing.id).select() : supabase.from("journal_trades").insert([Object.assign({ source: "manual" }, rec)]).select();
     res = await save();
     // the "session" column is added by supabase_journal_sessions.sql; until then save without it
-    if (res.error && rec.session && /session/i.test(res.error.message || "")) { delete rec.session; noSesCol = true; res = await save(); }
+    if (res.error && /session|breakeven/i.test(res.error.message || "")) { delete rec.session; delete rec.breakeven; noSesCol = true; res = await save(); }
     if (res.error) throw res.error;
     if (!res.data || !res.data.length) throw new Error("Not saved. Please sign in again as admin.");
     const saved = norm(res.data[0]);
@@ -1883,7 +1898,7 @@ $id("edForm").addEventListener("submit", async (e) => {
     if (editing) ALL = ALL.map((t) => t.id === saved.id ? saved : t); else ALL.push(saved);
     applyScope(); render();
     closeModal("editModal");
-    if (noSesCol) toast("Saved, but the session you ticked needs a one-time setup: run supabase_journal_sessions.sql in Supabase.");
+    if (noSesCol) toast("Saved, but the session / break-even tick needs a one-time setup: run supabase_journal_sessions.sql in Supabase.");
     else     toast(editing ? "Trade updated." : "Trade added.");
     autoSync([oldDate, saved.date], !!editing);
   } catch (ex) {
