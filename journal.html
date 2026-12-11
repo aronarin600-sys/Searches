@@ -243,6 +243,15 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .dlmenu small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
 /* ---------- JOURNAL PHOTO (built off-screen, always the desktop layout) ---------- */
 .dlmenu button.dlmain{background:var(--accent-soft)}
+.dlmenu .dlgrp{padding:8px 10px 9px;border-radius:7px}
+.dlmenu .dlgrp+.dlgrp{border-top:1px solid var(--line)}
+.dlmenu .dlgt{font-size:12.5px;font-weight:600;color:var(--text)}
+.dlmenu .dlpair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.dlmenu .dlpair button{text-align:center;border:1px solid var(--line);background:var(--card);padding:6px 8px;font-size:12px}
+.dlmenu .dlpair button.dlnight{background:#1a1d24;color:#e5e7eb;border-color:#1a1d24}
+.dlmenu .dlpair button:hover,.dlmenu .dlpair button:focus-visible{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.dlmenu .dlpair button.dlnight:hover,.dlmenu .dlpair button.dlnight:focus-visible{background:#2a2f3a;color:#fff;border-color:var(--accent)}
+.dlmenu>button[data-dl="trades"]{border-top:1px solid var(--line);border-radius:0 0 7px 7px;margin-top:2px}
 /* journal photo: 1920 × 1500 landscape dashboard, fixed palette (exported at 2× = 3840 × 3000) */
 .zshot{position:fixed;left:-14000px;top:0;width:1920px;height:1500px;padding:28px 32px 0;background:#F4F6F8;color:#0F172A;z-index:-1;font-family:Inter,"Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:76px 124px 390px 778px;row-gap:16px;align-content:start;overflow:hidden;box-sizing:border-box}
 .zshot .zhead{display:flex;align-items:center;gap:22px}
@@ -302,6 +311,27 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .zshot .zwk em{font-style:normal;font-size:11.5px;color:#475569;background:#EEF2F6;border-radius:999px;padding:1px 8px;align-self:flex-start}
 .zshot .zfoot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:#94A3B8}
 .zshot.zcalonly{height:1080px;grid-template-rows:76px 904px}
+/* dark photo (same layout, night colours) */
+.zshot.zdark{background:#0F1115;color:#E5E7EB}
+.zshot.zdark .ztag,.zshot.zdark .zacc span,.zshot.zdark .zright span,.zshot.zdark .zsub,.zshot.zdark .zscore span,.zshot.zdark .ztab th,.zshot.zdark .zdn,.zshot.zdark .zd i,.zshot.zdark .zd small,.zshot.zdark .zwk span{color:#94A3B8}
+.zshot.zdark .zdiv{background:#2A2F3A}
+.zshot.zdark .zc{background:#181B22;border-color:#2A2F3A;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 16px rgba(0,0,0,.25)}
+.zshot.zdark .zl{color:#CBD5E1}
+.zshot.zdark .zt,.zshot.zdark .zscore b,.zshot.zdark .zcalh span{color:#E5E7EB}
+.zshot.zdark .zpill{color:#CBD5E1;background:#232733;border-color:#2F3542}
+.zshot.zdark .zprog{background:#262B35}
+.zshot.zdark .ztab th{border-bottom-color:#2A2F3A}
+.zshot.zdark .ztab td{border-bottom-color:#232733}
+.zshot.zdark .zbuy{background:rgba(16,185,129,.18);color:#34D399}.zshot.zdark .zsell{background:rgba(239,68,68,.18);color:#F87171}
+.zshot.zdark .zdn{background:#1F232B}
+.zshot.zdark .zd{background:#1C2028;border-color:#2A2F3A}
+.zshot.zdark .zd.zx{background:transparent;border-color:transparent}
+.zshot.zdark .zd.zwin{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.45)}
+.zshot.zdark .zd.zloss{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.45)}
+.zshot.zdark .zd.zbe{background:#232733;border-color:#3A4150}
+.zshot.zdark .zwk{background:#1F232B;border-color:#2A2F3A}
+.zshot.zdark .zwk em{color:#CBD5E1;background:#2A2F3A}
+.zshot.zdark .zfoot{color:#64748B}
 .printhead{display:none}
 @media print{
   @page{margin:12mm}
@@ -2270,13 +2300,17 @@ function svgsToImages(root) {
   });
   return Promise.all(Array.from(root.querySelectorAll("img")).map((im) => im.complete ? Promise.resolve() : new Promise((ok) => { im.onload = im.onerror = ok; })));
 }
-async function downloadImage() {
+/* photo palettes: light (default) and dark */
+const zPal = (night) => night
+  ? { G: "#10B981", R: "#EF4444", TEAL: "#2DD4BF", MUTED: "#94A3B8", TEXT: "#E5E7EB", TRACK: "#4A2228", RFILL: "#1C2028", RLINE: "#2F3542", RSPOKE: "#262B35", GRID: "#2A2F3A", BASE: "#475569", WTXT: "#34D399", LTXT: "#F87171", BG: "#0F1115" }
+  : { G: "#10B981", R: "#EF4444", TEAL: "#0F766E", MUTED: "#64748B", TEXT: "#0F172A", TRACK: "#FECACA", RFILL: "#F8FAFC", RLINE: "#E2E8F0", RSPOKE: "#EEF2F6", GRID: "#E5E7EB", BASE: "#94A3B8", WTXT: "#047857", LTXT: "#B91C1C", BG: "#F4F6F8" };
+async function downloadImage(night) {
   if (!TR.length) { toast("There are no trades to put in the picture yet."); return; }
   toast("Preparing image…");
   let box = null;
   try {
     await loadH2C();
-    const G = "#10B981", R = "#EF4444", TEAL = "#0F766E", MUTED = "#64748B";
+    const Z = zPal(night), G = Z.G, R = Z.R, TEAL = Z.TEAL, MUTED = Z.MUTED;
     const DASH = "—";
     const acc = sel === "all" ? null : acctById(sel);
     const accLine = acc ? [acc.name, acc.account_number ? "MT5 #" + acc.account_number : "", acc.broker || ""].filter(Boolean).join(" · ") : `All accounts (${ACCOUNTS.length})`;
@@ -2318,15 +2352,15 @@ async function downloadImage() {
     const FONT = "font-family:Inter,'Segoe UI',Arial,sans-serif";
     // semicircle gauge: green = share won, light red = rest
     const gauge = (frac) => { const r = 44, len = Math.PI * r, g = len * clamp(frac);
-      return `<svg width="104" height="58" viewBox="0 0 104 58"><path d="M8 53 A44 44 0 0 1 96 53" fill="none" stroke="#FECACA" stroke-width="10" stroke-linecap="round"/>${g > 0 ? `<path d="M8 53 A44 44 0 0 1 96 53" fill="none" stroke="${G}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${g} ${len}"/>` : ""}</svg>`; };
+      return `<svg width="104" height="58" viewBox="0 0 104 58"><path d="M8 53 A44 44 0 0 1 96 53" fill="none" stroke="${Z.TRACK}" stroke-width="10" stroke-linecap="round"/>${g > 0 ? `<path d="M8 53 A44 44 0 0 1 96 53" fill="none" stroke="${G}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${g} ${len}"/>` : ""}</svg>`; };
     const donut = (frac) => { const r = 27.5, C = 2 * Math.PI * r;
-      return `<svg width="66" height="66" viewBox="0 0 66 66"><circle cx="33" cy="33" r="${r}" fill="none" stroke="#FECACA" stroke-width="9"/><circle cx="33" cy="33" r="${r}" fill="none" stroke="${G}" stroke-width="9" stroke-dasharray="${C * clamp(frac)} ${C}" transform="rotate(-90 33 33)"/></svg>`; };
+      return `<svg width="66" height="66" viewBox="0 0 66 66"><circle cx="33" cy="33" r="${r}" fill="none" stroke="${Z.TRACK}" stroke-width="9"/><circle cx="33" cy="33" r="${r}" fill="none" stroke="${G}" stroke-width="9" stroke-dasharray="${C * clamp(frac)} ${C}" transform="rotate(-90 33 33)"/></svg>`; };
     const radar = () => {
       const Wd = 540, H = 296, cx = Wd / 2, cy = 148, Rr = 104, n = axes.length;
       const pt = (i, k) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [cx + Math.cos(a) * Rr * k, cy + Math.sin(a) * Rr * k]; };
       let s = "";
-      [1, 0.66, 0.33].forEach((k) => { s += `<polygon points="${axes.map((_, i) => pt(i, k).join(",")).join(" ")}" fill="${k === 1 ? "#F8FAFC" : "none"}" stroke="#E2E8F0"/>`; });
-      axes.forEach((_, i) => { const [x, y] = pt(i, 1); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#EEF2F6"/>`; });
+      [1, 0.66, 0.33].forEach((k) => { s += `<polygon points="${axes.map((_, i) => pt(i, k).join(",")).join(" ")}" fill="${k === 1 ? Z.RFILL : "none"}" stroke="${Z.RLINE}"/>`; });
+      axes.forEach((_, i) => { const [x, y] = pt(i, 1); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${Z.RSPOKE}"/>`; });
       s += `<polygon points="${axes.map((a, i) => pt(i, Math.max(a[1], 0.05)).join(",")).join(" ")}" fill="${TEAL}" fill-opacity=".18" stroke="${TEAL}" stroke-width="2.2"/>`;
       axes.forEach((a, i) => { const [x, y] = pt(i, 1.2); const anchor = Math.abs(x - cx) < 5 ? "middle" : x > cx ? "start" : "end"; s += `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" style="font-size:12px;fill:${MUTED};${FONT}">${a[0]}</text>`; });
       return `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}">${s}</svg>`;
@@ -2348,7 +2382,7 @@ async function downloadImage() {
       const y = (v) => pt + (hi - v) * (H - pt - pb) / ((hi - lo) || 1), y0 = y(0);
       const T = `style="font-size:11px;fill:${MUTED};${FONT}"`;
       let s = "";
-      ticks.forEach((v) => { s += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E5E7EB" stroke-dasharray="4 4"/><text ${T} x="${pl - 10}" y="${y(v) + 4}" text-anchor="end">${axisLabel(v, step)}</text>`; });
+      ticks.forEach((v) => { s += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="${Z.GRID}" stroke-dasharray="4 4"/><text ${T} x="${pl - 10}" y="${y(v) + 4}" text-anchor="end">${axisLabel(v, step)}</text>`; });
       const want = Math.min(6, n), idx = new Set();
       for (let i = 0; i < want; i++) idx.add(Math.round(i * (n - 1) / Math.max(want - 1, 1)));
       idx.forEach((i) => { const d = dk[i]; const anc = mode === "cum" && n > 1 ? (i === 0 ? "start" : i === n - 1 ? "end" : "middle") : "middle"; if (d) s += `<text ${T} x="${x(i)}" y="${H - 8}" text-anchor="${anc}">${d.slice(5, 7)}/${d.slice(8)}</text>`; });
@@ -2364,7 +2398,7 @@ async function downloadImage() {
       } else {
         const bw = slot * 0.6;
         pts.forEach((v, i) => { const top = Math.min(y(v), y0), h = Math.max(1, Math.abs(y(v) - y0)); s += `<rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v >= 0 ? G : R}"/>`; });
-        s += `<line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="#94A3B8"/>`;
+        s += `<line x1="${pl}" x2="${Wd - pr}" y1="${y0}" y2="${y0}" stroke="${Z.BASE}"/>`;
       }
       return `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}">${s}</svg>`;
     };
@@ -2375,8 +2409,8 @@ async function downloadImage() {
     const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7))), mt = aggDays(mKeys);
     const weeks = Math.ceil((first + nd) / 7);
     const cellH = Math.floor((778 - 36 - 34 - 30 - weeks * 8) / weeks);
-    const colr = (v) => (v > 0 ? G : v < 0 ? R : "#0F172A");
-    const dark = (v) => (v > 0 ? "#047857" : v < 0 ? "#B91C1C" : MUTED);
+    const colr = (v) => (v > 0 ? G : v < 0 ? R : Z.TEXT);
+    const dark = (v) => (v > 0 ? Z.WTXT : v < 0 ? Z.LTXT : MUTED);
     let cal = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Week"].map((d) => `<div class="zdn">${d}</div>`).join("");
     for (let w = 0; w < weeks; w++) {
       const wkKeys = [];
@@ -2389,12 +2423,12 @@ async function downloadImage() {
         cal += `<div class="zd ${cl}" style="height:${cellH}px"><i>${d}</i>${o ? `<b style="color:${dark(o.pnl)}">${fmtU(dayV(key(d)))}</b><small>${o.n} trade${o.n === 1 ? "" : "s"}</small>` : ""}</div>`;
       }
       const wv = aggDays(wkKeys);
-      cal += `<div class="zwk" style="height:${cellH}px"><span>Week ${w + 1}</span><b style="color:${wkKeys.length ? colr(wv) : "#0F172A"}">${fmtU(wv)}</b><em>${wkKeys.length} day${wkKeys.length === 1 ? "" : "s"}</em></div>`;
+      cal += `<div class="zwk" style="height:${cellH}px"><span>Week ${w + 1}</span><b style="color:${wkKeys.length ? colr(wv) : Z.TEXT}">${fmtU(wv)}</b><em>${wkKeys.length} day${wkKeys.length === 1 ? "" : "s"}</em></div>`;
     }
     const recentRows = [...TR].reverse().slice(0, 17).map((t) => `<tr><td>${fmtD(t.date)}</td><td>${esc(t.sym)}</td><td><span class="zside ${t.side === "Buy" ? "zbuy" : "zsell"}">${t.side === "Buy" ? "BUY" : "SELL"}</span></td><td class="zr" style="color:${t.pnl > 0 ? G : t.pnl < 0 ? R : MUTED}">${fmtU(tv(t))}</td></tr>`).join("");
 
     box = document.createElement("div");
-    box.className = "zshot";
+    box.className = "zshot" + (night ? " zdark" : "");
     box.innerHTML = `
       <div class="zhead">
         <div class="zbrand"><img class="zlogo" src="${MARK_URI}" alt=""><div><div class="zname">eshowtrades</div><div class="ztag">TRADING JOURNAL</div></div></div>
@@ -2423,8 +2457,8 @@ async function downloadImage() {
     await svgsToImages(box);
     try { await document.fonts.load("700 25px EshowBrand"); } catch (e) {}
     await Promise.all([...box.querySelectorAll("img")].map((im) => im.decode ? im.decode().catch(() => {}) : null));
-    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1500 });
-    const name = `EshowTrades-Journal-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${todayIso()}.png`;
+    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: Z.BG, logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1500 });
+    const name = `EshowTrades-Journal${night ? "-Dark" : ""}-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${todayIso()}.png`;
     await new Promise((resolve, reject) => canvas.toBlob((blob) => {
       if (!blob) { reject(new Error("The picture could not be created.")); return; }
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
@@ -2438,17 +2472,17 @@ async function downloadImage() {
   } finally { if (box) box.remove(); }
 }
 /* ---------- CALENDAR ONLY PHOTO (same header, the month calendar with week results) ---------- */
-async function downloadCalendarImage() {
+async function downloadCalendarImage(night) {
   if (!TR.length) { toast("There are no trades to put in the picture yet."); return; }
   toast("Preparing image…");
   let box = null;
   try {
     await loadH2C();
-    const G = "#10B981", R = "#EF4444", MUTED = "#64748B";
+    const Z = zPal(night), G = Z.G, R = Z.R, MUTED = Z.MUTED;
     const acc = sel === "all" ? null : acctById(sel);
     const accLine = acc ? [acc.name, acc.account_number ? "MT5 #" + acc.account_number : "", acc.broker || ""].filter(Boolean).join(" · ") : `All accounts (${ACCOUNTS.length})`;
-    const colr = (v) => (v > 0 ? G : v < 0 ? R : "#0F172A");
-    const dark = (v) => (v > 0 ? "#047857" : v < 0 ? "#B91C1C" : MUTED);
+    const colr = (v) => (v > 0 ? G : v < 0 ? R : Z.TEXT);
+    const dark = (v) => (v > 0 ? Z.WTXT : v < 0 ? Z.LTXT : MUTED);
     const yy = cur.getFullYear(), mm = cur.getMonth(), first = new Date(yy, mm, 1).getDay(), nd = new Date(yy, mm + 1, 0).getDate();
     const key = (d) => `${yy}-${String(mm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const mKeys = dk.filter((k) => k.startsWith(key(1).slice(0, 7))), mt = aggDays(mKeys);
@@ -2466,10 +2500,10 @@ async function downloadCalendarImage() {
         cal += `<div class="zd ${cl}" style="height:${cellH}px"><i>${d}</i>${o ? `<b style="color:${dark(o.pnl)}">${fmtU(dayV(key(d)))}</b><small>${o.n} trade${o.n === 1 ? "" : "s"}</small>` : ""}</div>`;
       }
       const wv = aggDays(wkKeys);
-      cal += `<div class="zwk" style="height:${cellH}px"><span>Week ${w + 1}</span><b style="color:${wkKeys.length ? colr(wv) : "#0F172A"}">${fmtU(wv)}</b><em>${wkKeys.length} day${wkKeys.length === 1 ? "" : "s"}</em></div>`;
+      cal += `<div class="zwk" style="height:${cellH}px"><span>Week ${w + 1}</span><b style="color:${wkKeys.length ? colr(wv) : Z.TEXT}">${fmtU(wv)}</b><em>${wkKeys.length} day${wkKeys.length === 1 ? "" : "s"}</em></div>`;
     }
     box = document.createElement("div");
-    box.className = "zshot zcalonly";
+    box.className = "zshot zcalonly" + (night ? " zdark" : "");
     box.innerHTML = `
       <div class="zhead">
         <div class="zbrand"><img class="zlogo" src="${MARK_URI}" alt=""><div><div class="zname">eshowtrades</div><div class="ztag">TRADING JOURNAL</div></div></div>
@@ -2482,8 +2516,8 @@ async function downloadCalendarImage() {
     document.body.appendChild(box);
     try { await document.fonts.load("700 25px EshowBrand"); } catch (e) {}
     await Promise.all([...box.querySelectorAll("img")].map((im) => im.decode ? im.decode().catch(() => {}) : null));
-    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#F4F6F8", logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1080 });
-    const name = `EshowTrades-Calendar-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${key(1).slice(0, 7)}.png`;
+    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: Z.BG, logging: false, useCORS: false, windowWidth: 1920, width: 1920, height: 1080 });
+    const name = `EshowTrades-Calendar${night ? "-Dark" : ""}-${fileSlug(PROFILE.name)}-${fileSlug(acc ? (acc.account_number || acc.name) : "All-accounts")}-${key(1).slice(0, 7)}.png`;
     await new Promise((resolve, reject) => canvas.toBlob((blob) => {
       if (!blob) { reject(new Error("The picture could not be created.")); return; }
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
@@ -2502,7 +2536,9 @@ $id("dlMenu").addEventListener("click", (e) => {
   const b = e.target.closest("[data-dl]"); if (!b) return;
   $id("dlMenu").hidden = true;
   if (!TR.length) { toast("There are no trades to download yet."); return; }
-  ({ image: downloadImage, calendar: downloadCalendarImage, trades: downloadTrades, days: downloadDays })[b.dataset.dl]();
+  const k = b.dataset.dl;
+  if (k === "image-dark") downloadImage(true); else if (k === "calendar-dark") downloadCalendarImage(true);
+  else ({ image: downloadImage, calendar: downloadCalendarImage, trades: downloadTrades, days: downloadDays })[k]();
 });
 
 /* ---------- WEBSITE SYNC: journal → public Performance Tracker ----------

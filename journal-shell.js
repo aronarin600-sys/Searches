@@ -99,8 +99,8 @@
       '<div class="dl jdl" id="dlWrap" hidden>' +
         '<button class="jctl jsq" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false" aria-label="Download" data-tip="Download">' + ic("download") + "</button>" +
         '<div class="dlmenu" id="dlMenu" hidden role="menu">' +
-          '<button type="button" role="menuitem" data-dl="image" class="dlmain">&#128247; Full dashboard photo (PNG)<small>Stats, charts, recent trades and calendar</small></button>' +
-          '<button type="button" role="menuitem" data-dl="calendar">&#128197; Calendar only photo (PNG)<small>Daily P&amp;L calendar with week results</small></button>' +
+          '<div class="dlgrp"><div class="dlgt">&#128247; Full dashboard photo (PNG)<small>Stats, charts, recent trades and calendar</small></div><div class="dlpair"><button type="button" role="menuitem" data-dl="image" class="dlmain">&#9728;&#65039; Light</button><button type="button" role="menuitem" data-dl="image-dark" class="dlnight">&#127769; Dark</button></div></div>' +
+          '<div class="dlgrp"><div class="dlgt">&#128197; Calendar only photo (PNG)<small>Daily P&amp;L calendar with week results</small></div><div class="dlpair"><button type="button" role="menuitem" data-dl="calendar">&#9728;&#65039; Light</button><button type="button" role="menuitem" data-dl="calendar-dark" class="dlnight">&#127769; Dark</button></div></div>' +
           '<button type="button" role="menuitem" data-dl="trades">Trades<small>Spreadsheet (CSV) · every trade with notes</small></button>' +
           '<button type="button" role="menuitem" data-dl="days">Daily summary<small>Spreadsheet (CSV) · one row per day</small></button>' +
         "</div>" +
