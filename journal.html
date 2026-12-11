@@ -245,7 +245,14 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
 .stphoto-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .stsep{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}.stsep label{font-weight:700}
 .sthint{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:-4px}
-.sesline{font-size:12px;color:var(--text3);margin-top:-2px}.sesline b{color:var(--text)}
+.sesline{font-size:12px;color:var(--text3);margin-top:6px}.sesline b{color:var(--text)}
+.sesbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sesbox .sbx{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer;background:var(--card);margin:0}
+.sesbox .sbx input{width:16px;height:16px;margin:0;accent-color:var(--accent);flex:none}
+.sbx span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.sbx b{font-size:12.5px;color:var(--text)}.sbx small{font-size:10.5px;color:var(--muted);font-weight:400}
+.sbx:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.sbx:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:520px){.sesbox{grid-template-columns:1fr}}
 .stphoto-btns label.mbtn{display:inline-flex;align-items:center;margin:0;font-size:12.5px;color:var(--text);cursor:pointer}
 .dl{position:relative}
 .dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(20,18,45,.16);padding:6px;z-index:60;width:260px}
@@ -641,7 +648,13 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
         <div><label for="fOpen" id="fOpenLbl">Trade date &amp; time *</label><input type="datetime-local" step="1" id="fOpen" required></div>
         <div id="fCloseWrap" hidden><label for="fClose">Close time *</label><input type="datetime-local" step="1" id="fClose"></div>
         <div class="full"><label class="chk"><input type="checkbox" id="fDiffClose"> <span>Closed on a different day or time (tick to choose the close date)</span></label></div>
-        <div class="full sesline" id="fSesLine" aria-live="polite"></div>
+        <div class="full"><label id="fSesLbl">Session you entered the trade</label>
+          <div class="sesbox" id="fSesBox" role="group" aria-labelledby="fSesLbl">
+            <label class="sbx"><input type="checkbox" value="Asia"><span><b>Asia</b><small data-ses-h="Asia"></small></span></label>
+            <label class="sbx"><input type="checkbox" value="London"><span><b>London</b><small data-ses-h="London"></small></span></label>
+            <label class="sbx"><input type="checkbox" value="New York"><span><b>New York</b><small data-ses-h="New York"></small></span></label>
+          </div>
+          <div class="sesline" id="fSesLine" aria-live="polite"></div></div>
         <div class="full"><label for="fNotes">Notes</label><textarea id="fNotes" maxlength="4000" placeholder="Setup, reason for entry, mistakes, lessons…"></textarea></div>
       </div>
       <div class="ferr" id="edErr"></div>
@@ -806,12 +819,20 @@ const usSummer = (y, m, d) => {           // 2nd Sunday of March … 1st Sunday 
   const x = m * 100 + d; return x >= 200 + sun(2, 2) && x < 1000 + sun(10, 1);
 };
 const tzOff = (ts) => { const s = (PROFILE.theme || {}).tz; if (s !== undefined && s !== null && s !== "" && s !== "auto" && Number.isFinite(+s)) return +s; return usSummer(+ts.slice(0, 4), +ts.slice(5, 7) - 1, +ts.slice(8, 10)) ? 3 : 2; };
-const sesOf = (ts) => {
+const localOff = (ts) => { const d = new Date(ts.slice(0, 10) + "T" + ts.slice(11, 19)); return Number.isFinite(d.getTime()) ? -d.getTimezoneOffset() / 60 : 0; };
+const sesOf = (ts, local) => {
   if (!ts || ts.length < 16) return "";
-  let u = (+ts.slice(11, 13) + (+ts.slice(14, 16) || 0) / 60 - tzOff(ts)) % 24; if (u < 0) u += 24;
+  let u = (+ts.slice(11, 13) + (+ts.slice(14, 16) || 0) / 60 - (local ? localOff(ts) : tzOff(ts))) % 24; if (u < 0) u += 24;
   return u >= 7 && u < 12 ? "London" : u >= 12 && u < 21 ? "New York" : "Asia";
 };
-const sesIn = (t) => sesOf(t.open), sesOut = (t) => sesOf(t.close);
+// trades typed by hand use your local time; MT5 imports use the broker server time; a session you ticked always wins
+const sesIn = (t) => t.ses || sesOf(t.open, t.source === "manual"), sesOut = (t) => sesOf(t.close, t.source === "manual");
+// a session's hours shown in your own local time (e.g. "13:30 – 18:30")
+const sesLocalHours = (s) => {
+  const U = { Asia: [21, 7], London: [7, 12], "New York": [12, 21] }[s], off = -new Date().getTimezoneOffset() / 60;
+  const f = (h) => { let v = ((h + off) % 24 + 24) % 24; const hh = Math.floor(v), mm = Math.round((v - hh) * 60); return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); };
+  return f(U[0]) + " – " + f(U[1]);
+};
 // the session with the best net result in a list of trades ("" when none made money)
 function bestSession(list, pick) {
   const g = {}; list.forEach((t) => { const s = (pick || sesIn)(t); if (s) g[s] = (g[s] || 0) + t.pnl; });
@@ -940,7 +961,7 @@ function norm(row) {
     sym: row.symbol, side: row.side, vol: numOrNull(row.volume),
     op: numOrNull(row.open_price), cp: numOrNull(row.close_price), sl: numOrNull(row.sl), tp: numOrNull(row.tp),
     profit, com, swap, pnl: r2(profit + com + swap), r: numOrNull(row.r_multiple),
-    notes: row.notes || "", source: row.source,
+    notes: row.notes || "", source: row.source, ses: SESSIONS.indexOf(row.session) >= 0 ? row.session : "",
     mins: Math.max(0, (tsMs(close) - tsMs(open)) / 60000) || 0
   };
 }
@@ -1778,9 +1799,9 @@ function openEdit(t) {
   editing = t || null;
   F("fAcc").value = t && t.acc ? t.acc : (sel !== "all" ? sel : ACCOUNTS[0].id);
   $id("edTitle").textContent = t ? "Edit Trade" : "Add Trade";
-  $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your MT5 server time.";
+  $id("edSub").textContent = t ? (t.pos ? "MT5 position #" + t.pos : "Added by hand") + (t.bal ? ` · Balance before this trade: ${money(t.bal)} → ${pctS(t.pct)} (this trade's own account)` : "") : "Times are your local time (this computer's clock).";
   F("fOpen").value = t ? toLocalInput(t.open) : nowLocal(); F("fClose").value = t ? toLocalInput(t.close) : nowLocal();
-  F("fDiffClose").checked = !!(t && t.close.slice(0, 16) !== t.open.slice(0, 16)); syncCloseField(); syncSesLine();
+  F("fDiffClose").checked = !!(t && t.close.slice(0, 16) !== t.open.slice(0, 16)); syncCloseField(); sesPicked = t && t.ses ? t.ses : ""; syncSesLine();
   F("fSym").value = t ? t.sym : "XAUUSD"; F("fSide").value = t ? t.side : "Buy";
   F("fVol").value = t && t.vol !== null ? t.vol : ""; F("fR").value = t && t.r !== null ? t.r : "";
   F("fOp").value = t && t.op !== null ? t.op : ""; F("fCp").value = t && t.cp !== null ? t.cp : "";
@@ -1808,12 +1829,22 @@ function syncCloseField() {
   if (on && (!F("fClose").value || F("fClose").value < F("fOpen").value)) F("fClose").value = F("fOpen").value;
 }
 // entry / exit session shown under the dates (worked out from the times)
+let sesPicked = "";   // the session you ticked ("" = follow the trade time)
+const sesBoxes = () => Array.from(document.querySelectorAll("#fSesBox input"));
 function syncSesLine() {
   const ts = (v) => v ? v.replace("T", " ") + (v.length === 16 ? ":00" : "") : "";
   const o = ts(F("fOpen").value), c = F("fDiffClose").checked ? ts(F("fClose").value) : o;
-  const a = sesOf(o), b = sesOf(c);
-  $id("fSesLine").innerHTML = a ? `Session: entry <b>${a}</b> · exit <b>${b || a}</b>` : "";
+  const isMt5 = editing && editing.source !== "manual";
+  const auto = sesOf(o, !isMt5), exit = sesOf(c, !isMt5), cur = sesPicked || auto;
+  sesBoxes().forEach((b) => { b.checked = b.value === cur; });
+  document.querySelectorAll("#fSesBox [data-ses-h]").forEach((s) => { s.textContent = sesLocalHours(s.dataset.sesH) + " your time"; });
+  $id("fSesLine").innerHTML = !cur ? "" : (sesPicked && sesPicked !== auto ? `You chose <b>${cur}</b> (the time says ${auto || "–"})` : `Ticked from the trade time`) + ` · exit session <b>${exit || cur}</b>`;
 }
+$id("fSesBox").addEventListener("change", (e) => {
+  const b = e.target; if (!b.matches("input")) return;
+  sesPicked = b.checked ? b.value : "";   // untick = follow the trade time again
+  syncSesLine();
+});
 ["fOpen", "fClose"].forEach((id) => F(id).addEventListener("input", syncSesLine));
 F("fDiffClose").addEventListener("change", syncSesLine);
 F("fDiffClose").addEventListener("change", () => { syncCloseField(); if (F("fDiffClose").checked) F("fClose").focus(); });
@@ -1836,11 +1867,15 @@ $id("edForm").addEventListener("submit", async (e) => {
     profit: r2(Number(F("fProfit").value)), commission: r2(Number(F("fCom").value) || 0), swap: r2(Number(F("fSwap").value) || 0),
     notes: F("fNotes").value.trim() || null
   };
+  const pickedSes = (sesBoxes().find((b) => b.checked) || {}).value || null;
+  if (pickedSes) rec.session = pickedSes;
   const btn = $id("edSave"); btn.disabled = true;
   try {
-    let res;
-    if (editing) res = await supabase.from("journal_trades").update(rec).eq("id", editing.id).select();
-    else res = await supabase.from("journal_trades").insert([Object.assign({ source: "manual" }, rec)]).select();
+    let res, noSesCol = false;
+    const save = () => editing ? supabase.from("journal_trades").update(rec).eq("id", editing.id).select() : supabase.from("journal_trades").insert([Object.assign({ source: "manual" }, rec)]).select();
+    res = await save();
+    // the "session" column is added by supabase_journal_sessions.sql; until then save without it
+    if (res.error && rec.session && /session/i.test(res.error.message || "")) { delete rec.session; noSesCol = true; res = await save(); }
     if (res.error) throw res.error;
     if (!res.data || !res.data.length) throw new Error("Not saved. Please sign in again as admin.");
     const saved = norm(res.data[0]);
@@ -1848,7 +1883,8 @@ $id("edForm").addEventListener("submit", async (e) => {
     if (editing) ALL = ALL.map((t) => t.id === saved.id ? saved : t); else ALL.push(saved);
     applyScope(); render();
     closeModal("editModal");
-    toast(editing ? "Trade updated." : "Trade added.");
+    if (noSesCol) toast("Saved, but the session you ticked needs a one-time setup: run supabase_journal_sessions.sql in Supabase.");
+    else     toast(editing ? "Trade updated." : "Trade added.");
     autoSync([oldDate, saved.date], !!editing);
   } catch (ex) {
     err.textContent = "Could not save: " + (ex.message || ex);
