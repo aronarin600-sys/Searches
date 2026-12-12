@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Page hidden for now: visitors are sent to the Home page. Remove the next two lines to bring it back. -->
+    <meta http-equiv="refresh" content="0; url=index.html">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Security: only load code from this site and the two trusted libraries below; send nothing elsewhere. Update when adding new services. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yhysgcialvapzajfmpkl.supabase.co wss://yhysgcialvapzajfmpkl.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
@@ -57,7 +60,7 @@
                 <div class="nav-links" id="navLinks">
                     <a href="index.html" data-nav="home" onclick="closeMobileNav()">Home</a>
                     <a href="about.html" data-nav="about" onclick="closeMobileNav()">About</a>
-                    <a href="performance.html" data-nav="performance" onclick="closeMobileNav()">Performance Tracker</a>
+                    <a href="performance.html" data-nav="performance" onclick="closeMobileNav()" hidden style="display:none">Performance Tracker</a>
                     <a href="index.html#mentorship" data-nav="mentorship" onclick="closeMobileNav()">Mentorship</a>
                     <a href="index.html#reviews" data-nav="reviews" onclick="closeMobileNav()">Student Experiences</a>
                     <a href="index.html#contact" data-nav="contact" onclick="closeMobileNav()">Contact</a>

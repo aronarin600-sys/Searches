@@ -575,17 +575,16 @@
 
             <!-- Navigation Tabs -->
             <div class="tabs">
-                <!-- Daily Performance tab hidden (the private Trading Journal now updates the website). Remove "hidden" to bring it back. -->
-                <button class="tab-btn" hidden style="display:none" onclick="switchTab('tab-performance')">📊 Daily Performance
+                <button class="tab-btn active" onclick="switchTab('tab-performance')">📊 Daily Performance
                     Records</button>
-                <button class="tab-btn active" onclick="switchTab('tab-reviews')">⭐ Mentorship Reviews<span id="pendingReviewBadge"></span></button>
+                <button class="tab-btn" onclick="switchTab('tab-reviews')">⭐ Mentorship Reviews<span id="pendingReviewBadge"></span></button>
                 <button class="tab-btn" onclick="switchTab('tab-inquiries')">📬 Contact Inquiries (<span
                         id="inquiryCountBadge">0</span>)</button>
                 <button class="tab-btn" onclick="switchTab('tab-settings')">⚙️ Settings & SQL Guide</button>
             </div>
 
             <!-- TAB 1: DAILY PERFORMANCE TRACKER -->
-            <div id="tab-performance" class="tab-content" hidden style="display:none !important">
+            <div id="tab-performance" class="tab-content active">
 
                 <!-- Public USD returns switch (enforced by the database: site_settings + get_published_performance) -->
                 <div class="card" id="publicUsdCard">
@@ -815,7 +814,7 @@
             </div>
 
             <!-- TAB 2: STUDENT REVIEWS -->
-            <div id="tab-reviews" class="tab-content active">
+            <div id="tab-reviews" class="tab-content">
                 <!-- Homepage student numbers (published manually) -->
                 <div class="card" id="statsCard">
                     <div class="card-header">
