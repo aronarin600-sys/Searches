@@ -396,6 +396,29 @@ function initAdminOnlyLinks() {
     try { client.auth.onAuthStateChange(() => setTimeout(check, 0)); } catch (e) { /* optional */ }
 }
 
+// ==========================================
+// PERFORMANCE TRACKER ON / OFF
+// The admin decides (Admin Portal → "Performance Tracker on Website", site_settings.show_performance).
+// OFF or unknown: everything marked data-perf stays hidden and the performance page sends visitors Home.
+// ON: data-perf items appear and data-perf-off items (the neutral wording) are hidden.
+// ==========================================
+function initPerformanceSwitch() {
+    const onPerfPage = document.documentElement.classList.contains("perf-gate");
+    const apply = (on) => {
+        document.querySelectorAll("[data-perf]").forEach((el) => { el.hidden = !on; });
+        document.querySelectorAll("[data-perf-off]").forEach((el) => { el.hidden = on; });
+        if (onPerfPage) {
+            if (on) document.documentElement.classList.remove("perf-gate");
+            else location.replace("index.html");
+        }
+    };
+    const client = window.SPACFX && window.SPACFX.getClient ? window.SPACFX.getClient() : null;
+    if (!client) { apply(false); return; }
+    client.from("site_settings").select("show_performance").eq("id", 1).maybeSingle()
+        .then(({ data, error }) => apply(!error && !!(data && data.show_performance)))
+        .catch(() => apply(false));
+}
+
 // PHONES ONLY: section headings rise in word by word as they scroll into view.
 // Afterwards the heading is restored exactly as written. Computers are unaffected.
 function initMobileWordReveal() {
@@ -925,6 +948,7 @@ window.addEventListener("DOMContentLoaded", () => {
     initMobileStarfield();
     initCookieConsent();
     initAdminOnlyLinks();
+    initPerformanceSwitch();
     initMobileWordReveal();
     initSiteChrome();
     initScrollAnimations();

@@ -7,8 +7,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yhysgcialvapzajfmpkl.supabase.co wss://yhysgcialvapzajfmpkl.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" type="image/svg+xml" href="eshow-mark.svg">
-    <meta name="description" content="Eshow Trades — Premium Gold Trading Analysis, Disciplined Market Mentorship & Transparent Realized Daily Performance Tracking.">
-    <title>Eshow Trades — Gold Market Mastery & Daily Performance</title>
+    <meta name="description" content="Eshow Trades — Premium Gold Trading Analysis, Disciplined Market Mentorship.">
+    <title>Eshow Trades — Gold Market Mastery</title>
 
     <!-- ==================================================================== -->
     <!-- OFFICIAL CONTACT & SOCIAL LINKS — paste each official https:// link.  -->
@@ -66,7 +66,7 @@
                 <div class="nav-links" id="navLinks">
                     <a href="index.html" data-nav="home" onclick="closeMobileNav()">Home</a>
                     <a href="about.html" data-nav="about" onclick="closeMobileNav()">About</a>
-                    <a href="performance.html" data-nav="performance" onclick="closeMobileNav()" hidden style="display:none">Performance Tracker</a>
+                    <a href="performance.html" data-nav="performance" onclick="closeMobileNav()" data-perf hidden>Performance Tracker</a>
                     <a href="index.html#mentorship" data-nav="mentorship" onclick="closeMobileNav()">Mentorship</a>
                     <a href="index.html#reviews" data-nav="reviews" onclick="closeMobileNav()">Student Experiences</a>
                     <a href="index.html#contact" data-nav="contact" onclick="closeMobileNav()">Contact</a>
@@ -97,10 +97,10 @@
                 <span class="section-tag">Disciplined Gold Trading & Analysis</span>
                 <h1>Master The Markets With <span class="gold-text">Clarity & Precision</span></h1>
                 <p>
-                    Combining institutional price action analysis, structured risk management, and verified daily performance tracking for gold (XAU/USD) traders.
+                    <span data-perf hidden>Combining institutional price action analysis, structured risk management, and verified daily performance tracking for gold (XAU/USD) traders.</span><span data-perf-off>Combining institutional price action analysis, structured risk management and disciplined execution for gold (XAU/USD) traders.</span>
                 </p>
                 <div class="hero-cta">
-                    <a href="#performance" class="btn" hidden style="display:none">View Daily Performance</a>
+                    <a href="#performance" class="btn" data-perf hidden>View Daily Performance</a>
                     <a href="#mentorship" class="btn btn-outline">Explore Mentorship</a>
                 </div>
                 <!-- Real app icons (links from OFFICIAL_LINKS at the top of this file) -->
@@ -116,7 +116,7 @@
                         <span class="marquee-item">Asian, London &amp; New York Sessions</span>
                         <span class="marquee-item">Institutional Price Action</span>
                         <span class="marquee-item">Capital Preservation</span>
-                        <span class="marquee-item">Transparent Daily Journal</span>
+                        <span class="marquee-item" data-perf hidden>Transparent Daily Journal</span>
                         <span class="marquee-item">Disciplined Mentorship</span>
                     </div>
                     <div class="marquee-group" aria-hidden="true">
@@ -125,7 +125,7 @@
                         <span class="marquee-item">Asian, London &amp; New York Sessions</span>
                         <span class="marquee-item">Institutional Price Action</span>
                         <span class="marquee-item">Capital Preservation</span>
-                        <span class="marquee-item">Transparent Daily Journal</span>
+                        <span class="marquee-item" data-perf hidden>Transparent Daily Journal</span>
                         <span class="marquee-item">Disciplined Mentorship</span>
                     </div>
                 </div>
@@ -192,7 +192,7 @@
         <!-- ======================================================== -->
         <!-- DAILY PERFORMANCE TRACKER SECTION -->
         <!-- ======================================================== -->
-        <section id="performance" hidden style="display:none !important">
+        <section id="performance" data-perf hidden>
             <div class="container">
                 <div class="section-header fade-up">
                     <span class="section-tag">Verified Trading Journal</span>

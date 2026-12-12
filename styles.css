@@ -4898,3 +4898,6 @@ section.stats-section { position: relative; overflow: hidden; padding: clamp(56p
     .nav-links:has(> [data-admin-only]:not([hidden])) > a:not(.btn) { font-size: 0.84rem; }
     .nav-links:has(> [data-admin-only]:not([hidden])) > a.btn:not(.nav-journal) { padding: 7px 10px !important; }
 }
+
+/* Performance Tracker on/off (Admin Portal switch): hidden items stay hidden */
+[data-perf][hidden], [data-perf-off][hidden] { display: none !important; }

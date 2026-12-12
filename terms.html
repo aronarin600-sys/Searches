@@ -42,7 +42,7 @@
                 <div class="nav-links" id="navLinks">
                     <a href="index.html" data-nav="home" onclick="closeMobileNav()">Home</a>
                     <a href="about.html" data-nav="about" onclick="closeMobileNav()">About</a>
-                    <a href="performance.html" data-nav="performance" onclick="closeMobileNav()" hidden style="display:none">Performance Tracker</a>
+                    <a href="performance.html" data-nav="performance" onclick="closeMobileNav()" data-perf hidden>Performance Tracker</a>
                     <a href="index.html#mentorship" data-nav="mentorship" onclick="closeMobileNav()">Mentorship</a>
                     <a href="index.html#reviews" data-nav="reviews" onclick="closeMobileNav()">Student Experiences</a>
                     <a href="index.html#contact" data-nav="contact" onclick="closeMobileNav()">Contact</a>
@@ -84,8 +84,14 @@
                 <h2>4. No guarantees</h2>
                 <p>Eshow Trades makes no guarantees or promises of profit, income or any specific outcome from our educational programs.</p>
 
+                <div data-perf hidden>
                 <h2>5. Performance results</h2>
                 <p>Results displayed on our Performance Tracker are from [our own trading account] and are updated manually. They are provided for transparency only and do not represent results any student will achieve.</p>
+                </div>
+                <div data-perf-off>
+                <h2>5. Trading results</h2>
+                <p>Any trading results shared by Eshow Trades are provided for transparency only. They are not a promise of profit and do not represent results any student will achieve.</p>
+                </div>
 
                 <h2>6. Refunds</h2>
                 <p>Refund requests must be made within 7 days of purchase. Refunds are not available to anyone who has breached these terms. <a href="refund-policy.html">Read the full Refund Policy</a>.</p>
